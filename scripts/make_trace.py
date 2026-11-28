@@ -64,6 +64,16 @@ PROFILES: dict[str, dict] = {
         "arrival_process": "poisson",
         "stages": [(1.0, 150), (6.5, 300), (1.0, 150)],
     },
+    "gaussian": {
+        "description": "A Gaussian surge over a Poisson base, with the sigma "
+                       "and peak multiplier the characterization sweep used, "
+                       "so the evaluation's arrival patterns are the ones "
+                       "that profiled the service.",
+        "arrival_process": "gaussian",
+        "stages": [(1.5, 600)],
+        "gaussian_sigma_fraction": 0.16666666666666666,
+        "peak_multiplier": 4.0,
+    },
     "bursty": {
         "description": "Poisson arrivals with periodic bursts. SENSITIVITY "
                        "ONLY: the environment is pessimistic by about 49% "
@@ -135,6 +145,36 @@ def sinusoidal_arrivals(mean_rate: float, amplitude: float, period: float,
     return arrivals
 
 
+def gaussian_arrivals(stages, sigma_fraction: float, multiplier: float,
+                      rng: random.Random) -> list[float]:
+    """Poisson arrivals under a Gaussian surge centred in the window.
+
+    Thinned, so the result is a genuine inhomogeneous Poisson process. The
+    rate is the stage rate multiplied by a Gaussian bump of peak
+    `multiplier`, with standard deviation `sigma_fraction` of the stage.
+    """
+    arrivals: list[float] = []
+    now = 0.0
+    for rate, seconds in stages:
+        end = now + seconds
+        centre = now + seconds / 2.0
+        sigma = max(1e-9, sigma_fraction * seconds)
+        peak = rate * multiplier
+        if peak <= 0:
+            now = end
+            continue
+        while True:
+            now += rng.expovariate(peak)
+            if now >= end:
+                now = end
+                break
+            shape = math.exp(-0.5 * ((now - centre) / sigma) ** 2)
+            effective = rate * (1.0 + (multiplier - 1.0) * shape)
+            if rng.random() <= effective / peak:
+                arrivals.append(now)
+    return arrivals
+
+
 def bursty_arrivals(stages, period: float, width: float, multiplier: float,
                     rng: random.Random) -> list[float]:
     """Poisson arrivals whose rate is multiplied inside a periodic window."""
@@ -167,6 +207,10 @@ def build_arrivals(profile: dict, seed: int) -> list[float]:
         return sinusoidal_arrivals(
             profile["mean_rate"], profile["amplitude"],
             profile["period_seconds"], profile["duration_seconds"], rng)
+    if kind == "gaussian":
+        return gaussian_arrivals(
+            profile["stages"], profile["gaussian_sigma_fraction"],
+            profile["peak_multiplier"], rng)
     if kind == "bursty":
         return bursty_arrivals(
             profile["stages"], profile["burst_period_seconds"],

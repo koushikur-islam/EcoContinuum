@@ -105,6 +105,15 @@ def load_run(run_dir: pathlib.Path, include_scripted: bool = False) -> dict | No
         # -- modeled ----------------------------------------------------
         "recovery_seconds": [float(r["recovery_seconds"]) for r in recovered
                              if r.get("recovery_seconds") is not None],
+        # Split by coverage. The gate only changes what happens to a violation
+        # a profile explains; pooling the two hides the one comparison the
+        # recovery-time result rests on.
+        "recovery_seconds_covered": [
+            float(r["recovery_seconds"]) for r in recovered
+            if r.get("recovery_seconds") is not None and r.get("path") == "profile"],
+        "recovery_seconds_uncovered": [
+            float(r["recovery_seconds"]) for r in recovered
+            if r.get("recovery_seconds") is not None and r.get("path") != "profile"],
         "time_above_intent_fraction": (above / ticks) if ticks else None,
         "seconds_above_intent": above * tick_seconds,
         "offered": replay.get("offered"),
@@ -268,6 +277,27 @@ def report(runs: list[dict]) -> str:
     table("Service impact (modeled)",
           ["trace", "fault", "arm", "offered", "timed out", "completion ratio",
            "pods started"], rows)
+
+    # -- recovery time, split by coverage --------------------------------
+    rows = []
+    for key in sorted(groups):
+        trace, fault, gate = key
+        g = groups[key]
+        cells = []
+        for field in ("recovery_seconds_covered", "recovery_seconds_uncovered"):
+            for q in (0.5, 0.95):
+                cells.append(spread(
+                    [v for r in g if (v := quantile(r[field], q)) is not None],
+                    "{:.0f}"))
+        counts = (sum(len(r["recovery_seconds_covered"]) for r in g),
+                  sum(len(r["recovery_seconds_uncovered"]) for r in g))
+        rows.append([trace, fault, gate, f"{counts[0]}/{counts[1]}"] + cells)
+    table("Violation recovery time, by coverage (modeled)",
+          ["trace", "fault", "arm", "n cov/unc", "covered p50", "covered p95",
+           "uncovered p50", "uncovered p95"], rows,
+          "Recovery time runs from detection to the intent being restored and "
+          "held, so it includes the decision latency that preceded the action. "
+          "Only recovered violations contribute.")
 
     # -- paired comparison -----------------------------------------------
     paired = {}
