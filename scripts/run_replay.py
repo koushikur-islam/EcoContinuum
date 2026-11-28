@@ -144,6 +144,13 @@ def main() -> int:
                          "single replica alone on the node")
     ap.add_argument("--pod-ready-seconds", type=float, default=20.0)
     ap.add_argument("--request-timeout", type=float, default=30.0)
+    ap.add_argument("--duration", type=float, default=None,
+                    help="stop the control loop after this many trace "
+                         "seconds instead of replaying the whole trace. "
+                         "Bounds how many LLM calls a run can make, which "
+                         "matters for the always-LLM method: it escalates "
+                         "every violation, and a violation it does not repair "
+                         "recurs after each backoff")
     ap.add_argument("--model", default="qwen2.5:3b")
     ap.add_argument("--ollama", default="http://127.0.0.1:11434/api/generate")
     ap.add_argument("--controller-zone", default="US-TEX-ERCO")
@@ -174,6 +181,11 @@ def main() -> int:
     trace = json.loads(args.trace.read_text())
     arrivals = [float(a) for a in trace["arrivals"]]
     duration = float(trace["duration_seconds"])
+    if args.duration is not None and args.duration < duration:
+        # Both methods see the same prefix of the same arrivals, so the
+        # comparison is unaffected; only the window is shorter.
+        duration = float(args.duration)
+        arrivals = [a for a in arrivals if a <= duration]
     fault = trace.get("fault")
 
     profiles = ProfileStore.load(args.profiles)
@@ -223,6 +235,7 @@ def main() -> int:
         "trace_profile": trace.get("profile"),
         "trace_seed": trace.get("seed"),
         "trace_arrivals": len(arrivals),
+        "trace_window_seconds": duration,
         "trace_mean_rate": trace.get("mean_rate_per_second"),
         "trace_sensitivity_only": bool(trace.get("sensitivity_only")),
         "fault": fault,
