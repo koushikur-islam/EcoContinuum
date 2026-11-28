@@ -82,6 +82,10 @@ def main() -> int:
                     metavar=("START", "STOP", "STEPS", "SECONDS"),
                     help="generate an even ramp instead of listing stages")
     ap.add_argument("--timeout", type=float, default=30.0)
+    ap.add_argument("--method", choices=("GET", "POST"), default="POST",
+                    help="the video pipeline exposes POST /process")
+    ap.add_argument("--body", default='{"service_id": "video-pipeline"}',
+                    help="JSON request body for POST")
     ap.add_argument("--seed", type=int, default=42)
     ap.add_argument("--max-in-flight", type=int, default=256)
     ap.add_argument("--metrics-port", type=int, default=9095)
@@ -116,13 +120,21 @@ def main() -> int:
               f"{stages[0].rate_per_second:g} to {stages[-1].rate_per_second:g} req/s")
     store.log(f"metrics on :{args.metrics_port}/metrics")
 
+    body = args.body.encode() if args.method == "POST" else None
+
     def send() -> tuple[float, bool]:
+        request = urllib.request.Request(
+            args.url, data=body, method=args.method,
+            headers={"Content-Type": "application/json"} if body else {},
+        )
         started = time.perf_counter()
         try:
-            with urllib.request.urlopen(args.url, timeout=args.timeout) as response:
+            with urllib.request.urlopen(request, timeout=args.timeout) as response:
                 response.read()
             return time.perf_counter() - started, True
         except (urllib.error.URLError, OSError):
+            # Includes HTTP errors: a 503 from an overloaded pipeline is a
+            # failed request, not a slow one.
             return time.perf_counter() - started, False
 
     generator = LoadGenerator(

@@ -1,0 +1,229 @@
+#!/usr/bin/env python3
+"""Generate node-pinned Deployments and the matching topology file.
+
+EcoContinuum sets a replica count per (worker, CPU configuration), and
+Kubernetes offers no way to say "three replicas on that node". So each pair
+gets its own Deployment, pinned with a node selector and scaled to zero when
+unused. The replica count of that Deployment *is* the solver's variable.
+
+One replica is a whole pipeline: gateway, analysis and transcode in a single
+pod talking over localhost. That matters for the model -- the profiles record
+serving capacity and energy *per replica*, so a replica has to be a complete,
+independently schedulable unit of service. Splitting the roles into separate
+Deployments would make a replica a fraction of a pipeline and the profile
+numbers would no longer mean anything.
+
+The topology file is written from the same data as the manifests, so the
+Deployment names, node names and ports cannot drift apart. That mismatch is
+the failure preflight spends most of its effort looking for.
+
+Usage:
+  python3 scripts/generate_manifests.py \\
+      --profiles config/profiles/video-pipeline.seed.json \\
+      --out deploy/k3s/generated
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import pathlib
+import sys
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "src"))
+
+from ecocontinuum.profiles import ProfileStore  # noqa: E402
+
+# Node addresses reachable from the client VM, from deploy/k3s/topology.env.
+NODE_ADDRESS = {
+    "eco-worker-tacc": "10.52.0.201",
+    "eco-worker-tacc-2": "10.52.1.47",
+    "eco-worker-uc": "192.5.86.242",
+    "eco-worker-uc-2": "10.140.81.129",
+}
+KUBE_CONTEXT = {"tacc": "eco-tacc", "uc": "eco-uc"}
+IMAGE = "ecocontinuum/video-pipeline:0.1.0"
+NAMESPACE = "ecocontinuum"
+BASE_NODEPORT = 30100
+
+# The pod's CPU and memory must add up to what the profile says a replica
+# requests, because that total is what the solver fits against worker capacity.
+ROLE_SPLIT = {
+    "gateway":   {"port": 8080, "cpu": 0.125, "mem": 0.125},
+    "analysis":  {"port": 8081, "cpu": 0.375, "mem": 0.4375},
+    "transcode": {"port": 8082, "cpu": 0.500, "mem": 0.4375},
+}
+
+
+def deployment(name: str, worker: str, cpu_m: float, mem_mib: float) -> dict:
+    containers = []
+    for role, share in ROLE_SPLIT.items():
+        env = [{"name": "SERVICE_ROLE", "value": role},
+               {"name": "PORT", "value": str(share["port"])}]
+        if role == "gateway":
+            env += [
+                {"name": "ANALYSIS_URL",
+                 "value": f"http://127.0.0.1:{ROLE_SPLIT['analysis']['port']}/process"},
+                {"name": "TRANSCODE_URL",
+                 "value": f"http://127.0.0.1:{ROLE_SPLIT['transcode']['port']}/process"},
+            ]
+        container = {
+            "name": role,
+            "image": IMAGE,
+            "imagePullPolicy": "Never",
+            "env": env,
+            # The image binds 8080; each role needs its own port in a shared
+            # network namespace, so the bind address is overridden here.
+            "command": ["gunicorn", "--workers", "1", "--threads", "4",
+                        "--timeout", "180",
+                        "--bind", f"0.0.0.0:{share['port']}", "app.service:app"],
+            "ports": [{"name": "http", "containerPort": share["port"]}],
+            "resources": {
+                "requests": {
+                    "cpu": f"{int(cpu_m * share['cpu'])}m",
+                    "memory": f"{int(mem_mib * share['mem'])}Mi",
+                },
+                "limits": {
+                    "cpu": f"{int(cpu_m * share['cpu'])}m",
+                    "memory": f"{int(mem_mib * share['mem'])}Mi",
+                },
+            },
+        }
+        if role == "gateway":
+            container["readinessProbe"] = {
+                "httpGet": {"path": "/healthz", "port": share["port"]},
+                "initialDelaySeconds": 3, "periodSeconds": 3,
+            }
+        containers.append(container)
+
+    return {
+        "apiVersion": "apps/v1", "kind": "Deployment",
+        "metadata": {"name": name, "namespace": NAMESPACE,
+                     "labels": {"app": name,
+                                "ecocontinuum.io/component": "workload"}},
+        "spec": {
+            # Zero until the controller scales it. The initial placement is
+            # applied by reset_placement.py, not baked into the manifest.
+            "replicas": 0,
+            "selector": {"matchLabels": {"app": name}},
+            "template": {
+                "metadata": {
+                    "labels": {"app": name},
+                    "annotations": {"prometheus.io/scrape": "true",
+                                    "prometheus.io/port": "8080",
+                                    "prometheus.io/path": "/metrics"},
+                },
+                "spec": {
+                    "nodeSelector": {"kubernetes.io/hostname": worker},
+                    "containers": containers,
+                },
+            },
+        },
+    }
+
+
+def service(name: str, node_port: int) -> dict:
+    return {
+        "apiVersion": "v1", "kind": "Service",
+        "metadata": {"name": name, "namespace": NAMESPACE},
+        "spec": {
+            "type": "NodePort",
+            "selector": {"app": name},
+            "ports": [{"name": "http", "port": 8080,
+                       "targetPort": ROLE_SPLIT["gateway"]["port"],
+                       "nodePort": node_port}],
+        },
+    }
+
+
+def manifest_list(items: list[dict]) -> str:
+    """A v1 List as JSON.
+
+    kubectl applies JSON as readily as YAML, and emitting JSON removes a
+    hand-written serializer from the path between the profile store and the
+    cluster. One fewer thing that can be subtly wrong.
+    """
+    return json.dumps(
+        {"apiVersion": "v1", "kind": "List", "items": items}, indent=2
+    ) + "\n"
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description=__doc__,
+                                 formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--profiles", type=pathlib.Path, required=True)
+    ap.add_argument("--out", type=pathlib.Path, default=ROOT / "deploy/k3s/generated")
+    ap.add_argument("--topology-out", type=pathlib.Path,
+                    default=ROOT / "config/backends.local.json")
+    ap.add_argument("--service", default="video-pipeline")
+    ap.add_argument("--initial-worker", default="eco-worker-tacc",
+                    help="the single worker every arm starts on")
+    args = ap.parse_args()
+
+    profiles = ProfileStore.load(args.profiles)
+    args.out.mkdir(parents=True, exist_ok=True)
+
+    by_site: dict[str, list[str]] = {}
+    deployments, backends, initial = [], [], []
+    for index, (worker, cpu_config) in enumerate(profiles.pairs()):
+        profile = profiles.config(worker, cpu_config)
+        site = profiles.worker(worker).site
+        name = f"{args.service}-{worker}".replace("_", "-")
+        node_port = BASE_NODEPORT + index
+        docs = [deployment(name, worker, profile.cpu_request_millicores,
+                           profile.memory_request_mib),
+                service(name, node_port)]
+        by_site.setdefault(site, []).extend(docs)
+        deployments.append({"worker": worker, "cpu_config": cpu_config,
+                            "site": site, "name": name, "namespace": NAMESPACE})
+        address = NODE_ADDRESS.get(worker)
+        if address is None:
+            print(f"WARNING: no address known for {worker}; edit the topology file",
+                  file=sys.stderr)
+            address = "CHANGE-ME"
+        backends.append({"worker": worker, "cpu_config": cpu_config,
+                         "address": address, "port": node_port})
+        initial.append({"worker": worker, "cpu_config": cpu_config,
+                        "replicas": 1 if worker == args.initial_worker else 0})
+
+    namespace = {"apiVersion": "v1", "kind": "Namespace",
+                 "metadata": {"name": NAMESPACE}}
+    written = []
+    for site, docs in by_site.items():
+        path = args.out / f"{site}-workload.json"
+        path.write_text(manifest_list([namespace] + docs))
+        written.append(path)
+
+    topology = {
+        "_comment": "Generated by scripts/generate_manifests.py. Regenerate "
+                    "rather than hand-editing, so Deployment names, node names "
+                    "and ports stay consistent with the manifests.",
+        "service": args.service,
+        "listener_port": 10000,
+        "contexts": {s: KUBE_CONTEXT.get(s, f"eco-{s}") for s in by_site},
+        "deployments": deployments,
+        "backends": backends,
+        "initial_replicas": initial,
+    }
+    args.topology_out.write_text(json.dumps(topology, indent=2) + "\n")
+
+    def shown(path: pathlib.Path) -> str:
+        try:
+            return str(path.relative_to(ROOT))
+        except ValueError:
+            return str(path)
+
+    for path in written:
+        print(f"manifests  {shown(path)}")
+    print(f"topology   {shown(args.topology_out)}")
+    print(f"\n{len(deployments)} deployments, initial placement: "
+          f"{args.initial_worker} x1, all others 0")
+    print("\nApply per site, each against its own cluster:")
+    for site, path in zip(by_site, written):
+        print(f"  kubectl --context {KUBE_CONTEXT.get(site, 'eco-' + site)} "
+              f"apply -f {shown(path)}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
