@@ -1,0 +1,231 @@
+{
+  "fitted_on": {
+    "site": "tacc",
+    "pattern": "poisson",
+    "rate": "4p0"
+  },
+  "fitted": {
+    "tacc": {
+      "capacity": 3.05,
+      "concurrency_exponent": 0.0
+    },
+    "uc": {
+      "capacity": 2.75,
+      "concurrency_exponent": 0.0
+    }
+  },
+  "service_demand": {
+    "tacc": {
+      "samples": 122,
+      "mean_seconds": 0.6236816020656512,
+      "overhead_seconds": 0.003467986000032397
+    },
+    "uc": {
+      "samples": 122,
+      "mean_seconds": 0.7819940253938229,
+      "overhead_seconds": 0.0027631720004137605
+    }
+  },
+  "runs": [
+    {
+      "site": "tacc",
+      "pattern": "poisson",
+      "rate": "0p2",
+      "held_out": true,
+      "measured_p95_seconds": 0.6746524100017268,
+      "model_p95_seconds": 0.674810513999546,
+      "model_completion_ratio": 1.0,
+      "relative_error": 0.00023434882240874375
+    },
+    {
+      "site": "tacc",
+      "pattern": "poisson",
+      "rate": "1p0",
+      "held_out": false,
+      "measured_p95_seconds": 0.6812364940051339,
+      "model_p95_seconds": 0.6758363490007468,
+      "model_completion_ratio": 1.0,
+      "relative_error": -0.00792697550983861
+    },
+    {
+      "site": "tacc",
+      "pattern": "poisson",
+      "rate": "4p0",
+      "held_out": false,
+      "measured_p95_seconds": 1.9947520220011938,
+      "model_p95_seconds": 2.004175722835633,
+      "model_completion_ratio": 1.0,
+      "relative_error": 0.004724246788824005
+    },
+    {
+      "site": "tacc",
+      "pattern": "gaussian",
+      "rate": "0p2",
+      "held_out": true,
+      "measured_p95_seconds": 0.6725015509946388,
+      "model_p95_seconds": 0.674810513999546,
+      "model_completion_ratio": 1.0,
+      "relative_error": 0.003433394319302521
+    },
+    {
+      "site": "tacc",
+      "pattern": "gaussian",
+      "rate": "1p0",
+      "held_out": true,
+      "measured_p95_seconds": 0.6757193660014309,
+      "model_p95_seconds": 0.6837357604531427,
+      "model_completion_ratio": 1.0,
+      "relative_error": 0.011863496674882611
+    },
+    {
+      "site": "tacc",
+      "pattern": "gaussian",
+      "rate": "4p0",
+      "held_out": true,
+      "measured_p95_seconds": 4.068006218003575,
+      "model_p95_seconds": 6.774517517093628,
+      "model_completion_ratio": 1.0,
+      "relative_error": 0.6653164115413539
+    },
+    {
+      "site": "tacc",
+      "pattern": "bursty",
+      "rate": "0p2",
+      "held_out": true,
+      "measured_p95_seconds": 0.6740895760012791,
+      "model_p95_seconds": 0.674810513999546,
+      "model_completion_ratio": 1.0,
+      "relative_error": 0.0010694988083683446
+    },
+    {
+      "site": "tacc",
+      "pattern": "bursty",
+      "rate": "1p0",
+      "held_out": true,
+      "measured_p95_seconds": 0.7274827590008499,
+      "model_p95_seconds": 0.7380859016190708,
+      "model_completion_ratio": 1.0,
+      "relative_error": 0.014575111900636178
+    },
+    {
+      "site": "tacc",
+      "pattern": "bursty",
+      "rate": "4p0",
+      "held_out": true,
+      "measured_p95_seconds": 9.61465156399936,
+      "model_p95_seconds": 13.124637648925294,
+      "model_completion_ratio": 1.0,
+      "relative_error": 0.36506638452386125
+    },
+    {
+      "site": "uc",
+      "pattern": "poisson",
+      "rate": "0p2",
+      "held_out": true,
+      "measured_p95_seconds": 0.7864093210009742,
+      "model_p95_seconds": 0.829389162001462,
+      "model_completion_ratio": 1.0,
+      "relative_error": 0.05465327006269621
+    },
+    {
+      "site": "uc",
+      "pattern": "poisson",
+      "rate": "1p0",
+      "held_out": false,
+      "measured_p95_seconds": 0.987559004999639,
+      "model_p95_seconds": 0.9278999950001889,
+      "model_completion_ratio": 1.0,
+      "relative_error": -0.060410577694516465
+    },
+    {
+      "site": "uc",
+      "pattern": "poisson",
+      "rate": "4p0",
+      "held_out": false,
+      "measured_p95_seconds": 7.554655856001773,
+      "model_p95_seconds": 7.488629704690219,
+      "model_completion_ratio": 1.0,
+      "relative_error": -0.008739796037049132
+    },
+    {
+      "site": "uc",
+      "pattern": "gaussian",
+      "rate": "0p2",
+      "held_out": true,
+      "measured_p95_seconds": 0.8282333530005417,
+      "model_p95_seconds": 0.829389162001462,
+      "model_completion_ratio": 1.0,
+      "relative_error": 0.0013955112973088825
+    },
+    {
+      "site": "uc",
+      "pattern": "gaussian",
+      "rate": "1p0",
+      "held_out": true,
+      "measured_p95_seconds": 1.0317805190024956,
+      "model_p95_seconds": 1.0111824950908037,
+      "model_completion_ratio": 1.0,
+      "relative_error": -0.01996357125603186
+    },
+    {
+      "site": "uc",
+      "pattern": "gaussian",
+      "rate": "4p0",
+      "held_out": true,
+      "measured_p95_seconds": 10.857203878000291,
+      "model_p95_seconds": 17.52399762940386,
+      "model_completion_ratio": 1.0,
+      "relative_error": 0.6140433417587692
+    },
+    {
+      "site": "uc",
+      "pattern": "bursty",
+      "rate": "0p2",
+      "held_out": true,
+      "measured_p95_seconds": 0.7794862809969345,
+      "model_p95_seconds": 0.829389162001462,
+      "model_completion_ratio": 1.0,
+      "relative_error": 0.06402021718804785
+    },
+    {
+      "site": "uc",
+      "pattern": "bursty",
+      "rate": "1p0",
+      "held_out": true,
+      "measured_p95_seconds": 1.128447833001701,
+      "model_p95_seconds": 1.105556409770804,
+      "model_completion_ratio": 1.0,
+      "relative_error": -0.020285761168068534
+    },
+    {
+      "site": "uc",
+      "pattern": "bursty",
+      "rate": "4p0",
+      "held_out": true,
+      "measured_p95_seconds": 20.151001215999713,
+      "model_p95_seconds": 25.031098041161137,
+      "model_completion_ratio": 1.0,
+      "relative_error": 0.24217639475336197
+    }
+  ],
+  "envelope": {
+    "below saturation (<=1 req/s, any pattern)": {
+      "runs": 12,
+      "median_abs_error": 0.013219304287759394,
+      "worst_abs_error": 0.06402021718804785,
+      "direction": "mixed"
+    },
+    "sustained saturation (4 req/s, poisson)": {
+      "runs": 2,
+      "median_abs_error": 0.006732021412936568,
+      "worst_abs_error": 0.008739796037049132,
+      "direction": "mixed"
+    },
+    "saturation under bursts (4 req/s, gaussian or bursty)": {
+      "runs": 4,
+      "median_abs_error": 0.48955486314131524,
+      "worst_abs_error": 0.6653164115413539,
+      "direction": "model is pessimistic"
+    }
+  }
+}
