@@ -19,6 +19,7 @@ misdiagnosis.
 from __future__ import annotations
 
 import dataclasses
+import datetime as _dt
 
 from .rca import Replica, Worker
 
@@ -71,6 +72,11 @@ class KubernetesState:
     #: Maps a Deployment name to the CPU configuration it runs.
     cpu_config_by_deployment: dict[str, str] = dataclasses.field(default_factory=dict)
     default_cpu_config: str = "as-measured"
+    #: How long a pod may be not-ready before it counts as failed rather than
+    #: starting. A pod the controller has just created is not-ready for its
+    #: whole startup, and reading that as a fault makes the controller
+    #: diagnose its own last action as worker capacity loss.
+    readiness_grace_seconds: float = 60.0
     context: str | None = None
     kubeconfig: str | None = None
     errors: list[str] = dataclasses.field(default_factory=list)
@@ -163,6 +169,20 @@ class KubernetesState:
                 c.type == "Ready" and c.status == "True"
                 for c in (pod.status.conditions or [])
             )
+            restarts = sum(
+                getattr(c, "restart_count", 0) or 0
+                for c in (pod.status.container_statuses or [])
+            )
+            # Starting means it has not been ready yet and has not crashed:
+            # young, not-ready, never restarted.
+            age = None
+            if pod.status.start_time is not None:
+                age = (_dt.datetime.now(_dt.timezone.utc)
+                       - pod.status.start_time).total_seconds()
+            starting = (
+                not ready and restarts == 0
+                and (age is None or age < self.readiness_grace_seconds)
+            )
             limit = 0.0
             for container in pod.spec.containers or []:
                 lim = (container.resources.limits or {}) if container.resources else {}
@@ -177,6 +197,7 @@ class KubernetesState:
                     cpu_utilization_ratio=(
                         used / limit if used is not None and limit > 0 else None),
                     ready=ready,
+                    starting=starting,
                 )
             )
         return tuple(out)

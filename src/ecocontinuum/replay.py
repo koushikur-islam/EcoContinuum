@@ -33,12 +33,14 @@ runs it was not fitted on.
 """
 from __future__ import annotations
 
+import bisect
 import dataclasses
 import json
 import math
 import pathlib
 import random
-from typing import Iterable, Mapping, Sequence
+import time
+from typing import Callable, Iterable, Mapping, Sequence
 
 from .rca import Replica, ViolationState, Worker
 from .solver import Plan
@@ -220,10 +222,38 @@ class _ReplicaState:
     cpu_config: str
     ready_at: float
     in_flight: list[_Request] = dataclasses.field(default_factory=list)
-    busy_seconds: float = 0.0
+    #: Cumulative core-seconds this replica has spent, sampled as (time,
+    #: total). Utilization has to be a window quantity: a figure accumulated
+    #: since the run began drifts towards the run's average and the CPU
+    #: saturation profile could never match on it.
+    busy_trace: list[tuple[float, float]] = dataclasses.field(
+        default_factory=lambda: [(0.0, 0.0)])
 
     def ready(self, now: float) -> bool:
         return now >= self.ready_at
+
+    @property
+    def busy_seconds(self) -> float:
+        return self.busy_trace[-1][1]
+
+    def record_busy(self, now: float, added: float) -> None:
+        self.busy_trace.append((now, self.busy_trace[-1][1] + added))
+
+    def busy_since(self, since: float) -> float:
+        """Core-seconds spent after `since`, interpolating within a step."""
+        trace = self.busy_trace
+        total = trace[-1][1]
+        if since <= trace[0][0]:
+            return total - trace[0][1]
+        index = bisect.bisect_left([t for t, _ in trace], since)
+        if index == 0:
+            return total - trace[0][1]
+        if index >= len(trace):
+            return 0.0
+        (t0, c0), (t1, c1) = trace[index - 1], trace[index]
+        span = t1 - t0
+        at = c0 + (c1 - c0) * ((since - t0) / span) if span > 0 else c1
+        return max(0.0, total - at)
 
 
 @dataclasses.dataclass(frozen=True)
@@ -263,6 +293,7 @@ class ReplayEnvironment:
         unavailable_windows: Mapping[str, tuple[float, float]] | None = None,
         cpu_config: str = "as-measured",
         timeout_seconds: float = 30.0,
+        stall_windows: Mapping[str, tuple[float, float, float]] | None = None,
     ) -> None:
         self.workers = {w.name: w for w in workers}
         if not self.workers:
@@ -270,6 +301,14 @@ class ReplayEnvironment:
         self.arrivals = sorted(float(a) for a in arrivals)
         self.cpu_config = cpu_config
         self.unavailable_windows = dict(unavailable_windows or {})
+        #: Per worker, (from, to, seconds): extra delay added to every request
+        #: admitted in the window, consuming no CPU. This is a dependency
+        #: stall -- a slow database, a slow upstream -- and it is the only
+        #: fault here that leaves no capacity signature: the rate stays inside
+        #: profiled capacity, no replica is saturated and every worker is up.
+        #: Nothing in the profile set can explain it, so the gate has to
+        #: escalate, which is what makes the escalation path testable at all.
+        self.stall_windows = dict(stall_windows or {})
         #: The client gives up here, as the load generator does. A request
         #: answered later is a failure, not a slow success: the measured runs
         #: show completion ratio falling to 0.84 at 4 req/s on the slower
@@ -389,12 +428,15 @@ class ReplayEnvironment:
             return
         shares = self._shares()
         for replica in self._replicas:
+            added = 0.0
             for request in replica.in_flight:
                 share = shares.get(id(request), 0.0)
                 if share <= 0:
                     continue
                 request.remaining -= share * dt
-                replica.busy_seconds += share * dt
+                added += share * dt
+            if added:
+                replica.record_busy(self._now + dt, added)
 
     def _harvest(self) -> None:
         """Finish anything whose work is done, and abandon anything too late."""
@@ -435,8 +477,16 @@ class ReplayEnvironment:
         replica.in_flight.append(_Request(
             arrived=arrival,
             remaining=worker.demand.sample(self._rng),
-            overhead=worker.demand.overhead_seconds,
+            overhead=(worker.demand.overhead_seconds
+                      + self._stall(replica.worker, arrival)),
         ))
+
+    def _stall(self, worker: str, at: float) -> float:
+        window = self.stall_windows.get(worker)
+        if window is None:
+            return 0.0
+        start, end, seconds = window
+        return seconds if start <= at < end else 0.0
 
     def _choose(self, candidates: list[_ReplicaState]) -> _ReplicaState:
         """Pick the replica this arrival goes to."""
@@ -483,12 +533,15 @@ class ReplayEnvironment:
         for replica in self._replicas:
             worker = self.workers[replica.worker]
             ceiling = window_seconds * worker.per_pod_capacity
-            busy = min(replica.busy_seconds, ceiling) if ceiling else 0.0
+            spent = replica.busy_since(self._now - window_seconds)
+            busy = min(spent, ceiling) if ceiling else 0.0
+            is_ready = replica.ready(self._now)
             view.append(Replica(
                 worker=replica.worker,
                 cpu_config=replica.cpu_config,
                 cpu_utilization_ratio=(busy / ceiling) if ceiling else None,
-                ready=replica.ready(self._now),
+                ready=is_ready,
+                starting=not is_ready,
             ))
         return tuple(view)
 
@@ -504,10 +557,6 @@ class ReplayEnvironment:
                 free_memory_mib=worker.memory_mib - placed * self._request_mem,
             ))
         return tuple(view)
-
-    def reset_window_counters(self) -> None:
-        for replica in self._replicas:
-            replica.busy_seconds = 0.0
 
     # -- actuation ------------------------------------------------------
     def current_replicas(self) -> dict[tuple[str, str], int]:
@@ -587,26 +636,64 @@ class ReplayEnvironment:
 # Adapters onto the real loop
 # ---------------------------------------------------------------------------
 
+class ReplayClock:
+    """Virtual time that also absorbs the real time the controller spends.
+
+    A sleep costs nothing but moves the simulation forward, so a ten-minute
+    trace replays in seconds. Real elapsed time still counts, which is the
+    point: a solve takes milliseconds and an LLM call takes seconds, and while
+    either runs the violation goes on queueing requests. Time to recovery
+    therefore carries the real cost of the decision that produced it instead
+    of pretending decisions are free.
+    """
+
+    def __init__(self, real: "Callable[[], float] | None" = None) -> None:
+        self._real = real or time.monotonic
+        self._virtual = 0.0
+        self._last = self._real()
+
+    def __call__(self) -> float:
+        now = self._real()
+        self._virtual += now - self._last
+        self._last = now
+        return self._virtual
+
+    def sleep(self, seconds: float) -> None:
+        self()
+        self._virtual += max(0.0, seconds)
+        self._last = self._real()
+
+
 class ReplayTelemetry:
     """`TelemetrySource` over the replay environment.
 
     The loop cannot tell this apart from `DirectTelemetry`: same call, same
     `ViolationState`, same `None` when the window holds nothing to quantify.
+    Each read advances the simulation to the loop's current time first, so the
+    environment is never read ahead of itself.
     """
 
     def __init__(self, environment: ReplayEnvironment, service_id: str,
-                 threshold_seconds: float) -> None:
+                 threshold_seconds: float,
+                 clock: "Callable[[], float] | None" = None) -> None:
         self.environment = environment
         self.service_id = service_id
         self.threshold_seconds = threshold_seconds
+        self.clock = clock
         self.last_errors: list[str] = []
 
+    def _catch_up(self) -> None:
+        if self.clock is not None:
+            self.environment.advance_to(self.clock())
+
     def observe_completions(self, window_seconds: int) -> float | None:
+        self._catch_up()
         return float(len(self.environment.completions_in_window(window_seconds)))
 
     def snapshot(self, window_seconds: int,
                  serving_capacity: dict | None = None) -> ViolationState | None:
         self.last_errors = []
+        self._catch_up()
         p95 = self.environment.p95_in_window(window_seconds)
         if p95 is None:
             self.last_errors.append("no completed requests in the window yet")

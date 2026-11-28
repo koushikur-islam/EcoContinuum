@@ -38,6 +38,8 @@ RATE_SCALE = 1_000
 CARBON_SCALE = 1_000_000
 #: Joules per kilowatt-hour.
 JOULES_PER_KWH = 3_600_000.0
+#: Per-mille scale for the balance tie-break's utilization figures.
+UTIL_SCALE = 1_000
 
 
 @dataclasses.dataclass(frozen=True)
@@ -196,6 +198,19 @@ def solve(inputs: SolverInput, profiles: ProfileStore) -> Plan:
         # profiled rate carries no load, and cannot be made to by adding
         # replicas.
         model.Add(lam[key] <= mu_scaled * n[key])
+        if mu_scaled >= 1:
+            # And no more replicas than the load routed here needs:
+            # lam > mu*(n-1), so n is exactly ceil(lam/mu). Without this a
+            # replica can be placed with nothing routed to it, which costs
+            # reconfiguration and adds no capacity. It is invisible while
+            # pod_startup_joules is uncalibrated at zero, because then the
+            # objective charges nothing for the extra pod -- one live plan
+            # placed four replicas and routed to two. At n = 0 the bound is
+            # negative and so vacuous, which is what should happen.
+            model.Add(lam[key] >= mu_scaled * n[key] - mu_scaled + 1)
+        else:
+            # It cannot carry load, so it must not be placed.
+            model.Add(n[key] == 0)
 
     for worker, cap in inputs.capacity.items():
         keys = [k for k in candidates if k[0] == worker]
@@ -226,9 +241,18 @@ def solve(inputs: SolverInput, profiles: ProfileStore) -> Plan:
         # the solver can inflate it for free and satisfy the "change
         # something" constraint below without changing anything.
         model.AddMaxEquality(started_pods[key], [0, n[key] - current.get(key, 0)])
-    # Recovery must change something; otherwise the current state, which is
-    # violating, would be returned as its own fix.
-    model.Add(sum(started_pods.values()) >= 1)
+
+    # No constraint forces the plan to differ from the current deployment.
+    # Requiring a change (sum(started_pods) >= 1) looked prudent -- the
+    # current state is violating, so it is not its own fix -- but it made the
+    # solver answer the wrong question. With the replica cap already reached
+    # it proved INFEASIBLE for a deployment that satisfies every constraint,
+    # and with headroom left it bought feasibility by starting a replica the
+    # plan had no load for. Both are reported as "no plan exists", which is a
+    # different and much stronger claim than "nothing I can change helps".
+    # Instead the current deployment is allowed to be the answer; the plan's
+    # CA types are derived from the diff, so an unchanged plan carries none
+    # and the caller can say so.
 
     # -- enforcement literals: what each CA type is allowed to change -----
     model.Add(sum(n.values()) == n0_total).OnlyEnforceIf(use_scale_out.Not())
@@ -268,7 +292,8 @@ def solve(inputs: SolverInput, profiles: ProfileStore) -> Plan:
         reconfig_terms.append(reconfig_coef * started_pods[key])
 
     margin = round(inputs.replacement_margin_grams * CARBON_SCALE)
-    model.Minimize(sum(service_terms) + sum(reconfig_terms) + margin * use_replacement)
+    carbon = sum(service_terms) + sum(reconfig_terms) + margin * use_replacement
+    model.Minimize(carbon)
 
     # -- solve -----------------------------------------------------------
     solver = cp_model.CpSolver()
@@ -287,12 +312,54 @@ def solve(inputs: SolverInput, profiles: ProfileStore) -> Plan:
             solve_seconds=elapsed,
         )
 
-    chosen = {k: solver.Value(v) for k, v in n.items() if solver.Value(v) > 0}
-    pods = {k: solver.Value(v) for k, v in started_pods.items() if solver.Value(v) > 0}
+    values = {
+        "n": {k: solver.Value(v) for k, v in n.items()},
+        "lam": {k: solver.Value(v) for k, v in lam.items()},
+        "pods": {k: solver.Value(v) for k, v in started_pods.items()},
+    }
+
+    # -- break the tie among carbon-equal plans, towards balance ----------
+    # The objective is indifferent between load splits across workers of
+    # equal carbon cost, so the optimal face has many vertices and CP-SAT
+    # returns whichever it reaches first. One replay plan split two identical
+    # workers 0.945/0.055: carbon-optimal, and the proxy enforces it, so one
+    # replica ran hot while its twin idled and a third of the trace timed out.
+    # Among plans of equal carbon, prefer the one whose busiest pair is least
+    # loaded relative to a replica's measured capacity. Carbon is pinned to
+    # the value already proved optimal, so balance can never buy it away.
+    #
+    # The normalization is per replica rather than per pair, so with more than
+    # one replica allowed on a worker the tie-break under-counts that worker's
+    # headroom. It only ever chooses among carbon-equal plans, so the cost of
+    # that approximation is bounded by the spread it leaves behind.
+    balanced = None
+    if rate_scaled > 0:
+        model.Add(carbon <= round(solver.ObjectiveValue()))
+        peak = model.NewIntVar(0, UTIL_SCALE * max(1, len(candidates)), "peak")
+        for key in candidates:
+            worker, cpu_config = key
+            mu_scaled = round(
+                profiles.config(worker, cpu_config).serving_capacity(
+                    inputs.threshold_seconds) * RATE_SCALE
+            )
+            if mu_scaled >= 1:
+                model.Add(peak * mu_scaled >= lam[key] * UTIL_SCALE)
+        model.Minimize(peak)
+        second = solver.Solve(model)
+        elapsed = time.perf_counter() - started
+        if second in (cp_model.OPTIMAL, cp_model.FEASIBLE):
+            balanced = {
+                "n": {k: solver.Value(v) for k, v in n.items()},
+                "lam": {k: solver.Value(v) for k, v in lam.items()},
+                "pods": {k: solver.Value(v) for k, v in started_pods.items()},
+            }
+    if balanced is not None:
+        values = balanced
+
+    chosen = {k: v for k, v in values["n"].items() if v > 0}
+    pods = {k: v for k, v in values["pods"].items() if v > 0}
     weights = {
-        k: solver.Value(v) / rate_scaled
-        for k, v in lam.items()
-        if solver.Value(v) > 0
+        k: v / rate_scaled for k, v in values["lam"].items() if v > 0
     }
     # Report carbon in grams from the chosen values, not from the scaled
     # objective, so the reported number is independent of the integer encoding.
@@ -304,12 +371,12 @@ def solve(inputs: SolverInput, profiles: ProfileStore) -> Plan:
         energy = profiles.config(worker, cpu_config).energy_joules_per_request(
             inputs.threshold_seconds
         )
-        routed = solver.Value(lam[key]) / RATE_SCALE
+        routed = values["lam"][key] / RATE_SCALE
         service_grams += (
             routed * inputs.horizon_seconds * energy / JOULES_PER_KWH * intensity
         )
         reconfig_grams += (
-            solver.Value(started_pods[key])
+            values["pods"][key]
             * profiles.worker(worker).pod_startup_joules
             / JOULES_PER_KWH
             * intensity

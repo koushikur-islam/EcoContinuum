@@ -67,6 +67,7 @@ class Controller:
         llm_client=None,
         recovery_ledger: ledger_mod.RecoveryLedger | None = None,
         clock: Callable[[], float] = time.perf_counter,
+        decision_clock: Callable[[], float] | None = None,
     ) -> None:
         self.profiles = profiles
         self.carbon = carbon
@@ -77,6 +78,13 @@ class Controller:
             controller_idle_watts=config.controller_idle_watts
         )
         self._clock = clock
+        # Two clocks, because the two quantities are not the same kind of
+        # thing. Decision time is how long the solver and the model really
+        # took, so it is always real. Recovery time is how long the service
+        # was out of intent, which is the caller's time base: under the
+        # replay harness that is virtual time, and measuring it on the real
+        # clock reported a 60-second recovery as 14 milliseconds.
+        self._decision_clock = decision_clock or time.perf_counter
 
     # -- Algorithm 1 -----------------------------------------------------
     def recover(
@@ -89,12 +97,13 @@ class Controller:
     ) -> RecoveryOutcome:
         """Run one recovery for one violating service."""
         started_wall = self._clock()
+        started_decision = self._decision_clock()
         started_utc = _dt.datetime.now(_dt.timezone.utc).isoformat()
 
         decision = escalation.select_ca_types(
             state, self.llm_client, mode=self.config.escalation_mode
         )
-        decision_seconds = self._clock() - started_wall
+        decision_seconds = self._decision_clock() - started_decision
 
         if state.request_rate is None:
             # Substituting zero here would hand the solver a service with no
@@ -122,6 +131,23 @@ class Controller:
                 notes=("no plan exists" if exc.proven
                        else "no plan found within the recovery budget"),
                 solver_status="INFEASIBLE" if exc.proven else "UNKNOWN",
+            )
+
+        if not plan.ca_types:
+            # The solver's answer is the deployment we already have: every
+            # constraint it knows about is satisfied. The intent is violated
+            # anyway, so the cause is outside what a corrective action can
+            # reach -- the capacity model is wrong about this worker, or the
+            # latency is not coming from capacity at all. Recorded as its own
+            # outcome, because actuating a no-op and then verifying it would
+            # report a recovery that never happened, and calling it
+            # infeasible would claim no plan exists when one plainly does.
+            return self._finish(
+                state, decision, plan, "no_action", started_utc,
+                decision_seconds, self._clock() - started_wall,
+                notes=("the capacity model considers the current deployment "
+                       "sufficient, so no corrective action changes it"),
+                solver_status=plan.status,
             )
 
         # Revalidate against fresh state before touching the cluster.

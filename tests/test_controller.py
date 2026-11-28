@@ -108,10 +108,17 @@ def test_an_unverified_recovery_is_not_recorded_as_recovered(store, carbon, limi
 def test_the_ledger_keeps_every_recovery_including_failures(store, carbon, limits, capacity, tmp_path):
     ctl = _controller(store, carbon, limits)
     ctl.recover(_state(), capacity)
-    ctl.recover(_state(), capacity, verify=lambda: False)
-    assert len(ctl.ledger) == 2
-    path = ctl.ledger.write_jsonl(tmp_path / "ledger.jsonl")
-    rows = [json.loads(line) for line in path.read_text().splitlines()]
+    # A second controller, so this recovery still has an action to take: the
+    # first one scaled the shared backend out, and a solver facing a
+    # deployment that already satisfies every constraint now answers
+    # no_action instead of proposing a change.
+    failing = _controller(store, carbon, limits)
+    failing.recover(_state(), capacity, verify=lambda: False)
+    assert len(ctl.ledger) == 1 and len(failing.ledger) == 1
+    rows = []
+    for name, controller in (("a", ctl), ("b", failing)):
+        path = controller.ledger.write_jsonl(tmp_path / f"ledger-{name}.jsonl")
+        rows.extend(json.loads(line) for line in path.read_text().splitlines())
     assert len(rows) == 2
     assert {r["outcome"] for r in rows} == {"recovered", "unresolved"}
 
@@ -159,3 +166,55 @@ def test_the_replacement_margin_keeps_replicas_put_between_equal_workers(
     stayed = guarded.recover(_state(), capacity)
     assert "dirty" in {w for w, _ in stayed.plan.replicas}
     assert stayed.plan.carbon_grams <= moved.plan.carbon_grams + 0.05
+
+
+def test_a_no_op_plan_is_reported_as_no_action_not_as_a_recovery(
+    store, carbon, limits
+):
+    """The deployment the solver already has is an answer, not a fix.
+
+    Actuating it and then verifying would record a recovery that never
+    happened, and reporting it infeasible would claim no plan exists when one
+    plainly does. Either way the run's recovery count and its carbon would be
+    attributed to an action nobody took.
+    """
+    from ecocontinuum import escalation
+    from ecocontinuum.actuation import DryRunBackend
+    from ecocontinuum.controller import Controller, ControllerConfig
+    from ecocontinuum.rca import Replica, ViolationState, Worker
+    from ecocontinuum.solver import WorkerCapacity
+
+    from conftest import SMALL
+
+    backend = DryRunBackend({("dirty", SMALL): 1})
+    controller = Controller(
+        profiles=store, carbon=carbon, backend=backend,
+        config=ControllerConfig(
+            limits=limits, horizon_seconds=300.0,
+            controller_idle_watts=156.45, solve_energy_joules=5.0,
+            llm_call_energy_joules=1524.0,
+            escalation_mode=escalation.Mode.COVERAGE,
+        ),
+    )
+    # CPU saturation, so the violation is covered and reaches the solver, but
+    # at a rate one replica already covers, so there is nothing to change.
+    state = ViolationState(
+        service_id="svc", threshold_seconds=1.0, observed_p95_seconds=9.0,
+        request_rate=0.5,
+        replicas=(Replica("dirty", SMALL, cpu_utilization_ratio=0.95),),
+        workers=(Worker("dirty", True, 8000.0, 8192.0),),
+        serving_capacity={("dirty", SMALL): 2.0},
+    )
+    capacity = {"dirty": WorkerCapacity(8000.0, 8192.0, True)}
+
+    applied_before = len(backend.applied) if hasattr(backend, "applied") else None
+    outcome = controller.recover(state, capacity, verify=lambda: True)
+
+    assert outcome.record.outcome == "no_action"
+    assert outcome.record.ca_types == ()
+    # Nothing was charged as reconfiguration or service carbon, because
+    # nothing was reconfigured.
+    assert outcome.record.reconfig_carbon_grams == 0.0
+    assert outcome.record.service_carbon_grams == 0.0
+    if applied_before is not None:
+        assert len(backend.applied) == applied_before

@@ -100,10 +100,22 @@ def test_the_solver_never_reduces_cpu(store, carbon, capacity, limits):
     assert SMALL not in {c for _, c in plan.replicas}
 
 
-def test_every_plan_changes_something(store, carbon, capacity, limits):
-    """The violating state must not be returned as its own fix."""
+def test_a_plan_that_needs_no_change_carries_no_ca_types(store, carbon, capacity, limits):
+    """The current deployment is allowed to be the answer, and says so.
+
+    Requiring every plan to start a pod made the solver answer a different
+    question than the one asked. With the replica cap reached it proved
+    INFEASIBLE for a deployment satisfying every constraint, and with headroom
+    left it started a replica it routed no load to. "No plan exists" is a much
+    stronger claim than "nothing I can change helps", and only the second was
+    ever true. An unchanged plan now comes back with an empty CA list, which
+    the controller reports rather than confusing with infeasibility.
+    """
     plan = solve(_inputs(limits, capacity, carbon, request_rate=0.5), store)
-    assert sum(plan.started_pods.values()) >= 1
+    assert plan.status in ("OPTIMAL", "FEASIBLE")
+    if dict(plan.replicas) == {("dirty", SMALL): 1}:
+        assert plan.ca_types == ()
+        assert sum(plan.started_pods.values()) == 0
 
 
 def test_operator_replica_cap_is_respected(store, carbon, capacity, limits):
@@ -140,18 +152,28 @@ def test_reported_carbon_is_independent_of_the_integer_encoding(store, carbon, c
     assert plan.service_carbon_grams == pytest.approx(manual, rel=1e-6)
 
 
-def test_started_pods_cannot_be_inflated_to_fake_a_change(store, carbon, capacity, limits):
-    """Started pods are exactly the growth, so "change something" has teeth.
+def test_started_pods_are_exactly_the_growth(store, carbon, capacity, limits):
+    """Startup energy is 0 J until calibration, so this needs pinning down.
 
-    Startup energy is 0 J until calibration, so the started-pod count carries
-    no cost in the objective. Under a lower bound the solver could raise it
-    freely and return the current, still-violating deployment as its own fix.
+    With no cost in the objective the started-pod count is otherwise free to
+    take any value above the growth, which would make reconfiguration carbon
+    and the pods-started figure both meaningless.
     """
     plan = solve(_inputs(limits, capacity, carbon, request_rate=0.5), store)
     current = {("dirty", SMALL): 1}
     for key, count in plan.started_pods.items():
         assert count == max(0, plan.replicas.get(key, 0) - current.get(key, 0))
-    # The deployment must actually differ. It need not be larger: a CPU resize
-    # keeps the replica count and still changes the deployment.
-    assert dict(plan.replicas) != current
-    assert plan.ca_types, "a recovery must use at least one CA type"
+
+
+def test_no_replica_is_placed_without_load_routed_to_it(store, carbon, capacity, limits):
+    """A replica with nothing routed to it adds no capacity and costs carbon.
+
+    It is invisible while startup energy is uncalibrated at zero, because the
+    objective then charges nothing for it: a replay plan placed four replicas
+    and routed to two of them.
+    """
+    plan = solve(_inputs(limits, capacity, carbon, request_rate=6.0), store)
+    for key, count in plan.replicas.items():
+        if count > 0:
+            assert plan.routing_weights.get(key, 0.0) > 0.0, (
+                f"{key} has {count} replica(s) and no routed load")

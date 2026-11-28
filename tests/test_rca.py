@@ -91,3 +91,56 @@ def test_match_records_why_each_earlier_profile_failed() -> None:
     match = match_profile(base_state(request_rate=9.0))
     assert match.rejected[0][0] is Profile.WORKER_CAPACITY_LOSS
     assert match.rejected[0][1]
+
+
+def test_a_replica_that_is_still_starting_is_not_a_capacity_loss():
+    """The controller must not diagnose its own last action as a fault.
+
+    A scale-out leaves a replica not-ready for its whole startup. Read as
+    worker capacity loss, that profile permits re-placement only, so the next
+    solve has nowhere to go and the recovery ends in an infeasible plan. A
+    live run and a replay run both showed exactly that sequence.
+    """
+    from ecocontinuum.rca import (
+        Profile, Replica, ViolationState, Worker, match_profile,
+    )
+
+    state = ViolationState(
+        service_id="svc", threshold_seconds=2.0, observed_p95_seconds=5.0,
+        request_rate=3.0,
+        replicas=(
+            Replica("w1", "as-measured", cpu_utilization_ratio=0.4, ready=True),
+            Replica("w2", "as-measured", cpu_utilization_ratio=None,
+                    ready=False, starting=True),
+        ),
+        workers=(Worker("w1", True, 8000.0, 8192.0),
+                 Worker("w2", True, 8000.0, 8192.0)),
+        serving_capacity={("w1", "as-measured"): 1.0, ("w2", "as-measured"): 1.0},
+    )
+    match = match_profile(state)
+    assert match.profile is not Profile.WORKER_CAPACITY_LOSS
+    # The rate exceeds what the two profiled replicas can serve, so the
+    # correct diagnosis is the one that permits scaling out.
+    assert match.profile is Profile.REPLICA_SHORTFALL
+    rejected = dict(match.rejected)
+    assert "still starting" in rejected[Profile.WORKER_CAPACITY_LOSS]
+
+
+def test_a_replica_that_stopped_being_ready_is_still_a_capacity_loss():
+    """The grace only covers starting; a ready replica going down is a fault."""
+    from ecocontinuum.rca import (
+        CAType, Profile, Replica, ViolationState, Worker, match_profile,
+    )
+
+    state = ViolationState(
+        service_id="svc", threshold_seconds=2.0, observed_p95_seconds=5.0,
+        request_rate=0.5,
+        replicas=(Replica("w1", "as-measured", cpu_utilization_ratio=0.2,
+                          ready=False, starting=False),),
+        workers=(Worker("w1", True, 8000.0, 8192.0),),
+        serving_capacity={("w1", "as-measured"): 4.0},
+    )
+    match = match_profile(state)
+    assert match.profile is Profile.WORKER_CAPACITY_LOSS
+    assert match.permitted_ca_types == (CAType.REPLACEMENT,)
+    assert "stopped being ready" in match.evidence

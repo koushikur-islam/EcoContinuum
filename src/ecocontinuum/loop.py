@@ -87,6 +87,14 @@ class ControlLoop:
             f"T={self.config.detector.threshold_seconds}s "
             f"duration={self.config.duration_seconds}s"
         )
+        if self.config.settle_seconds < self.config.detector.window_seconds:
+            self.store.log(
+                "WARNING: settle_seconds "
+                f"({self.config.settle_seconds:.0f}s) is shorter than the "
+                f"detection window ({self.config.detector.window_seconds}s), "
+                "so verification reads requests from before the action and "
+                "a recovery that worked will be recorded as unresolved"
+            )
 
         while self._clock() < deadline:
             tick_started = self._clock()
@@ -205,6 +213,19 @@ class ControlLoop:
                 "escalation_mode": self.config.escalation_mode.value,
                 "detected_p95_seconds": observation.p95_seconds,
                 "wall_decision_seconds": self._clock() - decided_at,
+                # Where the plan sent the load, not just how many replicas it
+                # asked for. A carbon-aware objective can satisfy a replica
+                # count and still route most of the rate at the slowest site.
+                "routing_weights": {
+                    f"{w}/{c}": round(v, 4)
+                    for (w, c), v in (outcome.plan.routing_weights.items()
+                                      if outcome.plan else [])
+                },
+                "planned_replicas": {
+                    f"{w}/{c}": n
+                    for (w, c), n in (outcome.plan.replicas.items()
+                                      if outcome.plan else [])
+                },
             }
         )
         if window is not None:
@@ -227,12 +248,34 @@ class ControlLoop:
             )
 
     def _verify(self) -> bool:
-        """Wait out the settling interval, then check the intent directly."""
+        """Wait for the action to take effect, then watch until it has.
+
+        Two waits, and they measure different things. The settling floor is
+        how long the action needs before it could possibly show up: the pods
+        have to be serving, and P95 is read over a trailing window, so a
+        verification sooner than `window_seconds` after actuation reads mostly
+        requests from before the action and reports a recovery that worked as
+        unresolved.
+
+        After that floor the intent is polled rather than read once. A single
+        read at a fixed deadline cannot distinguish an action that failed from
+        one that is still draining the queue the violation built: a replay run
+        read 4.94 s at the deadline and 0.81 s ten seconds later, and recorded
+        the recovery it had just completed as a failure. Polling also makes
+        time to recovery a measurement. Read once, the recovery time was the
+        decision time -- 14 milliseconds for a recovery that took a minute.
+        """
         self._sleep(self.config.settle_seconds)
-        state = self.telemetry.snapshot(self._window)
-        if state is None:
-            return False
-        return state.observed_p95_seconds <= self.config.detector.threshold_seconds
+        deadline = self._clock() + self.config.recovery_timeout_seconds
+        while True:
+            state = self.telemetry.snapshot(self._window)
+            if (state is not None
+                    and state.observed_p95_seconds
+                    <= self.config.detector.threshold_seconds):
+                return True
+            if self._clock() >= deadline:
+                return False
+            self._sleep(self.config.detector.tick_seconds)
 
     # -- records ---------------------------------------------------------
     def _record_observation(self, run_seconds: float, observation: Observation,

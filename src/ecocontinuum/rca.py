@@ -57,6 +57,13 @@ class Replica:
     #: allocation. None when not observed.
     cpu_utilization_ratio: float | None = None
     ready: bool = True
+    #: True while the replica is still coming up and has never been ready.
+    #: A starting replica is not a fault: it is usually the visible part of
+    #: the controller's own last corrective action. Treating it as capacity
+    #: loss makes the controller diagnose itself, and since that profile
+    #: permits only re-placement, the follow-up is an infeasible solve rather
+    #: than a correction.
+    starting: bool = False
 
 
 @dataclasses.dataclass(frozen=True)
@@ -143,8 +150,17 @@ def _worker_capacity_loss(state: ViolationState) -> tuple[bool, str]:
                 f"worker {worker.name} is oversubscribed, free CPU "
                 f"{worker.free_cpu_millicores:.0f}m"
             )
-        if not replica.ready and worker.available:
-            return True, f"replica on {worker.name} is not ready while the worker is available"
+        if not replica.ready and not replica.starting and worker.available:
+            return True, (
+                f"replica on {worker.name} stopped being ready while the "
+                "worker is available"
+            )
+    starting = sum(1 for r in state.replicas if r.starting)
+    if starting:
+        return False, (
+            f"all hosting workers available; {starting} replica(s) still "
+            "starting, which is not a capacity loss"
+        )
     return False, "all hosting workers available and able to supply their replicas"
 
 
