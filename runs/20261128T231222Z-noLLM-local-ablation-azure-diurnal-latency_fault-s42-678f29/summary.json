@@ -1,0 +1,40 @@
+{
+  "decision_carbon_grams": 0.006315666666666668,
+  "elapsed_seconds": 21600.048644835944,
+  "ended_utc": "2026-11-28T23:12:33.099698+00:00",
+  "escalation_mode": "coverage",
+  "llm_calls": 0.0,
+  "reconfig_carbon_grams": 0.0,
+  "recoveries": 12.0,
+  "replay": {
+    "actuations": [
+      {
+        "at": 70.00973208196956,
+        "started": 1,
+        "stopped": 0
+      }
+    ],
+    "completed": 29335,
+    "completion_ratio": 0.9999318267034802,
+    "dropped_no_endpoint": 0,
+    "final_replicas": {
+      "eco-worker-tacc-2/as-measured": 1,
+      "eco-worker-tacc/as-measured": 1
+    },
+    "measured_service_carbon_grams": 38.36788999582613,
+    "measured_service_joules": 364502.04250020935,
+    "measured_service_joules_by_worker": {
+      "eco-worker-tacc": 184618.07900003408,
+      "eco-worker-tacc-2": 179883.96350002947
+    },
+    "offered": 29337,
+    "pods_started": 1,
+    "timed_out": 0
+  },
+  "service_carbon_grams": 1.3820270214666666,
+  "standing_carbon_grams": 355.71177908806334,
+  "ticks": 4307,
+  "total_carbon_grams": 1.3883426881333332,
+  "total_with_standing_grams": 357.10012177619666,
+  "violations_per_minute": 0.03333325826431112
+}

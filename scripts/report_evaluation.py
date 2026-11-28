@@ -43,7 +43,7 @@ def quantile(values: list[float], q: float) -> float | None:
 
 def load_run(run_dir: pathlib.Path, include_scripted: bool = False) -> dict | None:
     manifest = run_dir / "manifest.json"
-    if not manifest.exists() or not (run_dir / "decisions.jsonl").exists():
+    if not manifest.exists() or not (run_dir / "summary.json").exists():
         return None
     meta = json.loads(manifest.read_text())
     config = meta.get("config", {})
@@ -53,10 +53,12 @@ def load_run(run_dir: pathlib.Path, include_scripted: bool = False) -> dict | No
         # A scripted run is a wiring check. Including it would put invented
         # decision times in a table of measurements.
         return None
+    # A run with no violations writes no decisions file. That is a result --
+    # the intent held for the whole window -- not a missing run, and dropping
+    # it biased every metric towards the traces that gave trouble.
     decisions = read_jsonl(run_dir / "decisions.jsonl")
     observations = read_jsonl(run_dir / "observations.jsonl")
-    summary_path = run_dir / "summary.json"
-    summary = json.loads(summary_path.read_text()) if summary_path.exists() else {}
+    summary = json.loads((run_dir / "summary.json").read_text())
     replay = summary.get("replay", {})
 
     threshold = config.get("threshold_seconds", 0.0)
@@ -82,7 +84,11 @@ def load_run(run_dir: pathlib.Path, include_scripted: bool = False) -> dict | No
     return {
         "run_id": meta.get("run_id"),
         "dir": str(run_dir),
-        "gate": config.get("gate"),
+        # The paper names methods, not gate settings, and a run with no LLM
+        # configured is a different method from one whose gate happens to be
+        # closed. Fall back to the gate for runs recorded before the method
+        # was written into the manifest.
+        "gate": config.get("method") or config.get("gate"),
         "trace": config.get("trace_profile") or "?",
         "seed": config.get("trace_seed"),
         "fault": (config.get("fault") or {}).get("kind"),

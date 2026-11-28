@@ -242,7 +242,7 @@ def main() -> int:
                   else "scripted" if args.scripted_llm else args.model),
         "scripted_llm": bool(args.scripted_llm),
         "no_llm": bool(args.no_llm),
-        "method": ("Profile-only" if args.no_llm
+        "method": ("EcoContinuum w/o LLM" if args.no_llm
                    else "Always-LLM" if args.gate == "always"
                    else "EcoContinuum"),
         "shadow_objective": None if args.shadow == "none" else args.shadow,

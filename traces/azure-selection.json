@@ -4,7 +4,7 @@
     "citation": "Shahrad, Fonseca, Goiri, Chaudhry, Batum, Cooke, Laureano, Tresness, Russinovich, Bianchini, Serverless in the Wild, USENIX ATC 2020",
     "url": "https://github.com/Azure/AzurePublicDataset",
     "file": "invocations_per_function_md.anon.d01.csv",
-    "sha256": "f9613ae91224d87b201ce8c7c618e80c94d6bf041992effb34c5aa710b3c20fa",
+    "sha256": "",
     "day": "d01",
     "minutes": [
       361,
@@ -67,14 +67,28 @@
     }
   },
   "seeds": [
-    42
+    42,
+    43,
+    44
   ],
   "files_written": [
-    "azure-bursty-load-seed42.json",
-    "azure-diurnal-load-seed42.json",
-    "azure-steady-load-seed42.json",
-    "azurepoisson-bursty-load-seed42.json",
-    "azurepoisson-diurnal-load-seed42.json",
-    "azurepoisson-steady-load-seed42.json"
+    "azure-bursty-latency_fault-seed42.json",
+    "azure-bursty-latency_fault-seed43.json",
+    "azure-bursty-latency_fault-seed44.json",
+    "azure-diurnal-latency_fault-seed42.json",
+    "azure-diurnal-latency_fault-seed43.json",
+    "azure-diurnal-latency_fault-seed44.json",
+    "azure-steady-latency_fault-seed42.json",
+    "azure-steady-latency_fault-seed43.json",
+    "azure-steady-latency_fault-seed44.json",
+    "azurepoisson-bursty-latency_fault-seed42.json",
+    "azurepoisson-bursty-latency_fault-seed43.json",
+    "azurepoisson-bursty-latency_fault-seed44.json",
+    "azurepoisson-diurnal-latency_fault-seed42.json",
+    "azurepoisson-diurnal-latency_fault-seed43.json",
+    "azurepoisson-diurnal-latency_fault-seed44.json",
+    "azurepoisson-steady-latency_fault-seed42.json",
+    "azurepoisson-steady-latency_fault-seed43.json",
+    "azurepoisson-steady-latency_fault-seed44.json"
   ]
 }
