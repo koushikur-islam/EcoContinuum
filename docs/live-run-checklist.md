@@ -118,6 +118,53 @@ an estimate and re-placement is under-penalized, which the re-placement
 margin partly compensates for. Decision time, LLM cost, assurance and
 standing power do not depend on it.
 
+## Why the run is configured the way it is
+
+`scripts/run_arm.sh` carries these defaults. They are derived from
+`config/profiles/video-pipeline.seed.json`, not chosen for convenience, and
+changing one without re-deriving the others invalidates the run.
+
+The profile holds three measured points for one replica alone on a 14-core
+TACC worker: p95 0.675 s at 0.2 req/s, 0.681 s at 1 req/s, 1.995 s at 4
+req/s, all at completion ratio 1.0.
+
+**T = 2.0 s.** `ConfigProfile.serving_capacity` returns the highest *measured*
+rate whose p95 meets the intent; it does not interpolate. So the intent
+selects which sample counts as capacity, and a tight intent discards the
+useful ones. At T = 1.0 s a replica is worth 1 req/s and the two workers
+together are worth 2 req/s, so every violation above 2 req/s is provably
+infeasible and the run records nothing but `no_plan`. At T = 2.0 s a replica
+is worth the measured 4 req/s and the pair is worth 8 req/s, which leaves a
+band wide enough to violate in, recover in and verify in. T = 2.0 s is about
+three times the unloaded p95, so a violation means real queueing rather than
+tail jitter.
+
+**Ramp 1 → 7 req/s, four stages of 75 s.** Violation begins near 4.2 req/s
+and two replicas hold to 8 req/s, so the ramp climbs into the recoverable
+band and stops short of the ceiling. The first two stages are quiet by
+design: they establish that the controller does not act on a healthy service.
+
+**One replica per worker.** The profile was measured with a single replica
+alone on the node. Four replicas fit the node's CPU request but were never
+characterized, and left at the default cap the solver stacks three on one
+worker and claims 12 req/s of capacity that no measurement supports.
+Constraining placement to one replica per worker keeps every replica in the
+condition it was profiled in, at the cost of making scale-out from one
+worker to two the only corrective action the single site can exercise.
+
+**Five repetitions per arm.** A run produces one violation and therefore one
+recovery, so decision time, recovery time and carbon need repetitions rather
+than a longer run. Repetition *i* of both arms replays seed 42 + *i*, so the
+two arms see identical arrival sequences.
+
+## Why a node can be missing from the solver's options
+
+Every node in the cluster appears in the worker set, the k3s server included.
+Only a profiled worker reaches the solver: it needs the zone, the idle power
+and the per-replica capacity, and only a worker named in the topology has a
+Deployment pinned to it to actuate. The loop drops anything else and writes
+one line to `events.log` naming it, so the omission is in the record.
+
 ## If a run dies partway
 
 Nothing is lost. Records are flushed per line, so every completed tick and

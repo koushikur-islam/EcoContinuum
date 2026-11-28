@@ -70,6 +70,7 @@ class ControlLoop:
         self._window = config.detector.window_seconds
         self._recoveries = 0
         self._violation_detected_at: float | None = None
+        self._warned_unprofiled = False
 
     def run(self) -> dict:
         """Tick until the run window closes. Returns the run summary."""
@@ -145,6 +146,13 @@ class ControlLoop:
             self._violation_detected_at = None
 
     def _recover(self, state, run_seconds: float, observation: Observation) -> None:
+        # Every node in the cluster appears in the worker set, the k3s server
+        # among them, but only a profiled worker can be reasoned about: the
+        # solver needs its zone, its idle power and its per-replica capacity,
+        # and only a worker named in the topology has a Deployment pinned to
+        # it to actuate. An unprofiled node is therefore dropped rather than
+        # offered to the solver, and said once so the omission is auditable.
+        profiled = set(self.controller.profiles.worker_names())
         capacity = {
             w.name: WorkerCapacity(
                 free_cpu_millicores=w.free_cpu_millicores or 0.0,
@@ -152,7 +160,21 @@ class ControlLoop:
                 available=w.available,
             )
             for w in state.workers
+            if w.name in profiled
         }
+        dropped = sorted({w.name for w in state.workers} - profiled)
+        if dropped and not self._warned_unprofiled:
+            self._warned_unprofiled = True
+            self.store.log(
+                "not a placement target (no measured profile): "
+                + ", ".join(dropped)
+            )
+        if not capacity:
+            self.store.log(
+                "no profiled worker is present in the cluster; "
+                "no recovery can be planned"
+            )
+            return
         mark = self.sampler.mark() if self.sampler is not None else None
         decided_at = self._clock()
 

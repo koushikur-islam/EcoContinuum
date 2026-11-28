@@ -151,6 +151,16 @@ class Controller:
         capacity: Mapping[str, WorkerCapacity],
         ca_types: tuple[CAType, ...],
     ) -> Plan:
+        unprofiled = [w for w in capacity if w not in set(self.profiles.worker_names())]
+        if unprofiled:
+            # Reached only by a caller that did not filter the worker set. The
+            # message names the workers, because the bare KeyError this used
+            # to raise gave no clue which node was unprofiled.
+            raise ValueError(
+                "capacity includes workers with no measured profile: "
+                f"{sorted(unprofiled)}; profiled workers are "
+                f"{list(self.profiles.worker_names())}"
+            )
         current = dict(self.backend.current_replicas(state.service_id))
         if not current:
             # The backend has no record yet, so count the observed replicas.

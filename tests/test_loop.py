@@ -6,6 +6,7 @@ without one. The solver, matcher, ledger and run store are the real ones.
 """
 from __future__ import annotations
 
+import dataclasses
 import json
 
 import pytest
@@ -165,3 +166,41 @@ def test_a_telemetry_gap_is_recorded_rather_than_treated_as_healthy(
             (run.directory / "observations.jsonl").read_text().splitlines()]
     assert rows[0]["signal"] == "no_observation"
     assert rows[0]["telemetry_errors"]
+
+class _TelemetryWithUnprofiledNode(FakeTelemetry):
+    """Adds a node that has no measured profile, as a real cluster does.
+
+    Every node listing includes the k3s server, which hosts no replica of the
+    service and was never characterized.
+    """
+
+    def snapshot(self, window_seconds, serving_capacity=None):
+        state = super().snapshot(window_seconds, serving_capacity)
+        if state is None:
+            return None
+        return dataclasses.replace(
+            state,
+            workers=tuple(state.workers) + (Worker("eco-controller", True, 8000.0, 8192.0),),
+        )
+
+
+def test_an_unprofiled_node_is_dropped_rather_than_handed_to_the_solver(
+    tmp_path, store, carbon, limits
+):
+    """A node with no profile has no zone, no idle power and no capacity.
+
+    It also has no Deployment pinned to it, so it cannot be actuated. A live
+    run died on its first recovery with a bare KeyError on the k3s server's
+    name; the loop now drops such a node and says so once.
+    """
+    loop, run, controller = _loop(tmp_path, store, carbon, limits,
+                                  [4.0, 4.0, 0.5], escalation.Mode.COVERAGE)
+    loop.telemetry = _TelemetryWithUnprofiledNode([4.0, 4.0, 0.5])
+    summary = loop.run()
+
+    assert summary["recoveries"] >= 1
+    # The recovery ran to a plan instead of raising.
+    assert any(r.solver_status for r in controller.ledger)
+    log = (run.directory / "events.log").read_text()
+    assert "eco-controller" in log
+    assert log.count("no measured profile") == 1
