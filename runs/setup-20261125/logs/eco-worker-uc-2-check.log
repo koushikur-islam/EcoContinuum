@@ -1,0 +1,34 @@
+UTC: 2026-11-25T22:54:42Z
+Host: eco-worker-uc-2
+Kernel: 6.8.0-151-generic
+
+Docker daemon:
+server=29.1.3
+
+FFmpeg:
+ffmpeg version 6.1.1-3ubuntu5 Copyright (c) 2000-2023 the FFmpeg developers
+
+RAPL energy counters (microjoules):
+/sys/class/powercap/intel-rapl:0/energy_uj: 48408430395
+/sys/class/powercap/intel-rapl:0:0/energy_uj: 632598328
+/sys/class/powercap/intel-rapl:1/energy_uj: 57633924173
+/sys/class/powercap/intel-rapl:1:0/energy_uj: 1985587778
+/sys/class/powercap/intel-rapl:0:0/energy_uj: 632615220
+/sys/class/powercap/intel-rapl:1:0/energy_uj: 1985596040
+
+DCMI power:
+Current Power                        : 116 Watts
+Minimum Power over sampling duration : 1 watts
+Maximum Power over sampling duration : 661 watts
+Average Power over sampling duration : 45 watts
+Time Stamp                           : 11/25/2026 - 22:54:42
+Statistics reporting time period     : 1000 milliseconds
+Power Measurement                    : Active
+
+Perf wrapper:
+perf version 6.8.12
+
+Installed perf binaries:
+
+GPU:
+not installed

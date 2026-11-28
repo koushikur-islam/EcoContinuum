@@ -1,0 +1,455 @@
+{
+  "concurrency": 4,
+  "energy": {
+    "elapsed_seconds": 26.041376480003237,
+    "gpu_joules_by_uuid": {
+      "GPU-6d777bf5-0a87-189a-e493-21af5b15a7b2": 3494.342533712085,
+      "GPU-ba97256e-cbd0-ded7-cee6-663417d21adc": 689.4009525607447
+    },
+    "rapl_joules": [
+      {
+        "domain": "package-0",
+        "joules": 1238.594424,
+        "path": "/sys/devices/virtual/powercap/intel-rapl/intel-rapl:0/energy_uj"
+      },
+      {
+        "domain": "dram",
+        "joules": 173.81974999999997,
+        "path": "/sys/devices/virtual/powercap/intel-rapl/intel-rapl:0/intel-rapl:0:0/energy_uj"
+      },
+      {
+        "domain": "package-1",
+        "joules": 1277.333889,
+        "path": "/sys/devices/virtual/powercap/intel-rapl/intel-rapl:1/energy_uj"
+      },
+      {
+        "domain": "dram",
+        "joules": 175.236622,
+        "path": "/sys/devices/virtual/powercap/intel-rapl/intel-rapl:1/intel-rapl:1:0/energy_uj"
+      }
+    ],
+    "samples": [
+      {
+        "gpu_power_watts": {
+          "GPU-6d777bf5-0a87-189a-e493-21af5b15a7b2": 40.06,
+          "GPU-ba97256e-cbd0-ded7-cee6-663417d21adc": 26.53
+        },
+        "monotonic_seconds": 33210.765180184,
+        "observed_at_utc": "2026-11-26T05:46:13.276805+00:00",
+        "rapl_uj": {
+          "/sys/devices/virtual/powercap/intel-rapl/intel-rapl:0/energy_uj": 112215050375.0,
+          "/sys/devices/virtual/powercap/intel-rapl/intel-rapl:0/intel-rapl:0:0/energy_uj": 25553080662.0,
+          "/sys/devices/virtual/powercap/intel-rapl/intel-rapl:1/energy_uj": 74820054370.0,
+          "/sys/devices/virtual/powercap/intel-rapl/intel-rapl:1/intel-rapl:1:0/energy_uj": 20838335325.0
+        }
+      },
+      {
+        "gpu_power_watts": {
+          "GPU-6d777bf5-0a87-189a-e493-21af5b15a7b2": 210.04,
+          "GPU-ba97256e-cbd0-ded7-cee6-663417d21adc": 26.44
+        },
+        "monotonic_seconds": 33211.979866425,
+        "observed_at_utc": "2026-11-26T05:46:14.491491+00:00",
+        "rapl_uj": {
+          "/sys/devices/virtual/powercap/intel-rapl/intel-rapl:0/energy_uj": 112276646347.0,
+          "/sys/devices/virtual/powercap/intel-rapl/intel-rapl:0/intel-rapl:0:0/energy_uj": 25561226137.0,
+          "/sys/devices/virtual/powercap/intel-rapl/intel-rapl:1/energy_uj": 74878274802.0,
+          "/sys/devices/virtual/powercap/intel-rapl/intel-rapl:1/intel-rapl:1:0/energy_uj": 20846357421.0
+        }
+      },
+      {
+        "gpu_power_watts": {
+          "GPU-6d777bf5-0a87-189a-e493-21af5b15a7b2": 212.94,
+          "GPU-ba97256e-cbd0-ded7-cee6-663417d21adc": 26.42
+        },
+        "monotonic_seconds": 33213.159807385,
+        "observed_at_utc": "2026-11-26T05:46:15.671431+00:00",
+        "rapl_uj": {
+          "/sys/devices/virtual/powercap/intel-rapl/intel-rapl:0/energy_uj": 112335299151.0,
+          "/sys/devices/virtual/powercap/intel-rapl/intel-rapl:0/intel-rapl:0:0/energy_uj": 25569131586.0,
+          "/sys/devices/virtual/powercap/intel-rapl/intel-rapl:1/energy_uj": 74940794845.0,
+          "/sys/devices/virtual/powercap/intel-rapl/intel-rapl:1/intel-rapl:1:0/energy_uj": 20854123624.0
+        }
+      },
+      {
+        "gpu_power_watts": {
+          "GPU-6d777bf5-0a87-189a-e493-21af5b15a7b2": 213.16,
+          "GPU-ba97256e-cbd0-ded7-cee6-663417d21adc": 26.44
+        },
+        "monotonic_seconds": 33214.340246658,
+        "observed_at_utc": "2026-11-26T05:46:16.851870+00:00",
+        "rapl_uj": {
+          "/sys/devices/virtual/powercap/intel-rapl/intel-rapl:0/energy_uj": 112394720447.0,
+          "/sys/devices/virtual/powercap/intel-rapl/intel-rapl:0/intel-rapl:0:0/energy_uj": 25577074734.0,
+          "/sys/devices/virtual/powercap/intel-rapl/intel-rapl:1/energy_uj": 75001624706.0,
+          "/sys/devices/virtual/powercap/intel-rapl/intel-rapl:1/intel-rapl:1:0/energy_uj": 20861905113.0
+        }
+      },
+      {
+        "gpu_power_watts": {
+          "GPU-6d777bf5-0a87-189a-e493-21af5b15a7b2": 213.51,
+          "GPU-ba97256e-cbd0-ded7-cee6-663417d21adc": 26.44
+        },
+        "monotonic_seconds": 33215.548990829,
+        "observed_at_utc": "2026-11-26T05:46:18.060614+00:00",
+        "rapl_uj": {
+          "/sys/devices/virtual/powercap/intel-rapl/intel-rapl:0/energy_uj": 112452822410.0,
+          "/sys/devices/virtual/powercap/intel-rapl/intel-rapl:0/intel-rapl:0:0/energy_uj": 25585168388.0,
+          "/sys/devices/virtual/powercap/intel-rapl/intel-rapl:1/energy_uj": 75064597934.0,
+          "/sys/devices/virtual/powercap/intel-rapl/intel-rapl:1/intel-rapl:1:0/energy_uj": 20869881293.0
+        }
+      },
+      {
+        "gpu_power_watts": {
+          "GPU-6d777bf5-0a87-189a-e493-21af5b15a7b2": 206.14,
+          "GPU-ba97256e-cbd0-ded7-cee6-663417d21adc": 26.44
+        },
+        "monotonic_seconds": 33216.726418008,
+        "observed_at_utc": "2026-11-26T05:46:19.238041+00:00",
+        "rapl_uj": {
+          "/sys/devices/virtual/powercap/intel-rapl/intel-rapl:0/energy_uj": 112510007505.0,
+          "/sys/devices/virtual/powercap/intel-rapl/intel-rapl:0/intel-rapl:0:0/energy_uj": 25593034210.0,
+          "/sys/devices/virtual/powercap/intel-rapl/intel-rapl:1/energy_uj": 75125656737.0,
+          "/sys/devices/virtual/powercap/intel-rapl/intel-rapl:1/intel-rapl:1:0/energy_uj": 20877664296.0
+        }
+      },
+      {
+        "gpu_power_watts": {
+          "GPU-6d777bf5-0a87-189a-e493-21af5b15a7b2": 206.73,
+          "GPU-ba97256e-cbd0-ded7-cee6-663417d21adc": 26.44
+        },
+        "monotonic_seconds": 33217.926503456,
+        "observed_at_utc": "2026-11-26T05:46:20.438127+00:00",
+        "rapl_uj": {
+          "/sys/devices/virtual/powercap/intel-rapl/intel-rapl:0/energy_uj": 112567387241.0,
+          "/sys/devices/virtual/powercap/intel-rapl/intel-rapl:0/intel-rapl:0:0/energy_uj": 25601037777.0,
+          "/sys/devices/virtual/powercap/intel-rapl/intel-rapl:1/energy_uj": 75186246243.0,
+          "/sys/devices/virtual/powercap/intel-rapl/intel-rapl:1/intel-rapl:1:0/energy_uj": 20885539252.0
+        }
+      },
+      {
+        "gpu_power_watts": {
+          "GPU-6d777bf5-0a87-189a-e493-21af5b15a7b2": 169.37,
+          "GPU-ba97256e-cbd0-ded7-cee6-663417d21adc": 26.7
+        },
+        "monotonic_seconds": 33219.123688814,
+        "observed_at_utc": "2026-11-26T05:46:21.635313+00:00",
+        "rapl_uj": {
+          "/sys/devices/virtual/powercap/intel-rapl/intel-rapl:0/energy_uj": 112619752097.0,
+          "/sys/devices/virtual/powercap/intel-rapl/intel-rapl:0/intel-rapl:0:0/energy_uj": 25609016544.0,
+          "/sys/devices/virtual/powercap/intel-rapl/intel-rapl:1/energy_uj": 75241296639.0,
+          "/sys/devices/virtual/powercap/intel-rapl/intel-rapl:1/intel-rapl:1:0/energy_uj": 20893424765.0
+        }
+      },
+      {
+        "gpu_power_watts": {
+          "GPU-6d777bf5-0a87-189a-e493-21af5b15a7b2": 44.67,
+          "GPU-ba97256e-cbd0-ded7-cee6-663417d21adc": 26.53
+        },
+        "monotonic_seconds": 33220.304964753,
+        "observed_at_utc": "2026-11-26T05:46:22.816589+00:00",
+        "rapl_uj": {
+          "/sys/devices/virtual/powercap/intel-rapl/intel-rapl:0/energy_uj": 112676385436.0,
+          "/sys/devices/virtual/powercap/intel-rapl/intel-rapl:0/intel-rapl:0:0/energy_uj": 25616905331.0,
+          "/sys/devices/virtual/powercap/intel-rapl/intel-rapl:1/energy_uj": 75298138229.0,
+          "/sys/devices/virtual/powercap/intel-rapl/intel-rapl:1/intel-rapl:1:0/energy_uj": 20901300180.0
+        }
+      },
+      {
+        "gpu_power_watts": {
+          "GPU-6d777bf5-0a87-189a-e493-21af5b15a7b2": 167.79,
+          "GPU-ba97256e-cbd0-ded7-cee6-663417d21adc": 26.7
+        },
+        "monotonic_seconds": 33221.522224303,
+        "observed_at_utc": "2026-11-26T05:46:24.033850+00:00",
+        "rapl_uj": {
+          "/sys/devices/virtual/powercap/intel-rapl/intel-rapl:0/energy_uj": 112733654150.0,
+          "/sys/devices/virtual/powercap/intel-rapl/intel-rapl:0/intel-rapl:0:0/energy_uj": 25625016534.0,
+          "/sys/devices/virtual/powercap/intel-rapl/intel-rapl:1/energy_uj": 75361014716.0,
+          "/sys/devices/virtual/powercap/intel-rapl/intel-rapl:1/intel-rapl:1:0/energy_uj": 20909845276.0
+        }
+      },
+      {
+        "gpu_power_watts": {
+          "GPU-6d777bf5-0a87-189a-e493-21af5b15a7b2": 46.58,
+          "GPU-ba97256e-cbd0-ded7-cee6-663417d21adc": 25.8
+        },
+        "monotonic_seconds": 33222.722968198,
+        "observed_at_utc": "2026-11-26T05:46:25.234593+00:00",
+        "rapl_uj": {
+          "/sys/devices/virtual/powercap/intel-rapl/intel-rapl:0/energy_uj": 112788952043.0,
+          "/sys/devices/virtual/powercap/intel-rapl/intel-rapl:0/intel-rapl:0:0/energy_uj": 25632998835.0,
+          "/sys/devices/virtual/powercap/intel-rapl/intel-rapl:1/energy_uj": 75420193764.0,
+          "/sys/devices/virtual/powercap/intel-rapl/intel-rapl:1/intel-rapl:1:0/energy_uj": 20917830514.0
+        }
+      },
+      {
+        "gpu_power_watts": {
+          "GPU-6d777bf5-0a87-189a-e493-21af5b15a7b2": 168.04,
+          "GPU-ba97256e-cbd0-ded7-cee6-663417d21adc": 26.7
+        },
+        "monotonic_seconds": 33223.964745798,
+        "observed_at_utc": "2026-11-26T05:46:26.476372+00:00",
+        "rapl_uj": {
+          "/sys/devices/virtual/powercap/intel-rapl/intel-rapl:0/energy_uj": 112848577989.0,
+          "/sys/devices/virtual/powercap/intel-rapl/intel-rapl:0/intel-rapl:0:0/energy_uj": 25641296101.0,
+          "/sys/devices/virtual/powercap/intel-rapl/intel-rapl:1/energy_uj": 75485116816.0,
+          "/sys/devices/virtual/powercap/intel-rapl/intel-rapl:1/intel-rapl:1:0/energy_uj": 20926554161.0
+        }
+      },
+      {
+        "gpu_power_watts": {
+          "GPU-6d777bf5-0a87-189a-e493-21af5b15a7b2": 45.62,
+          "GPU-ba97256e-cbd0-ded7-cee6-663417d21adc": 26.53
+        },
+        "monotonic_seconds": 33225.182373945,
+        "observed_at_utc": "2026-11-26T05:46:27.693998+00:00",
+        "rapl_uj": {
+          "/sys/devices/virtual/powercap/intel-rapl/intel-rapl:0/energy_uj": 112907176166.0,
+          "/sys/devices/virtual/powercap/intel-rapl/intel-rapl:0/intel-rapl:0:0/energy_uj": 25649403602.0,
+          "/sys/devices/virtual/powercap/intel-rapl/intel-rapl:1/energy_uj": 75543421293.0,
+          "/sys/devices/virtual/powercap/intel-rapl/intel-rapl:1/intel-rapl:1:0/energy_uj": 20934700585.0
+        }
+      },
+      {
+        "gpu_power_watts": {
+          "GPU-6d777bf5-0a87-189a-e493-21af5b15a7b2": 166.6,
+          "GPU-ba97256e-cbd0-ded7-cee6-663417d21adc": 26.46
+        },
+        "monotonic_seconds": 33226.387619576,
+        "observed_at_utc": "2026-11-26T05:46:28.899243+00:00",
+        "rapl_uj": {
+          "/sys/devices/virtual/powercap/intel-rapl/intel-rapl:0/energy_uj": 112961257205.0,
+          "/sys/devices/virtual/powercap/intel-rapl/intel-rapl:0/intel-rapl:0:0/energy_uj": 25657439162.0,
+          "/sys/devices/virtual/powercap/intel-rapl/intel-rapl:1/energy_uj": 75598359629.0,
+          "/sys/devices/virtual/powercap/intel-rapl/intel-rapl:1/intel-rapl:1:0/energy_uj": 20943144288.0
+        }
+      },
+      {
+        "gpu_power_watts": {
+          "GPU-6d777bf5-0a87-189a-e493-21af5b15a7b2": 45.37,
+          "GPU-ba97256e-cbd0-ded7-cee6-663417d21adc": 26.51
+        },
+        "monotonic_seconds": 33227.613013084,
+        "observed_at_utc": "2026-11-26T05:46:30.124636+00:00",
+        "rapl_uj": {
+          "/sys/devices/virtual/powercap/intel-rapl/intel-rapl:0/energy_uj": 113019874181.0,
+          "/sys/devices/virtual/powercap/intel-rapl/intel-rapl:0/intel-rapl:0:0/energy_uj": 25665600733.0,
+          "/sys/devices/virtual/powercap/intel-rapl/intel-rapl:1/energy_uj": 75657321026.0,
+          "/sys/devices/virtual/powercap/intel-rapl/intel-rapl:1/intel-rapl:1:0/energy_uj": 20951330767.0
+        }
+      },
+      {
+        "gpu_power_watts": {
+          "GPU-6d777bf5-0a87-189a-e493-21af5b15a7b2": 166.6,
+          "GPU-ba97256e-cbd0-ded7-cee6-663417d21adc": 26.21
+        },
+        "monotonic_seconds": 33228.791519515,
+        "observed_at_utc": "2026-11-26T05:46:31.303145+00:00",
+        "rapl_uj": {
+          "/sys/devices/virtual/powercap/intel-rapl/intel-rapl:0/energy_uj": 113075913100.0,
+          "/sys/devices/virtual/powercap/intel-rapl/intel-rapl:0/intel-rapl:0:0/energy_uj": 25673480187.0,
+          "/sys/devices/virtual/powercap/intel-rapl/intel-rapl:1/energy_uj": 75716276563.0,
+          "/sys/devices/virtual/powercap/intel-rapl/intel-rapl:1/intel-rapl:1:0/energy_uj": 20959437028.0
+        }
+      },
+      {
+        "gpu_power_watts": {
+          "GPU-6d777bf5-0a87-189a-e493-21af5b15a7b2": 44.64,
+          "GPU-ba97256e-cbd0-ded7-cee6-663417d21adc": 26.51
+        },
+        "monotonic_seconds": 33229.996389576,
+        "observed_at_utc": "2026-11-26T05:46:32.508013+00:00",
+        "rapl_uj": {
+          "/sys/devices/virtual/powercap/intel-rapl/intel-rapl:0/energy_uj": 113133813281.0,
+          "/sys/devices/virtual/powercap/intel-rapl/intel-rapl:0/intel-rapl:0:0/energy_uj": 25681502329.0,
+          "/sys/devices/virtual/powercap/intel-rapl/intel-rapl:1/energy_uj": 75774575425.0,
+          "/sys/devices/virtual/powercap/intel-rapl/intel-rapl:1/intel-rapl:1:0/energy_uj": 20967501949.0
+        }
+      },
+      {
+        "gpu_power_watts": {
+          "GPU-6d777bf5-0a87-189a-e493-21af5b15a7b2": 162.36,
+          "GPU-ba97256e-cbd0-ded7-cee6-663417d21adc": 26.68
+        },
+        "monotonic_seconds": 33231.172598506,
+        "observed_at_utc": "2026-11-26T05:46:33.684222+00:00",
+        "rapl_uj": {
+          "/sys/devices/virtual/powercap/intel-rapl/intel-rapl:0/energy_uj": 113191976402.0,
+          "/sys/devices/virtual/powercap/intel-rapl/intel-rapl:0/intel-rapl:0:0/energy_uj": 25689339708.0,
+          "/sys/devices/virtual/powercap/intel-rapl/intel-rapl:1/energy_uj": 75830369167.0,
+          "/sys/devices/virtual/powercap/intel-rapl/intel-rapl:1/intel-rapl:1:0/energy_uj": 20975516762.0
+        }
+      },
+      {
+        "gpu_power_watts": {
+          "GPU-6d777bf5-0a87-189a-e493-21af5b15a7b2": 44.4,
+          "GPU-ba97256e-cbd0-ded7-cee6-663417d21adc": 26.51
+        },
+        "monotonic_seconds": 33232.421518647,
+        "observed_at_utc": "2026-11-26T05:46:34.933142+00:00",
+        "rapl_uj": {
+          "/sys/devices/virtual/powercap/intel-rapl/intel-rapl:0/energy_uj": 113250716119.0,
+          "/sys/devices/virtual/powercap/intel-rapl/intel-rapl:0/intel-rapl:0:0/energy_uj": 25697697057.0,
+          "/sys/devices/virtual/powercap/intel-rapl/intel-rapl:1/energy_uj": 75889128660.0,
+          "/sys/devices/virtual/powercap/intel-rapl/intel-rapl:1/intel-rapl:1:0/energy_uj": 20983910449.0
+        }
+      },
+      {
+        "gpu_power_watts": {
+          "GPU-6d777bf5-0a87-189a-e493-21af5b15a7b2": 163.73,
+          "GPU-ba97256e-cbd0-ded7-cee6-663417d21adc": 26.46
+        },
+        "monotonic_seconds": 33233.622627519,
+        "observed_at_utc": "2026-11-26T05:46:36.134251+00:00",
+        "rapl_uj": {
+          "/sys/devices/virtual/powercap/intel-rapl/intel-rapl:0/energy_uj": 113304611916.0,
+          "/sys/devices/virtual/powercap/intel-rapl/intel-rapl:0/intel-rapl:0:0/energy_uj": 25705698667.0,
+          "/sys/devices/virtual/powercap/intel-rapl/intel-rapl:1/energy_uj": 75942206161.0,
+          "/sys/devices/virtual/powercap/intel-rapl/intel-rapl:1/intel-rapl:1:0/energy_uj": 20992053262.0
+        }
+      },
+      {
+        "gpu_power_watts": {
+          "GPU-6d777bf5-0a87-189a-e493-21af5b15a7b2": 44.16,
+          "GPU-ba97256e-cbd0-ded7-cee6-663417d21adc": 26.51
+        },
+        "monotonic_seconds": 33234.876064429,
+        "observed_at_utc": "2026-11-26T05:46:37.387689+00:00",
+        "rapl_uj": {
+          "/sys/devices/virtual/powercap/intel-rapl/intel-rapl:0/energy_uj": 113363696055.0,
+          "/sys/devices/virtual/powercap/intel-rapl/intel-rapl:0/intel-rapl:0:0/energy_uj": 25714052054.0,
+          "/sys/devices/virtual/powercap/intel-rapl/intel-rapl:1/energy_uj": 76004025094.0,
+          "/sys/devices/virtual/powercap/intel-rapl/intel-rapl:1/intel-rapl:1:0/energy_uj": 21000509985.0
+        }
+      },
+      {
+        "gpu_power_watts": {
+          "GPU-6d777bf5-0a87-189a-e493-21af5b15a7b2": 163.67,
+          "GPU-ba97256e-cbd0-ded7-cee6-663417d21adc": 26.46
+        },
+        "monotonic_seconds": 33236.053067946,
+        "observed_at_utc": "2026-11-26T05:46:38.564693+00:00",
+        "rapl_uj": {
+          "/sys/devices/virtual/powercap/intel-rapl/intel-rapl:0/energy_uj": 113418806143.0,
+          "/sys/devices/virtual/powercap/intel-rapl/intel-rapl:0/intel-rapl:0:0/energy_uj": 25721873092.0,
+          "/sys/devices/virtual/powercap/intel-rapl/intel-rapl:1/energy_uj": 76060323778.0,
+          "/sys/devices/virtual/powercap/intel-rapl/intel-rapl:1/intel-rapl:1:0/energy_uj": 21008529740.0
+        }
+      },
+      {
+        "gpu_power_watts": {
+          "GPU-6d777bf5-0a87-189a-e493-21af5b15a7b2": 42.0,
+          "GPU-ba97256e-cbd0-ded7-cee6-663417d21adc": 26.53
+        },
+        "monotonic_seconds": 33236.806556664,
+        "observed_at_utc": "2026-11-26T05:46:39.318181+00:00",
+        "rapl_uj": {
+          "/sys/devices/virtual/powercap/intel-rapl/intel-rapl:0/energy_uj": 113453644799.0,
+          "/sys/devices/virtual/powercap/intel-rapl/intel-rapl:0/intel-rapl:0:0/energy_uj": 25726900412.0,
+          "/sys/devices/virtual/powercap/intel-rapl/intel-rapl:1/energy_uj": 76097388259.0,
+          "/sys/devices/virtual/powercap/intel-rapl/intel-rapl:1/intel-rapl:1:0/energy_uj": 21013571947.0
+        }
+      }
+    ]
+  },
+  "finished_at_utc": "2026-11-26T05:46:40.016175+00:00",
+  "inference": [
+    {
+      "client_latency_seconds": 13.828439359000186,
+      "done_reason": "stop",
+      "eval_count": 104,
+      "eval_duration": 1547964000,
+      "load_duration": 5991828,
+      "prompt_eval_cached_count": 10053,
+      "prompt_eval_count": 10060,
+      "prompt_eval_duration": 39908000,
+      "total_duration": 13781154841
+    },
+    {
+      "client_latency_seconds": 11.309722295001848,
+      "done_reason": "stop",
+      "eval_count": 95,
+      "eval_duration": 1408393000,
+      "load_duration": 2813919,
+      "prompt_eval_cached_count": 10053,
+      "prompt_eval_count": 10060,
+      "prompt_eval_duration": 40146000,
+      "total_duration": 11242941263
+    },
+    {
+      "client_latency_seconds": 9.146062941996206,
+      "done_reason": "stop",
+      "eval_count": 96,
+      "eval_duration": 1424779000,
+      "load_duration": 2010594,
+      "prompt_eval_cached_count": 24,
+      "prompt_eval_count": 10060,
+      "prompt_eval_duration": 7592501000,
+      "total_duration": 9106596131
+    },
+    {
+      "client_latency_seconds": 16.11145502299769,
+      "done_reason": "stop",
+      "eval_count": 95,
+      "eval_duration": 1414223000,
+      "load_duration": 2039824,
+      "prompt_eval_cached_count": 10053,
+      "prompt_eval_count": 10060,
+      "prompt_eval_duration": 40032000,
+      "total_duration": 16071633589
+    },
+    {
+      "client_latency_seconds": 9.220744856000238,
+      "done_reason": "stop",
+      "eval_count": 97,
+      "eval_duration": 1439976000,
+      "load_duration": 2186043,
+      "prompt_eval_cached_count": 10059,
+      "prompt_eval_count": 10060,
+      "prompt_eval_duration": 17028000,
+      "total_duration": 9185398973
+    },
+    {
+      "client_latency_seconds": 9.433265338004276,
+      "done_reason": "stop",
+      "eval_count": 96,
+      "eval_duration": 1424901000,
+      "load_duration": 1256456,
+      "prompt_eval_cached_count": 10059,
+      "prompt_eval_count": 10060,
+      "prompt_eval_duration": 17019000,
+      "total_duration": 9389038229
+    },
+    {
+      "client_latency_seconds": 9.397012538000126,
+      "done_reason": "stop",
+      "eval_count": 97,
+      "eval_duration": 1437607000,
+      "load_duration": 2412717,
+      "prompt_eval_cached_count": 10059,
+      "prompt_eval_count": 10060,
+      "prompt_eval_duration": 16998000,
+      "total_duration": 9334709872
+    },
+    {
+      "client_latency_seconds": 9.100529707000533,
+      "done_reason": "stop",
+      "eval_count": 68,
+      "eval_duration": 1002832000,
+      "load_duration": 2135121,
+      "prompt_eval_cached_count": 10059,
+      "prompt_eval_count": 10060,
+      "prompt_eval_duration": 16980000,
+      "total_duration": 9043444727
+    }
+  ],
+  "measurement_scope": "controller CPU-package and DRAM RAPL plus all NVIDIA GPU power",
+  "mode": "inference",
+  "model": "qwen2.5:3b",
+  "node_count": 100,
+  "output_tokens": 256,
+  "requests": 8,
+  "schema_version": 1,
+  "started_at_utc": "2026-11-26T05:46:12.646356+00:00"
+}

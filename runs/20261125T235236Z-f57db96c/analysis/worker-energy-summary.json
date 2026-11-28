@@ -1,0 +1,61 @@
+{
+  "measurement_scope": "host CPU package and DRAM energy, including idle and startup",
+  "results": [
+    {
+      "worker": "eco-worker-tacc",
+      "attempts": 3,
+      "completed": 3,
+      "failed": 0,
+      "mean_elapsed_seconds": 6.7119600666665065,
+      "min_elapsed_seconds": 6.477923550000924,
+      "max_elapsed_seconds": 7.063112387999354,
+      "mean_cpu_package_joules": 795.86,
+      "mean_dram_joules": 103.15,
+      "mean_cpu_plus_dram_joules": 899.01,
+      "min_cpu_plus_dram_joules": 873.52,
+      "max_cpu_plus_dram_joules": 937.96
+    },
+    {
+      "worker": "eco-worker-tacc-2",
+      "attempts": 3,
+      "completed": 3,
+      "failed": 0,
+      "mean_elapsed_seconds": 6.485606168333106,
+      "min_elapsed_seconds": 6.383291459999782,
+      "max_elapsed_seconds": 6.641983884999718,
+      "mean_cpu_package_joules": 743.39,
+      "mean_dram_joules": 107.39333333333333,
+      "mean_cpu_plus_dram_joules": 850.7833333333334,
+      "min_cpu_plus_dram_joules": 836.21,
+      "max_cpu_plus_dram_joules": 875.19
+    },
+    {
+      "worker": "eco-worker-uc",
+      "attempts": 3,
+      "completed": 3,
+      "failed": 0,
+      "mean_elapsed_seconds": 7.004367509667039,
+      "min_elapsed_seconds": 6.844224796999697,
+      "max_elapsed_seconds": 7.095278313001472,
+      "mean_cpu_package_joules": 770.2833333333333,
+      "mean_dram_joules": 94.11,
+      "mean_cpu_plus_dram_joules": 864.3933333333333,
+      "min_cpu_plus_dram_joules": 834.32,
+      "max_cpu_plus_dram_joules": 880.6700000000001
+    },
+    {
+      "worker": "eco-worker-uc-2",
+      "attempts": 3,
+      "completed": 3,
+      "failed": 0,
+      "mean_elapsed_seconds": 7.369798524666597,
+      "min_elapsed_seconds": 6.91178836600011,
+      "max_elapsed_seconds": 7.7265260809999745,
+      "mean_cpu_package_joules": 841.9533333333334,
+      "mean_dram_joules": 76.94333333333333,
+      "mean_cpu_plus_dram_joules": 918.8966666666666,
+      "min_cpu_plus_dram_joules": 882.87,
+      "max_cpu_plus_dram_joules": 943.8299999999999
+    }
+  ]
+}

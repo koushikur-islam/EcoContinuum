@@ -1,0 +1,11 @@
+{
+  "description": "Example only; not an actual testbed run",
+  "policy": "selective",
+  "workload": "segmented-ffmpeg",
+  "arrival_trace": "data/traces/examples/poisson-seed42.jsonl",
+  "seed": 42,
+  "deadline_seconds": null,
+  "model": null,
+  "workers": [],
+  "carbon_trace": null
+}

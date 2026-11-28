@@ -1,0 +1,5 @@
+FROM python:3.12.12-slim-bookworm
+COPY rapl_exporter.py /opt/ecocontinuum/rapl_exporter.py
+USER 0
+EXPOSE 9108
+ENTRYPOINT ["python3", "/opt/ecocontinuum/rapl_exporter.py"]

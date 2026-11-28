@@ -1,0 +1,103 @@
+{
+  "measurement_scope": "selected worker top-level processor-package RAPL; excludes DRAM on every site",
+  "selected_workers": {
+    "ncar": [
+      "eco-worker-ncar"
+    ],
+    "tacc": [
+      "eco-worker-tacc"
+    ],
+    "uc": [
+      "eco-worker-uc-2"
+    ]
+  },
+  "sites": {
+    "ncar": {
+      "cases": {
+        "poisson-rate-1p0-seed-41": {
+          "energy_observed_seconds": 20.0,
+          "latency_seconds": {
+            "maximum": 0.3379840819980018,
+            "mean": 0.3009859849241496,
+            "p50": 0.28805588401155546,
+            "p95": 0.3379005469905678
+          },
+          "offered_rate_per_second": 1.0,
+          "pattern": "poisson",
+          "pipeline_seconds": {
+            "maximum": 0.26677004900011525,
+            "mean": 0.2271730513572103,
+            "p50": 0.21642039400012436,
+            "p95": 0.26661427500016543
+          },
+          "requests": 14,
+          "success_rate": 1.0,
+          "successful": 14,
+          "worker_incremental_joules_above_idle": 99.00462099999879,
+          "worker_incremental_joules_per_success": 7.0717586428570565,
+          "worker_measured_joules": 1020.3543529999988
+        }
+      },
+      "idle_observed_seconds": 30.0,
+      "worker_idle_watts": 46.0674866
+    },
+    "tacc": {
+      "cases": {
+        "poisson-rate-1p0-seed-41": {
+          "energy_observed_seconds": 20.0,
+          "latency_seconds": {
+            "maximum": 0.8296469970082399,
+            "mean": 0.6971716171434049,
+            "p50": 0.6800614640233107,
+            "p95": 0.7824263049988076
+          },
+          "offered_rate_per_second": 1.0,
+          "pattern": "poisson",
+          "pipeline_seconds": {
+            "maximum": 0.8263546669913922,
+            "mean": 0.6910081216421011,
+            "p50": 0.6768354020023253,
+            "p95": 0.7785827860061545
+          },
+          "requests": 14,
+          "success_rate": 1.0,
+          "successful": 14,
+          "worker_incremental_joules_above_idle": 319.1981766666672,
+          "worker_incremental_joules_per_success": 22.7998697619048,
+          "worker_measured_joules": 1378.068797999993
+        }
+      },
+      "idle_observed_seconds": 30.0,
+      "worker_idle_watts": 52.94353106666628
+    },
+    "uc": {
+      "cases": {
+        "poisson-rate-1p0-seed-41": {
+          "energy_observed_seconds": 20.0,
+          "latency_seconds": {
+            "maximum": 0.9412038490117993,
+            "mean": 0.7777237159295639,
+            "p50": 0.7362314980127849,
+            "p95": 0.9391649079916533
+          },
+          "offered_rate_per_second": 1.0,
+          "pattern": "poisson",
+          "pipeline_seconds": {
+            "maximum": 0.9374713870056439,
+            "mean": 0.773485175643665,
+            "p50": 0.7288324139954057,
+            "p95": 0.9356032419891562
+          },
+          "requests": 14,
+          "success_rate": 1.0,
+          "successful": 14,
+          "worker_incremental_joules_above_idle": 383.91169599999796,
+          "worker_incremental_joules_per_success": 27.422263999999853,
+          "worker_measured_joules": 980.5609659999973
+        }
+      },
+      "idle_observed_seconds": 30.0,
+      "worker_idle_watts": 29.832463499999964
+    }
+  }
+}

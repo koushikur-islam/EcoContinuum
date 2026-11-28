@@ -1,0 +1,57 @@
+% Captions for the three characterization figures.
+% All three PDFs are 6.91 in wide, so they are placed at \textwidth in a
+% two-column layout with no scaling. Do not add [scale=] or a width smaller
+% than \textwidth: shrinking the box is what makes the type look soft.
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/finding1-llm-cost.pdf}
+  \caption{\textbf{The cost of one LLM escalation is set by how much continuum
+  state the prompt carries.} Qwen2.5:7b on the controller node, sequential
+  calls, every call included. (a)~Call latency rises from 1.60\,s at 1.1K
+  prompt tokens to 34.02\,s at 30K when the prefill is cold, while a call that
+  reuses a cached prefix stays between 1.12 and 1.37\,s at every size. (b)~Energy per call,
+  measured as controller CPU-package, DRAM and GPU draw above loaded idle,
+  rises from 0.23 to 5.92\,kJ over the same range. (c)~Decode time is flat near
+  1.3\,s because the answer length is fixed by the task, so prefill takes over
+  the call: 37\%, 84\% and 96\% of cold-call time at 1.1K, 10K and 30K tokens.
+  (d)~The cold path reproduces across two runs collected 2.5\,h apart, within
+  4.4\% at 30K tokens. Prompt size, not answer length, is the knob.}
+  \label{fig:finding1}
+\end{figure*}
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/finding2-control-plane.pdf}
+  \caption{\textbf{A shared LLM control plane costs more when it is idle than
+  the worker it manages.} Top row is measured; bottom row is derived from the
+  top row and Fig.~\ref{fig:finding1}. (a)~The controller draws 156.45\,W while
+  idle with the model resident, 2.6$\times$ the 59.30\,W of a busy managed
+  worker, and 322.6\,W while answering. (b)~Keeping the model resident is not what
+  costs: loading it adds 3.2--3.4\,W over an unloaded controller in both runs,
+  so the standing cost is the host and the GPUs, not the weights. (c)~Standing
+  energy is 9.39\,kJ/min regardless of load, so per-call energy only overtakes
+  it above 6.2 violations/min. (d)~Below that rate the gate buys capacity rather
+  than energy: a solver that answers in 0.50\,s against the LLM's 8.99\,s at 10K prompt tokens lifts
+  a serial controller from 7 to 44 violations/min as profile coverage goes from
+  0 to 90\%.}
+  \label{fig:finding2}
+\end{figure*}
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/finding3-intent-carbon.pdf}
+  \caption{\textbf{Carbon per request rewards states that break the intent, so
+  carbon alone is the wrong objective.} Two sites, three arrival patterns, three
+  offered loads; the P95 intent is 1\,s. Hatching marks a state whose P95
+  violates the intent. (a)~P95 crosses the intent at 4\,req/s in every pattern.
+  (b)~Completion falls with it, to 64.9\% at UC under a bursty 4\,req/s arrival.
+  (c)~That same state has the lowest carbon per offered request in the whole
+  sweep, 1.119\,mgCO$_2$e, because requests that are dropped or never admitted
+  still count in the denominator while costing nothing. The star marks the
+  carbon minimum ignoring the intent and the circle the minimum among
+  intent-feasible states; they differ in every pattern. A controller that
+  minimizes carbon per request without an intent constraint is pulled towards
+  shedding work.}
+  \label{fig:finding3}
+\end{figure*}

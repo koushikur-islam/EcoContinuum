@@ -1,0 +1,86 @@
+{
+  "_comment": "Topology for live actuation. One Deployment and one Envoy backend per (worker, cpu_config). Node names and IPs come from deploy/k3s/topology.env. Copy to config/backends.local.json and edit; the .local.json form is gitignored. 'initial_replicas' is the placement every arm starts from; reset_placement.py restores it between arms so the second arm does not inherit the first arm's end state.",
+  "listener_port": 10000,
+  "contexts": {
+    "tacc": "eco-tacc",
+    "uc": "eco-uc"
+  },
+  "deployments": [
+    {
+      "worker": "eco-worker-tacc",
+      "cpu_config": "as-measured",
+      "site": "tacc",
+      "name": "video-pipeline-tacc-1",
+      "namespace": "ecocontinuum"
+    },
+    {
+      "worker": "eco-worker-tacc-2",
+      "cpu_config": "as-measured",
+      "site": "tacc",
+      "name": "video-pipeline-tacc-2",
+      "namespace": "ecocontinuum"
+    },
+    {
+      "worker": "eco-worker-uc",
+      "cpu_config": "as-measured",
+      "site": "uc",
+      "name": "video-pipeline-uc-1",
+      "namespace": "ecocontinuum"
+    },
+    {
+      "worker": "eco-worker-uc-2",
+      "cpu_config": "as-measured",
+      "site": "uc",
+      "name": "video-pipeline-uc-2",
+      "namespace": "ecocontinuum"
+    }
+  ],
+  "backends": [
+    {
+      "worker": "eco-worker-tacc",
+      "cpu_config": "as-measured",
+      "address": "10.52.0.201",
+      "port": 30080
+    },
+    {
+      "worker": "eco-worker-tacc-2",
+      "cpu_config": "as-measured",
+      "address": "10.52.1.47",
+      "port": 30080
+    },
+    {
+      "worker": "eco-worker-uc",
+      "cpu_config": "as-measured",
+      "address": "192.5.86.242",
+      "port": 30080
+    },
+    {
+      "worker": "eco-worker-uc-2",
+      "cpu_config": "as-measured",
+      "address": "10.140.81.129",
+      "port": 30080
+    }
+  ],
+  "initial_replicas": [
+    {
+      "worker": "eco-worker-tacc",
+      "cpu_config": "as-measured",
+      "replicas": 1
+    },
+    {
+      "worker": "eco-worker-tacc-2",
+      "cpu_config": "as-measured",
+      "replicas": 0
+    },
+    {
+      "worker": "eco-worker-uc",
+      "cpu_config": "as-measured",
+      "replicas": 0
+    },
+    {
+      "worker": "eco-worker-uc-2",
+      "cpu_config": "as-measured",
+      "replicas": 0
+    }
+  ]
+}

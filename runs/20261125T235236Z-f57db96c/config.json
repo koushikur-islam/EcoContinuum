@@ -1,0 +1,15 @@
+{
+  "description": "Initial synthetic FFmpeg worker profile; not a production trace",
+  "workers": ["eco-worker-tacc", "eco-worker-tacc-2", "eco-worker-uc", "eco-worker-uc-2"],
+  "image": "ecocontinuum/ffmpeg:setup",
+  "expected_image_id": "sha256:3badfe43d7282d02b74e7ac9ecaecd47ec6126cf49713d066797a45e1f9fc471",
+  "video_seconds": 30,
+  "resolution": "1280x720",
+  "frames_per_second": 30,
+  "encoder": "libx264",
+  "preset": "medium",
+  "threads": 4,
+  "repetitions": 3,
+  "order_seed": 42,
+  "timeout_seconds": 180
+}

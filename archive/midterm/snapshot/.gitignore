@@ -1,0 +1,56 @@
+# Operating system files
+.DS_Store
+Thumbs.db
+
+# Editor and IDE settings
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# Environment and local configuration
+.env
+.env.*
+!.env.example
+config/*.local.yaml
+config/*.local.yml
+
+# Credentials and host-specific identity material
+*.pem
+*.key
+id_*
+
+# Logs and temporary files
+*.log
+logs/
+tmp/
+temp/
+
+# Dependency directories and build output
+node_modules/
+vendor/
+dist/
+build/
+coverage/
+
+# External research artifacts and generated experiment state
+# Keep the downloaded LowCarb artifact outside this repository.
+lowcarb-original/
+third_party/lowcarb/
+LowCarb.zip
+models/
+measurements/
+results/raw/
+
+# Python artifacts
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.venv/
+venv/
+
+# Local tooling caches
+.cache/
+.eslintcache

@@ -1,0 +1,32 @@
+{
+  "description": "Electricity Maps zones resolved from Chameleon site coordinates on 2026-11-25; regional proxies, not verified facility supply contracts.",
+  "sites": [
+    {
+      "id": "tacc",
+      "location": "Austin, Texas",
+      "latitude": 30.390223,
+      "longitude": -97.725630,
+      "zone": "US-TEX-ERCO",
+      "status": "active",
+      "nodes": ["eco-tacc-controller", "eco-worker-tacc", "eco-worker-tacc-2"]
+    },
+    {
+      "id": "uc",
+      "location": "Argonne National Laboratory, Lemont, Illinois",
+      "latitude": 41.718002,
+      "longitude": -87.982952,
+      "zone": "US-MIDA-PJM",
+      "status": "active",
+      "nodes": ["eco-worker-uc", "eco-worker-uc-2"]
+    },
+    {
+      "id": "ncar",
+      "location": "Boulder, Colorado",
+      "latitude": 39.978300,
+      "longitude": -105.275000,
+      "zone": "US-NW-PSCO",
+      "status": "active",
+      "nodes": ["eco-worker-ncar"]
+    }
+  ]
+}

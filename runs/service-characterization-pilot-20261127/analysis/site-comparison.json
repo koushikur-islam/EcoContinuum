@@ -1,0 +1,68 @@
+{
+  "measurement_scope": "selected worker top-level processor-package RAPL; excludes DRAM on every site",
+  "rows": [
+    {
+      "busy_watts_above_idle": 31.12939057079142,
+      "carbon_intensity_gco2e_per_kwh": 428.27,
+      "carbon_intensity_observed_at": "2026-11-25T23:45:00+00:00",
+      "case": "poisson-rate-1p0-seed-41",
+      "idle_watts": 46.0674866,
+      "joules_per_success_above_idle": 7.0717586428570565,
+      "mean_pipeline_seconds": 0.2271730513572103,
+      "mgco2e_per_success": 0.8412839094378864,
+      "offered_rate_per_second": 1.0,
+      "p95_latency_seconds": 0.3379005469905678,
+      "pattern": "poisson",
+      "requests": 14,
+      "site": "ncar",
+      "success_rate": 1.0,
+      "successful": 14
+    },
+    {
+      "busy_watts_above_idle": 32.99508218184692,
+      "carbon_intensity_gco2e_per_kwh": 378.94,
+      "carbon_intensity_observed_at": "2026-11-25T23:45:00+00:00",
+      "case": "poisson-rate-1p0-seed-41",
+      "idle_watts": 52.94353106666628,
+      "joules_per_success_above_idle": 22.7998697619048,
+      "mean_pipeline_seconds": 0.6910081216421011,
+      "mgco2e_per_success": 2.399939624326724,
+      "offered_rate_per_second": 1.0,
+      "p95_latency_seconds": 0.7824263049988076,
+      "pattern": "poisson",
+      "requests": 14,
+      "site": "tacc",
+      "success_rate": 1.0,
+      "successful": 14
+    },
+    {
+      "busy_watts_above_idle": 35.45286304573334,
+      "carbon_intensity_gco2e_per_kwh": 314.73,
+      "carbon_intensity_observed_at": "2026-11-25T23:45:00+00:00",
+      "case": "poisson-rate-1p0-seed-41",
+      "idle_watts": 29.832463499999964,
+      "joules_per_success_above_idle": 27.422263999999853,
+      "mean_pipeline_seconds": 0.773485175643665,
+      "mgco2e_per_success": 2.397391430199987,
+      "offered_rate_per_second": 1.0,
+      "p95_latency_seconds": 0.9391649079916533,
+      "pattern": "poisson",
+      "requests": 14,
+      "site": "uc",
+      "success_rate": 1.0,
+      "successful": 14
+    }
+  ],
+  "run_directory": "service-characterization-pilot-20261127",
+  "selected_workers": {
+    "ncar": [
+      "eco-worker-ncar"
+    ],
+    "tacc": [
+      "eco-worker-tacc"
+    ],
+    "uc": [
+      "eco-worker-uc-2"
+    ]
+  }
+}

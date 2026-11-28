@@ -1,0 +1,306 @@
+% This bibliography is embedded so the source file compiles on its own.
+% Compile with: pdflatex -> bibtex -> pdflatex -> pdflatex.
+\begin{filecontents*}[overwrite]{references.bib}
+@inproceedings{carbonedge,
+  author={Li Wu and Walid A. Hanafy and Abel Souza and Khai Nguyen and Jan Harkes and David Irwin and Mahadev Satyanarayanan and Prashant Shenoy},
+  title={{CarbonEdge}: Leveraging Mesoscale Spatial Carbon-Intensity Variations for Low Carbon Edge Computing},
+  booktitle={Proceedings of the 34th International Symposium on High-Performance Parallel and Distributed Computing (HPDC)}, year={2025}}
+@inproceedings{caribou,
+  author={Viktor Urban Gsteiger and Pin Hong Long and Yiran Sun and Parshan Javanrood and Mohammad Shahrad},
+  title={{Caribou}: Fine-Grained Geospatial Shifting of Serverless Applications for Sustainability},
+  booktitle={Proceedings of the ACM SIGOPS 30th Symposium on Operating Systems Principles (SOSP)}, pages={403--420}, year={2024}}
+@inproceedings{ecolife,
+  author={Yankai Jiang and Rohan Basu Roy and Baolin Li and Devesh Tiwari},
+  title={{EcoLife}: Carbon-Aware Serverless Function Scheduling for Sustainable Computing},
+  booktitle={Proceedings of the International Conference for High Performance Computing, Networking, Storage and Analysis (SC)}, year={2024}}
+@inproceedings{lowcarb,
+  author={Rohan Basu Roy and Devesh Tiwari}, title={{LowCarb}: Carbon-Aware Scheduling of Serverless Functions},
+  booktitle={Proceedings of the IEEE International Symposium on High-Performance Computer Architecture (HPCA)}, year={2026}}
+@inproceedings{sukprasert2024limitations,
+  author={Thanathorn Sukprasert and Abel Souza and Noman Bashir and David Irwin and Prashant Shenoy},
+  title={On the Limitations of Carbon-Aware Temporal and Spatial Workload Shifting in the Cloud},
+  booktitle={Proceedings of the Nineteenth European Conference on Computer Systems (EuroSys)}, pages={924--941}, year={2024}}
+@article{kephart2003autonomic,
+  author={Jeffrey O. Kephart and David M. Chess}, title={The Vision of Autonomic Computing},
+  journal={Computer}, volume={36}, number={1}, pages={41--50}, year={2003}}
+@misc{intentcontinuum,
+  author={Negin Akbari and John Grundy and Aamir Cheema and Adel N. Toosi},
+  title={{IntentContinuum}: Using {LLMs} to Support Intent-Based Computing Across the Compute Continuum},
+  howpublished={arXiv preprint arXiv:2504.04429}, year={2025}}
+@inproceedings{microintent,
+  author={Koushikur Islam and Guilherme da Cunha Rodrigues and Bahman Javadi and Rodrigo N. Calheiros},
+  title={{MicroIntent}: Intent-Based Placement Strategy for Microservice Application in the Compute Continuum Using {LLMs}},
+  booktitle={Proceedings of the IEEE International Conference on Smart Internet of Things (SmartIoT)}, pages={124--131}, year={2025}}
+@misc{agentdecarbonizer,
+  author={Leyi Yan and Shuangning Li and Sihang Liu}, title={{AgentDecarbonizer}: Carbon-Aware Execution for {AI} Agents},
+  howpublished={arXiv preprint arXiv:2608.20566}, year={2026}}
+@inproceedings{sunkcarbon,
+  author={Noman Bashir and Varun Gohil and Anagha Belavadi and Mohammad Shahrad and David Irwin and Elsa Olivetti and Christina Delimitrou},
+  title={The Sunk Carbon Fallacy: Rethinking Carbon Footprint Metrics for Effective Carbon-Aware Scheduling},
+  booktitle={Proceedings of the ACM Symposium on Cloud Computing (SoCC)}, year={2024}}
+@article{russell1991metareasoning,
+  author={Stuart J. Russell and Eric Wefald}, title={Principles of Metareasoning},
+  journal={Artificial Intelligence}, volume={49}, number={1--3}, pages={361--395}, year={1991}}
+@inproceedings{keahey2020chameleon,
+  author={Kate Keahey and others}, title={Lessons Learned from the {Chameleon} Testbed},
+  booktitle={Proceedings of the USENIX Annual Technical Conference (ATC)}, pages={219--233}, year={2020}}
+@inproceedings{rapl,
+  author={Howard David and Eugene Gorbatov and Ulf R. Hanebutte and Rahul Khanna and Christian Le},
+  title={{RAPL}: Memory Power Estimation and Capping},
+  booktitle={Proceedings of the International Symposium on Low Power Electronics and Design (ISLPED)}, pages={189--194}, year={2010}}
+@misc{electricitymaps,
+  author={{Electricity Maps}}, title={Electricity Maps Data Portal},
+  howpublished={\url{https://www.electricitymaps.com/}}, year={2026}}
+@article{aslan2018network,
+  author={Joshua Aslan and Kieren Mayers and Jonathan G. Koomey and Chris France},
+  title={Electricity Intensity of Internet Data Transmission: Untangling the Estimates},
+  journal={Journal of Industrial Ecology}, volume={22}, number={4}, pages={785--798}, year={2018}}
+@misc{ollama,
+  author={{Ollama}}, title={Ollama: Run Large Language Models Locally},
+  howpublished={\url{https://ollama.com/}}, year={2026}}
+\end{filecontents*}
+
+\documentclass[a4paper,12pt]{article}
+\usepackage[a4paper,top=1in,bottom=1in,left=1in,right=1in]{geometry}
+\setlength{\parskip}{0.5pt}
+\setlength{\parindent}{20pt}
+\setlength{\emergencystretch}{2em}
+
+\author{Koushikur Islam Shohag}
+\title{EcoContinuum Mid-semester Project Report}
+\date{October 2026}
+
+\usepackage{hyperref}
+\usepackage{titlesec}
+\setcounter{secnumdepth}{3}
+\usepackage{enumitem}
+\usepackage{varwidth}
+\usepackage{tasks}
+\usepackage{graphicx}
+\usepackage{siunitx}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.17}
+\usepackage[most]{tcolorbox}
+\tcbuselibrary{fitting}
+\usepackage[numbers,sort&compress]{natbib}
+\bibliographystyle{ieeetr}
+\usepackage{indentfirst}
+\setlength{\parindent}{30pt}
+\usepackage[font=footnotesize,labelfont={bf,it},textfont=it,labelsep=period]{caption}
+\usepackage{pdflscape}
+\usepackage{fancyhdr}
+\fancypagestyle{mylandscape}{\fancyhf{}\renewcommand{\headrulewidth}{0pt}\renewcommand{\footrulewidth}{0pt}}
+
+\definecolor{columbiablue}{rgb}{0.61,0.87,1.0}
+\definecolor{mossgreen}{rgb}{0.68,0.87,0.68}
+\newcommand{\todo}[1]{\textcolor{red}{[TODO: #1]}}
+
+\begin{document}
+
+\begin{center}
+\thispagestyle{empty}
+\begin{LARGE}
+\textbf{EcoContinuum: Carbon-Payback-Aware LLM Scheduling in the Edge--Cloud Continuum}\\[1cm]
+\end{LARGE}
+\begin{Large}
+Mid-semester Project Report\\[1cm]
+Koushikur Islam Shohag\\
+uID: 1653961\\
+\href{mailto:koushikur.islam@utah.edu}{koushikur.islam@utah.edu}\\[1cm]
+Kahlert School of Computing, The University of Utah,\\
+Salt Lake City, UT, USA\\[1cm]
+\IfFileExists{PhD_Research_Proposal/utah_logo.png}{\includegraphics[width=10cm]{PhD_Research_Proposal/utah_logo.png}}{}
+\end{Large}
+\end{center}
+
+\newpage
+{\small\tableofcontents}
+\newpage
+
+\section{Introduction}
+\label{sec:introduction}
+
+IoT applications generate data continuously and often need more than one place to run. The computing continuum brings together resources close to users and data sources with larger cloud infrastructure. Where a job runs affects its response time, energy use, and carbon emissions. The carbon impact changes across sites because hardware efficiency and electricity-grid carbon intensity differ over time and location~\cite{carbonedge,caribou,ecolife,sukprasert2024limitations}.
+
+Carbon-aware systems use these differences to decide where or when work should execute. This becomes harder for a long-running job. While a job is running, the controller must consider the work that remains, worker state, transfer cost, and a changing carbon signal. In our project, a job moves only at an application-defined checkpoint boundary: one worker finishes its current segment, and another worker can run the next segment. We do not attempt transparent live migration of an arbitrary running container.
+
+LLM-based controllers can combine several runtime signals and recommend an action from a structured description of the system~\cite{intentcontinuum,microintent}. However, the controller is also a workload. Loading a model and running inference consume energy. An LLM may recommend a lower-carbon placement, but its own cost and the cost of handing off the job may be larger than the saving from the remaining work. In that case, calling the LLM increases total operational carbon.
+
+We propose \emph{EcoContinuum}, a carbon-payback-aware layer for a local LLM scheduler. Before calling the LLM, it asks a simple question: can the largest credible carbon saving in the remaining job repay the cost of asking the model and applying a possible handoff? If the answer is no, the controller keeps the current placement. Our prototype uses three Chameleon bare-metal nodes~\cite{keahey2020chameleon}: a controller and cloud-role worker at CHI@UC, and an edge-role worker at CHI@TACC. The cloud and edge labels describe their experimental roles; they do not assume that one site is always cleaner.
+
+\section{Objectives and Research Questions}
+\label{sec:objectives}
+
+The main objective of this project is to show that an agentic scheduler is also a workload. Each LLM call uses energy and creates operational carbon. One call may be small, but frequent calls across many jobs can add carbon even when they do not change where a job runs. This cost is usually outside the carbon accounting of the managed service.
+
+EcoContinuum is our response to this problem. It measures the LLM cost alongside job-execution carbon and uses a carbon-payback check before calling the model. The controller calls the LLM only when the expected carbon saving from the remaining work can cover the LLM and handoff cost.
+
+\begin{enumerate}[label=\textbf{RQ\arabic*.}, leftmargin=*, itemsep=3pt]
+    \item How much operational carbon can frequent LLM scheduling calls add, and when does this cost become significant?
+    \item Can EcoContinuum avoid unnecessary LLM calls while still moving a job when the expected carbon saving can repay the LLM and handoff cost?
+\end{enumerate}
+
+RQ1 establishes whether agentic inference is a meaningful part of a scheduler's carbon footprint. RQ2 evaluates whether EcoContinuum can reduce this overhead without losing a worthwhile carbon-saving opportunity. We measure workers and the controller separately, run a checkpointable video workload across the two workers, and compare EcoContinuum with static, carbon-greedy, and Always-LLM policies.
+
+\section{Background and Research Gap}
+\label{sec:related}
+
+Carbon-aware schedulers reduce emissions by shifting work across time, locations, or machines. CarbonEdge uses spatial grid-carbon differences when choosing an edge execution location~\cite{carbonedge}. Caribou shifts serverless applications across regions~\cite{caribou}, and EcoLife studies the performance and carbon trade-off of serverless functions running on different hardware generations~\cite{ecolife}. These systems show that placement matters, but they also show why the answer is workload-dependent: hardware efficiency, network cost, job duration, and the carbon signal all affect the result.
+
+LowCarb is particularly relevant because it includes the inference and amortized training cost of its reinforcement-learning scheduler~\cite{lowcarb}. It therefore does not treat the scheduler as carbon-free. Its focus, however, is serverless function placement and keep-alive decisions. Our setting is different in two ways. We control a job that is already running, and a new decision may require a checkpoint handoff. The question is not only which worker is cleaner, but whether the job's \emph{remaining} work is large enough to repay another decision.
+
+LLM-based resource-management systems show that a model can interpret heterogeneous application and infrastructure context. MicroIntent translates a natural-language application intent into a microservice-placement strategy~\cite{microintent}, while IntentContinuum places an LLM in a MAPE-K loop to diagnose runtime conditions and recommend corrective actions~\cite{intentcontinuum}. Their emphasis is the quality of the recommendation. They do not make the carbon cost of making another LLM call a scheduling variable.
+
+Other work reduces the footprint of the LLM or agent workload itself. AgentDecarbonizer, for example, schedules long-running agent tasks using energy and carbon estimates~\cite{agentdecarbonizer}. In EcoContinuum, the LLM is not the workload being optimized. It is a control-plane component managing a separate video-processing job. Its energy is overhead, so it must be recovered through a better decision for that job.
+
+Two ideas guide our design. First, completed work is sunk carbon and should not affect a new runtime decision~\cite{sunkcarbon}. Second, computation used to improve a decision has both a value and a cost~\cite{russell1991metareasoning}. Existing systems either optimize job placement, optimize the agent itself, or use an LLM to improve scheduling. The remaining gap is deciding whether it is worth paying for an LLM scheduling call when it controls a separate running job.
+
+\section{EcoContinuum Design}
+\label{sec:design}
+
+EcoContinuum manages long-running, checkpointable jobs across two or more feasible workers. The job is divided into segments. A worker finishes segment $n$, writes its progress information, and the controller decides whether segment $n+1$ should stay at the same worker or start at another worker. We call one bounded request to the LLM at a segment boundary an \emph{LLM scheduling call}. It includes creating the prompt, local model inference, parsing the response, and validating the recommendation. It does not include the video-processing segment.
+
+Our design focuses on operational carbon. We account for worker execution, controller work, and checkpoint handoff. We do not estimate embodied carbon because the manufacturing footprint, lifetime, and allocation of shared testbed hardware cannot be attributed reliably to one job. We record complete job-lifetime carbon for reporting, but we do not use carbon from completed segments to justify a later move: it has already been emitted and is sunk~\cite{sunkcarbon}. Each decision considers only the carbon that can still change during the remaining work.
+
+For each job, we keep the following operational-carbon ledger:
+
+\begin{equation}
+C_{\mathrm{total}} =
+C_{\mathrm{worker}} +
+C_{\mathrm{controller}} +
+C_{\mathrm{handoff}}.
+\label{eq:ledger}
+\end{equation}
+
+$C_{\mathrm{worker}}$ is the carbon from executing job segments. $C_{\mathrm{controller}}$ includes local LLM inference and, in the complete design, monitoring and response validation. $C_{\mathrm{handoff}}$ includes checkpoint creation, state transfer, target-container startup, and recovery. We include transfer as part of the handoff rather than estimating a separate network-carbon term. This accounting prevents a placement from appearing greener by omitting the controller or handoff cost.
+
+The controller does not use carbon from completed segments to justify a new decision because it has already been emitted. At a checkpoint boundary, it estimates only the carbon that can still change. $C^{\mathrm{high}}_{\mathrm{current}}$ is a high estimate of completing the remaining work at the current worker, while $C^{\mathrm{low}}_{\mathrm{migrate}}$ is a low estimate of completing it at the best feasible alternative, including the minimum handoff cost. Their difference is the largest credible saving from a new placement:
+
+\begin{equation}
+S_{\max} = C^{\mathrm{high}}_{\mathrm{current}} - C^{\mathrm{low}}_{\mathrm{migrate}}.
+\label{eq:max-saving}
+\end{equation}
+
+We use $C_{\mathrm{LLM}}$, the lowest measured carbon cost of one already-loaded LLM call, as the minimum cost of asking the model. If
+
+\begin{equation}
+S_{\max} \leq C_{\mathrm{LLM}},
+\label{eq:screen}
+\end{equation}
+
+even the best possible move cannot repay the LLM cost, so the job stays at its current worker. Otherwise, EcoContinuum calls the LLM once. The LLM recommends whether the next segment should stay or move, but the controller makes the final decision. It moves the job only when the target can receive the checkpoint and the move still lowers the predicted carbon of the remaining work. The LLM cost is recorded even when the recommendation is rejected.
+
+EcoContinuum uses checkpoint-based handoff rather than live migration. The current worker first finishes its segment and saves its progress. If a move is approved, the target starts the same container and runs the next unfinished segment. We make decisions only at these segment boundaries.
+
+A worker failure is handled separately through deterministic failover, not as a carbon-optimization decision.
+
+\section{Implementation and Evaluation Methodology}
+\label{sec:methodology}
+
+\paragraph{Continuum testbed.}
+We deployed the initial EcoContinuum prototype on three Chameleon Cloud bare-metal nodes~\cite{keahey2020chameleon}. The controller is separate from the two workers so that its energy can be measured independently from job execution. The controller and cloud worker run at CHI@UC, while the edge worker runs at CHI@TACC. The cloud and edge labels describe their experimental roles; they do not assume that either site is always cleaner.
+
+All nodes run Ubuntu 22.04 LTS, Docker 29.1.3, and the same Intel Xeon Gold 6126 CPU generation. This limits hardware variation in the initial study and lets us focus on site carbon conditions, controller overhead, and handoff cost.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{EcoContinuum continuum testbed.}
+\label{tab:testbed}
+\begin{tabular}{llllll}
+\toprule
+\textbf{Node} & \textbf{Role} & \textbf{Site} & \textbf{CPU} & \textbf{Memory} & \textbf{Runtime} \\
+\midrule
+eco-controller & controller and local LLM & CHI@UC & 2$\times$12 cores & 187 GiB & Docker 29.1.3 \\
+eco-cloud & cloud worker & CHI@UC & 2$\times$12 cores & 187 GiB & Docker 29.1.3 \\
+eco-edge & edge worker & CHI@TACC & 2$\times$12 cores & 187 GiB & Docker 29.1.3 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Job execution and controller.}
+Our initial workload is containerized FFmpeg video transcoding. We divide each job into fixed, checkpointable segments. A worker runs one segment in Docker and reports its execution time, energy, and checkpoint information to the controller. The controller may prepare the next decision while segment $n$ is running, but it never interrupts active work. If it approves a move, the current worker finishes its segment, saves the checkpoint, and the target starts the same container image for the next unfinished segment. This is checkpoint-based handoff, not live migration.
+
+The controller uses \texttt{qwen2.5:7b-instruct} through Ollama~\cite{ollama}. It receives a compact summary of the current worker, remaining work, site energy and carbon values, and estimated handoff cost, then returns one JSON action: \texttt{stay}, \texttt{cloud}, or \texttt{edge}. We keep the model version, temperature ($0$), context limit (2,048 tokens), output limit (96 tokens), and timeout fixed. We will use \texttt{qwen2.5:3b-instruct} as a model-size sensitivity case.
+
+\paragraph{Energy and carbon accounting.}
+We read Intel RAPL CPU-package and DRAM counters before and after every worker segment, LLM call, and handoff operation~\cite{rapl}. IPMI/DCMI readings are retained as a whole-node cross-check. RAPL is the primary energy source for these short intervals. We store raw energy and an idle-adjusted view. For energy $E$ in kWh and carbon intensity $I$ in gCO$_2$e/kWh, operational carbon is
+
+\begin{equation}
+C = E \times I.
+\label{eq:carbon}
+\end{equation}
+
+Chameleon provides the compute nodes, while Electricity Maps provides timestamped carbon intensity for the electricity-grid region serving each site~\cite{electricitymaps}. It is not a Chameleon power meter. We map each site to its grid region and use the regional value at the time of each measured energy interval. The controller, workers, and handoff operations use the value for the region where they run. We replay the same regional trace for every policy.
+
+We report IT-energy operational carbon only. We do not apply \emph{Power Usage Effectiveness} (PUE), the ratio of total data-center facility energy to IT-equipment energy, because Chameleon does not provide site-specific PUE. Embodied carbon is outside the scope of this study.
+
+\paragraph{Policies and metrics.}
+We will evaluate short, medium, and long video jobs using the same input, checkpoint boundaries, initial placement, deadline, and carbon trace. We compare five policies: (i) \emph{static cloud}, where the job always runs on the cloud worker; (ii) \emph{static edge}, where it always runs on the edge worker; (iii) \emph{carbon-greedy}, which selects the worker with lower predicted remaining execution carbon without an LLM; (iv) \emph{Always-LLM}, which calls Qwen at every checkpoint boundary; and (v) \emph{EcoContinuum}. Always-LLM and EcoContinuum use the same model, prompt, and validator. Their only difference is that EcoContinuum checks whether a call can pay back before invoking Qwen.
+
+The primary metric is \textbf{total operational carbon per completed job}, reported as worker, controller, and handoff carbon. To show the cost of agentic scheduling, we report \textbf{controller energy and carbon per LLM call}, \textbf{total LLM-call count}, and \textbf{calls suppressed} relative to Always-LLM. We report \textbf{job completion time}, \textbf{deadline misses}, and \textbf{handoff count} to show whether a carbon reduction comes at a performance cost. The full evaluation will repeat the experiments with real checkpoint or input transfers and concurrent job arrivals.
+
+\section{Preliminary Results}
+\label{sec:preliminary}
+
+We conducted an initial feasibility study to answer two simple questions: can we measure the cost of an LLM scheduling call, and can the controller avoid a call when no carbon saving is possible?
+
+Table~\ref{tab:prelim-energy} compares one long FFmpeg segment with one local Qwen call. A warm Qwen call uses 0.290--0.522~kJ, about 4--7\% of the cloud-segment energy. The first cold call uses 1.691~kJ because it includes model loading. The LLM cost is smaller than a long segment, but it is measurable and can add up when the controller is called repeatedly.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Initial RAPL energy measurements.}
+\label{tab:prelim-energy}
+\begin{tabular}{lr}
+\toprule
+\textbf{Operation} & \textbf{Energy (kJ)} \\
+\midrule
+FFmpeg segment at cloud & 7.930 \\
+FFmpeg segment at edge & 9.472 \\
+Qwen cold call & 1.691 \\
+Qwen warm call & 0.290--0.522 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+We then ran one three-segment job to test the payback decision. We used a controlled carbon-intensity replay: 650~gCO$_2$e/kWh for the UC controller and cloud worker, and 120~gCO$_2$e/kWh for the TACC edge worker. These values are only for testing the controller; they are not live Chameleon measurements.
+
+Table~\ref{tab:prelim-payback} shows the two decisions. At the first checkpoint, the possible saving was 2.232~gCO$_2$e, which was larger than the measured Qwen-call cost of 0.094~gCO$_2$e. The controller called Qwen, which selected the edge worker. At the next checkpoint, the possible saving was negative, so the controller kept the job at the edge and did not call Qwen again.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Payback decisions in the initial run. Carbon values use the controlled replay only.}
+\label{tab:prelim-payback}
+\begin{tabular}{p{3.1cm}p{2.9cm}p{5.8cm}}
+\toprule
+\textbf{Checkpoint} & \textbf{Possible saving} & \textbf{Result} \\
+\midrule
+After cloud segment 0 & $2.232$~gCO$_2$e & Call Qwen; move the next segment to edge. \\
+After edge segment 1 & $-1.116$~gCO$_2$e & Do not call Qwen; keep the final segment at edge. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+These results show that EcoContinuum is feasible: we can measure the local LLM cost and use it to suppress an unnecessary call. They do not yet prove that the first handoff saved net carbon because real regional traces, full checkpoint and input transfer, container-startup energy, and repeated trials are still needed. The next evaluation will add these measurements and compare EcoContinuum with static, carbon-greedy, and Always-LLM policies.
+
+\section{Conclusion and Next Phase}
+\label{sec:conclusion}
+
+Through our EcoContinuum project, we explore whether the carbon cost of an LLM inference is worth paying for a running job. In other words, can the LLM decision reduce more carbon than it creates? We treat the LLM as part of the carbon accounting rather than as a free scheduler. Our initial Chameleon deployment shows that local LLM inference is measurable, a checkpointable job can move between workers, and the controller can suppress a call when the remaining work cannot repay it. This gives us a feasible starting point for evaluating whether inference-aware scheduling can reduce net operational carbon.
+
+In the next phase, we will repeat worker, warm-model, cold-model, and idle-energy measurements across more workloads and more diverse edge--cloud resources. We will use timestamped Electricity Maps carbon-intensity data for each worker location and transfer real checkpoint or input data so that handoff and container-startup costs are included in the accounting.
+
+We will also compare fixed cloud, fixed edge, carbon-greedy, Always-LLM, and EcoContinuum under the same jobs and carbon traces. We will vary job duration, checkpoint size, remaining work, carbon-intensity difference, request rate, and LLM model size to identify when LLM calls provide a carbon payoff. We also plan to adapt LowCarb~\cite{lowcarb} as a learning-based baseline where its serverless assumptions fit the workload, and report its DQN inference and training cost separately from EcoContinuum's LLM and handoff cost.
+
+\newpage
+\addcontentsline{toc}{section}{References}
+\bibliography{references}
+\end{document}

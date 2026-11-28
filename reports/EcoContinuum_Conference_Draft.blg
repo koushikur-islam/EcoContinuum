@@ -1,0 +1,56 @@
+This is BibTeX, Version 0.99e (TeX Live 2026)
+Capacity: max_strings=200000, hash_size=200000, hash_prime=170003
+The top-level auxiliary file: EcoContinuum_Conference_Draft.aux
+The style file: IEEEtran.bst
+Reallocated singl_function (elt_size=4) to 100 items from 50.
+Reallocated singl_function (elt_size=4) to 100 items from 50.
+Reallocated singl_function (elt_size=4) to 100 items from 50.
+Reallocated wiz_functions (elt_size=4) to 6000 items from 3000.
+Reallocated singl_function (elt_size=4) to 100 items from 50.
+Database file #1: references.bib
+-- IEEEtran.bst version 1.14 (2015/08/26) by Michael Shell.
+-- http://www.michaelshell.org/tex/ieeetran/bibtex/
+-- See the "IEEEtran_bst_HOWTO.pdf" manual for usage information.
+
+Done.
+You've used 19 entries,
+            4087 wiz_defined-function locations,
+            909 strings with 11238 characters,
+and the built_in function-call counts, 11001 in all, are:
+= -- 783
+> -- 355
+< -- 29
++ -- 173
+- -- 79
+* -- 511
+:= -- 1709
+add.period$ -- 38
+call.type$ -- 19
+change.case$ -- 21
+chr.to.int$ -- 69
+cite$ -- 19
+duplicate$ -- 868
+empty$ -- 1034
+format.name$ -- 95
+if$ -- 2538
+int.to.chr$ -- 0
+int.to.str$ -- 19
+missing$ -- 185
+newline$ -- 80
+num.names$ -- 19
+pop$ -- 509
+preamble$ -- 1
+purify$ -- 0
+quote$ -- 2
+skip$ -- 840
+stack$ -- 0
+substring$ -- 183
+swap$ -- 555
+text.length$ -- 6
+text.prefix$ -- 0
+top$ -- 5
+type$ -- 19
+warning$ -- 0
+while$ -- 35
+width$ -- 21
+write$ -- 182

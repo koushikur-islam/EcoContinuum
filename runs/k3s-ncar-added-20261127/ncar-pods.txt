@@ -1,0 +1,10 @@
+NAMESPACE                 NAME                                      READY   STATUS      RESTARTS   AGE     IP           NODE              NOMINATED NODE   READINESS GATES
+ecocontinuum-monitoring   prometheus-56ff8fd588-zvnsm               1/1     Running     0          107s    10.42.0.7    eco-worker-ncar   <none>           <none>
+ecocontinuum-monitoring   rapl-exporter-zqvp2                       1/1     Running     0          107s    10.42.0.6    eco-worker-ncar   <none>           <none>
+ecocontinuum              video-analysis-569895f647-xvv6d           1/1     Running     0          107s    10.42.0.8    eco-worker-ncar   <none>           <none>
+ecocontinuum              video-gateway-66d847f55-5cx2h             1/1     Running     0          107s    10.42.0.10   eco-worker-ncar   <none>           <none>
+ecocontinuum              video-transcode-5bc757899c-gq95c          1/1     Running     0          107s    10.42.0.9    eco-worker-ncar   <none>           <none>
+kube-system               coredns-577d995dff-lskd9                  1/1     Running     0          5m18s   10.42.0.4    eco-worker-ncar   <none>           <none>
+kube-system               helm-install-gateway-api-crd-ksqnr        0/1     Completed   0          5m18s   10.42.0.2    eco-worker-ncar   <none>           <none>
+kube-system               local-path-provisioner-56c6584955-6mqbr   1/1     Running     0          5m18s   10.42.0.5    eco-worker-ncar   <none>           <none>
+kube-system               metrics-server-778c4649b4-ht6km           1/1     Running     0          5m18s   10.42.0.3    eco-worker-ncar   <none>           <none>

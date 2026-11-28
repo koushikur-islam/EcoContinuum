@@ -1,0 +1,160 @@
+{
+  "cases": {
+    "loaded-idle": {
+      "average_watts": 156.4487816832617,
+      "concurrency": 1,
+      "elapsed_seconds": 30.714685448998353,
+      "gpu_joules": 1778.5429292803972,
+      "incremental_joules_above_loaded_idle": null,
+      "incremental_joules_per_request": null,
+      "latency_seconds": {
+        "maximum": null,
+        "mean": null,
+        "p50": null,
+        "p95": null
+      },
+      "measured_joules": 4805.275118280398,
+      "mode": "loaded-idle",
+      "node_count": 10,
+      "output_tokens_mean": null,
+      "prompt_tokens_mean": null,
+      "rapl_joules": 3026.7321890000003,
+      "requests": 0,
+      "throughput_requests_per_second": null
+    },
+    "nodes-10-sequential": {
+      "average_watts": 288.4036242750191,
+      "concurrency": 1,
+      "elapsed_seconds": 13.871258004997799,
+      "gpu_joules": 2466.629746895237,
+      "incremental_joules_above_loaded_idle": 1830.37966659914,
+      "incremental_joules_per_request": 228.7974583248925,
+      "latency_seconds": {
+        "maximum": 1.8295364240038907,
+        "mean": 1.5785711786247703,
+        "p50": 1.583639085998584,
+        "p95": 1.8295364240038907
+      },
+      "measured_joules": 4000.521081895237,
+      "mode": "inference",
+      "node_count": 10,
+      "output_tokens_mean": 67.375,
+      "prompt_tokens_mean": 1115.125,
+      "rapl_joules": 1533.8913349999998,
+      "requests": 8,
+      "throughput_requests_per_second": 0.5767321173838457
+    },
+    "nodes-100-concurrency-4": {
+      "average_watts": 270.6741779446811,
+      "concurrency": 4,
+      "elapsed_seconds": 26.041376480003237,
+      "gpu_joules": 4183.74348627283,
+      "incremental_joules_above_loaded_idle": 2974.5865476211766,
+      "incremental_joules_per_request": 371.8233184526471,
+      "latency_seconds": {
+        "maximum": 16.11145502299769,
+        "mean": 10.943404007250138,
+        "p50": 9.433265338004276,
+        "p95": 16.11145502299769
+      },
+      "measured_joules": 7048.728171272829,
+      "mode": "inference",
+      "node_count": 100,
+      "output_tokens_mean": 93.5,
+      "prompt_tokens_mean": 10060.0,
+      "rapl_joules": 2864.984685,
+      "requests": 8,
+      "throughput_requests_per_second": 0.30720342321931693
+    },
+    "nodes-100-concurrency-8": {
+      "average_watts": 242.26674468023492,
+      "concurrency": 8,
+      "elapsed_seconds": 18.000172230997123,
+      "gpu_joules": 2406.0034210872345,
+      "incremental_joules_above_loaded_idle": 1544.7381144588558,
+      "incremental_joules_per_request": 193.09226430735697,
+      "latency_seconds": {
+        "maximum": 17.291693537001265,
+        "mean": 9.922602905250642,
+        "p50": 11.21457786999963,
+        "p95": 17.291693537001265
+      },
+      "measured_joules": 4360.843130087234,
+      "mode": "inference",
+      "node_count": 100,
+      "output_tokens_mean": 93.875,
+      "prompt_tokens_mean": 10060.0,
+      "rapl_joules": 1954.839709,
+      "requests": 8,
+      "throughput_requests_per_second": 0.44444019186792183
+    },
+    "nodes-100-sequential": {
+      "average_watts": 322.6248864005589,
+      "concurrency": 1,
+      "elapsed_seconds": 73.39030281599844,
+      "gpu_joules": 15453.266994914118,
+      "incremental_joules_above_loaded_idle": 12195.71464598551,
+      "incremental_joules_per_request": 1524.4643307481888,
+      "latency_seconds": {
+        "maximum": 9.54252751400054,
+        "mean": 9.068481613124277,
+        "p50": 9.244500368993613,
+        "p95": 9.54252751400054
+      },
+      "measured_joules": 23677.538108914116,
+      "mode": "inference",
+      "node_count": 100,
+      "output_tokens_mean": 91.125,
+      "prompt_tokens_mean": 10060.0,
+      "rapl_joules": 8224.271114,
+      "requests": 8,
+      "throughput_requests_per_second": 0.10900622688609578
+    },
+    "nodes-300-sequential": {
+      "average_watts": 328.118583553758,
+      "concurrency": 1,
+      "elapsed_seconds": 137.9665443440026,
+      "gpu_joules": 30160.700987960874,
+      "incremental_joules_above_loaded_idle": 23684.68933229197,
+      "incremental_joules_per_request": 5921.172333072993,
+      "latency_seconds": {
+        "maximum": 34.85581662900222,
+        "mean": 34.318489173751004,
+        "p50": 34.654667554998014,
+        "p95": 34.85581662900222
+      },
+      "measured_joules": 45269.38710796088,
+      "mode": "inference",
+      "node_count": 300,
+      "output_tokens_mean": 86.25,
+      "prompt_tokens_mean": 29967.0,
+      "rapl_joules": 15108.686120000002,
+      "requests": 4,
+      "throughput_requests_per_second": 0.028992535973260965
+    },
+    "unloaded-idle": {
+      "average_watts": 153.26859291731688,
+      "concurrency": 1,
+      "elapsed_seconds": 31.413934435004194,
+      "gpu_joules": 1659.9864948499405,
+      "incremental_joules_above_loaded_idle": null,
+      "incremental_joules_per_request": null,
+      "latency_seconds": {
+        "maximum": null,
+        "mean": null,
+        "p50": null,
+        "p95": null
+      },
+      "measured_joules": 4814.769528849941,
+      "mode": "unloaded-idle",
+      "node_count": 10,
+      "output_tokens_mean": null,
+      "prompt_tokens_mean": null,
+      "rapl_joules": 3154.783034,
+      "requests": 0,
+      "throughput_requests_per_second": null
+    }
+  },
+  "loaded_idle_watts": 156.4487816832617,
+  "measurement_scope": "controller CPU-package and DRAM RAPL plus both NVIDIA GPUs"
+}

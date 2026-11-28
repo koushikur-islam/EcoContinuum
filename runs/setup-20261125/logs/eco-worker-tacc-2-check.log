@@ -1,0 +1,42 @@
+UTC: 2026-11-25T22:54:42Z
+Host: eco-worker-tacc-2
+Kernel: 6.8.0-124-generic
+
+Docker daemon:
+server=29.1.3
+
+FFmpeg:
+ffmpeg version 6.1.1-3ubuntu5 Copyright (c) 2000-2023 the FFmpeg developers
+
+RAPL energy counters (microjoules):
+/sys/class/powercap/intel-rapl:0/energy_uj: 82002104893
+/sys/class/powercap/intel-rapl:0:0/energy_uj: 12596661191
+/sys/class/powercap/intel-rapl:1/energy_uj: 75528951115
+/sys/class/powercap/intel-rapl:1:0/energy_uj: 14300694576
+/sys/class/powercap/intel-rapl:0:0/energy_uj: 12596676292
+/sys/class/powercap/intel-rapl:1:0/energy_uj: 14300703251
+
+DCMI power:
+Current Power                        : 199 Watts
+Minimum Power over sampling duration : 1 watts
+Maximum Power over sampling duration : 521 watts
+Average Power over sampling duration : 40 watts
+Time Stamp                           : 11/25/2026 - 22:54:42
+Statistics reporting time period     : 1000 milliseconds
+Power Measurement                    : Active
+
+Perf wrapper:
+WARNING: perf not found for kernel 6.8.0-124
+
+  You may need to install the following packages for this specific kernel:
+    linux-tools-6.8.0-124-generic
+    linux-cloud-tools-6.8.0-124-generic
+
+  You may also want to install one of the following packages to keep up to date:
+    linux-tools-generic
+    linux-cloud-tools-generic
+
+Installed perf binaries:
+
+GPU:
+not installed

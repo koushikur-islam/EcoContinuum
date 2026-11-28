@@ -1,0 +1,68 @@
+\section{Implementation and Experimental Setup}
+\label{sec:implementation}
+
+\begin{table}[t]
+\centering
+\caption{EcoContinuum testbed configuration. C and W denote controller and worker, respectively.}
+\label{tab:testbed}
+\footnotesize
+\setlength{\tabcolsep}{2pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}llllrr@{}}
+\hline
+\textbf{Node} & \textbf{Site} & \textbf{Grid region} & \textbf{CPU} & \textbf{Cores} & \textbf{Memory (GiB)} \\
+\hline
+Node 1 (C) & TACC & US-TEX-ERCO & E5-2670 v3 & 24 & 128 \\
+Node 2 (W) & TACC & US-TEX-ERCO & Gold 6240R & 48 & 192 \\
+Node 3 (W) & TACC & US-TEX-ERCO & Gold 6240R & 48 & 192 \\
+Node 4 (W) & UC & US-MIDA-PJM & Gold 6126 & 24 & 192 \\
+Node 5 (W) & UC & US-MIDA-PJM & Gold 6126 & 24 & 192 \\
+Node 6 (W) & NCAR & US-NW-PSCO & EPYC 4545P & 16 & 60 \\
+\hline
+\end{tabular}
+}
+\end{table}
+
+\paragraph{Testbed configuration.}
+We develop EcoContinuum on bare-metal nodes from Chameleon Cloud~\cite{keahey2020chameleon}. The current deployment has a controller and two workers at CHI@TACC in Austin, Texas, two workers at CHI@UC in Lemont, Illinois, and one worker at CHI@NCAR in Boulder, Colorado. Table~\ref{tab:testbed} shows the node configurations.
+
+Node 1 is the controller; Nodes 2--6 are workers. The controller has two NVIDIA Tesla P100 GPUs, each with 16~GiB of memory. Nodes 1--5 use Intel Xeon processors, while Node 6 uses an AMD EPYC processor. The table shows the total physical cores and installed memory; the memory available to the operating system is slightly lower. The workers differ in CPU model and core count. The site names identify node locations; they do not imply that a site is inherently greener or represents a physical edge device.
+
+\paragraph{Controller and workload.}
+The controller runs Ollama version 0.40.18 with the local Qwen2.5-3B model. In an initial test, the model generated a response using one P100 GPU. The Qwen2.5-7B measurements in Section~\ref{sec:characterization} were obtained on the earlier CPU-based deployment, not on this GPU controller. The released IntentContinuum implementation uses GPT-4o; an experiment using local Qwen would therefore be an adaptation rather than the unmodified implementation~\cite{intentcontinuum}.
+
+We use FFmpeg as the video-processing workload and have installed the same Docker image on all five active workers. In our initial profiling, each worker encoded a synthetic 30-second video stream three times using the same settings; the output was discarded. For the evaluation, we plan to divide file-backed video jobs into restartable segments and use segment response time as the QoS objective. Response time will include queueing, container startup, and execution; the deadline will be selected through workload profiling and kept the same across policies.
+
+We plan to use a carbon-aware placement policy to select a feasible worker for the next segment using the worker's energy profile, site carbon intensity, and the job's deadline. Following IntentContinuum's runtime assurance approach, the LLM will analyze detected QoS violations and recommend corrective actions. For the initial baseline, we will retain its LLM invocation behavior; the controller will validate supported actions before applying them. The integrated assurance loop and checkpoint-based handoff are not yet implemented.
+
+\begin{table}[t]
+\centering
+\caption{Electricity Maps regional carbon-intensity readings in gCO$_2$e/kWh on 25 November 2026. All shown values are estimated using direct emission factors.}
+\label{tab:site-carbon}
+\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{llrr}
+\hline
+\textbf{Site} & \textbf{Grid region} & \textbf{23:45 UTC} & \textbf{23:50 UTC} \\
+\hline
+CHI@TACC & US-TEX-ERCO & 378.94 & 392.86 \\
+CHI@UC & US-MIDA-PJM & 314.73 & 314.73 \\
+CHI@NCAR & US-NW-PSCO & 428.27 & -- \\
+\hline
+\end{tabular}
+\end{table}
+
+\paragraph{Carbon-intensity data.}
+We obtain timestamped regional carbon intensity from Electricity Maps~\cite{electricitymaps} and map each Chameleon site to a grid region using its published site coordinates. Table~\ref{tab:site-carbon} shows the initial readings. The 23:50 readings were used to estimate carbon for the initial worker profiles; no NCAR reading was collected for that interval. These values describe the regional grid and are not direct measurements of electricity supplied to a Chameleon node. The nodes at a site use the same regional signal, while their measured energy can differ.
+
+\paragraph{Experiment inputs and measurements.}
+We will compare fixed-site, fastest-feasible, and carbon-aware placement under the same jobs, deadlines, arrival traces, and LLM assurance behavior. We will use seeded Poisson, bursty, and Gaussian-shaped synthetic arrival patterns to vary request load. These traces are controlled inputs rather than production traces.
+
+We measure CPU-package and DRAM energy on the Intel nodes using RAPL. The NCAR AMD worker exposes package and core energy but no DRAM domain through the Linux powercap/RAPL interface. IPMI/DCMI power readings provide a separate whole-node cross-check where available. On the controller, we also sample GPU power using \texttt{nvidia-smi}, since RAPL does not include GPU energy. We report the measurement domains; whole-node estimates are not added to overlapping CPU or GPU measurements.
+
+For measured energy $E$ in joules and regional carbon intensity $I$ in gCO$_2$e/kWh, we estimate carbon as
+\begin{equation}
+C_{\mathrm{operational}} = \frac{E}{3.6 \times 10^6} I.
+\label{eq:operational-carbon}
+\end{equation}
+We use the intensity corresponding to the site and measurement interval. The evaluation will report worker and controller energy and estimated carbon, LLM-call count, decision latency, job completion time, deadline misses, and the outcome of corrective actions. Network electricity and facility overhead are outside the initial measurement boundary.

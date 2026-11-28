@@ -1,0 +1,12 @@
+{"model":"qwen2.5:3b","created_at":"2026-11-25T23:00:29.557307571Z","response":"OK","done":true,"done_reason":"stop","context":[151644,8948,198,2610,525,1207,16948,11,3465,553,54364,14817,13,1446,525,264,10950,17847,13,151645,198,151644,872,198,20841,448,10402,13,151645,198,151644,77091,198,3925],"total_duration":5985004908,"load_duration":5822660172,"prompt_eval_count":33,"prompt_eval_cached_count":0,"prompt_eval_duration":144208000,"eval_count":2,"eval_duration":15357000}
+Loaded model:
+NAME          ID              SIZE      PROCESSOR    CONTEXT    RUNNER      UNTIL              
+qwen2.5:3b    357c53fb659c    3.4 GB    100% GPU     32768      llamacpp    4 minutes from now    
+
+GPU activity:
+gpu_uuid, pid, process_name, used_gpu_memory [MiB]
+GPU-ba97256e-cbd0-ded7-cee6-663417d21adc, 369622, /usr/local/lib/ollama/llama-server, 3552 MiB
+
+Model details:
+NAME          ID              SIZE      MODIFIED       
+qwen2.5:3b    357c53fb659c    1.9 GB    29 seconds ago    

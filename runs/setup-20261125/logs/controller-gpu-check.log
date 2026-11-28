@@ -1,0 +1,5 @@
+index, name, driver_version, memory.total [MiB], power.draw [W], power.limit [W]
+0, Tesla P100-PCIE-16GB, 580.196.11, 16384 MiB, 26.77 W, 250.00 W
+1, Tesla P100-PCIE-16GB, 580.196.11, 16384 MiB, 25.76 W, 250.00 W
+
+Package audit:

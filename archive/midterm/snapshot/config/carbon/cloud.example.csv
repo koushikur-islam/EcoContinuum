@@ -1,0 +1,3 @@
+# Illustrative format only. Replace with a time-aligned trace before experiments.
+timestamp_utc,carbon_intensity_g_per_kwh
+2026-01-01T00:00:00Z,400

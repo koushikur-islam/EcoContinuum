@@ -1,0 +1,5 @@
+{
+  "note": "Environment that produced the frozen analyses and figures in this artifact.",
+  "python": "3.10.12",
+  "platform": "Linux-6.8.0-138-generic-aarch64-with-glibc2.35"
+}

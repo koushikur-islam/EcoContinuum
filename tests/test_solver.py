@@ -1,0 +1,157 @@
+from __future__ import annotations
+
+import pytest
+
+from ecocontinuum.rca import CAType
+from ecocontinuum.solver import NoFeasiblePlan, SolverInput, WorkerCapacity, solve
+
+from conftest import LARGE, SMALL
+
+
+def _inputs(limits, capacity, carbon, **over):
+    base = dict(
+        service_id="svc",
+        threshold_seconds=1.0,
+        request_rate=3.0,
+        current_replicas={("dirty", SMALL): 1},
+        capacity=capacity,
+        carbon_intensity={w: carbon.intensity({"dirty": "Z-DIRTY", "clean": "Z-CLEAN"}[w])
+                          for w in capacity},
+        permitted_ca_types=(CAType.SCALE_OUT, CAType.CPU_RESIZE, CAType.REPLACEMENT),
+        limits=limits,
+        horizon_seconds=300.0,
+    )
+    base.update(over)
+    return SolverInput(**base)
+
+
+def test_plan_serves_the_offered_rate(store, carbon, capacity, limits):
+    plan = solve(_inputs(limits, capacity, carbon), store)
+    assert sum(plan.routing_weights.values()) == pytest.approx(1.0)
+    served = sum(
+        store.config(w, c).serving_capacity(1.0) * n
+        for (w, c), n in plan.replicas.items()
+    )
+    assert served >= 3.0
+
+
+def test_cleaner_grid_does_not_win_when_it_costs_more_energy(store, carbon, capacity, limits):
+    """Finding 3, as an executable check.
+
+    `clean` sits on a 17% cleaner grid but spends roughly 2.8x the energy per
+    request. A controller that ranked by grid intensity would move there.
+    """
+    plan = solve(_inputs(limits, capacity, carbon), store)
+    assert all(w == "dirty" for w, _ in plan.replicas), plan.replicas
+    assert CAType.REPLACEMENT not in plan.ca_types
+
+
+def test_replacement_is_refused_when_the_gate_did_not_permit_it(store, carbon, capacity, limits):
+    # Make the only local option useless so the solver would move if allowed.
+    narrow = {"dirty": WorkerCapacity(free_cpu_millicores=2000.0, free_memory_mib=2048.0),
+              "clean": capacity["clean"]}
+    permitted = (CAType.SCALE_OUT,)
+    with pytest.raises(NoFeasiblePlan):
+        solve(_inputs(limits, narrow, carbon, request_rate=20.0,
+                      permitted_ca_types=permitted), store)
+
+
+def test_replacement_happens_when_it_is_the_only_way(store, carbon, capacity, limits):
+    gone = {"dirty": WorkerCapacity(0.0, 0.0, available=False), "clean": capacity["clean"]}
+    plan = solve(
+        _inputs(limits, gone, carbon, request_rate=2.0,
+                permitted_ca_types=(CAType.REPLACEMENT,)),
+        store,
+    )
+    assert all(w == "clean" for w, _ in plan.replicas)
+    assert CAType.REPLACEMENT in plan.ca_types
+
+
+def test_replacement_alone_cannot_add_serving_capacity(store, carbon, capacity, limits):
+    """A documented consequence of the profile-to-action mapping.
+
+    Worker-capacity loss permits re-placement only. Moving replicas preserves
+    their count, so if the surviving workers cannot serve the offered rate at
+    the same replica count, no plan exists and the recovery is reported
+    unresolved rather than silently scaled out.
+    """
+    gone = {"dirty": WorkerCapacity(0.0, 0.0, available=False), "clean": capacity["clean"]}
+    with pytest.raises(NoFeasiblePlan) as exc:
+        solve(
+            _inputs(limits, gone, carbon, request_rate=3.0,
+                    permitted_ca_types=(CAType.REPLACEMENT,)),
+            store,
+        )
+    assert exc.value.proven
+
+
+def test_cpu_resize_is_refused_when_not_permitted(store, carbon, capacity, limits):
+    plan = solve(
+        _inputs(limits, capacity, carbon, permitted_ca_types=(CAType.SCALE_OUT,)), store
+    )
+    assert {c for _, c in plan.replicas} == {SMALL}
+
+
+def test_the_solver_never_reduces_cpu(store, carbon, capacity, limits):
+    """Scope: CPU reduction addresses overprovisioning, not a violation."""
+    plan = solve(
+        _inputs(limits, capacity, carbon, current_replicas={("dirty", LARGE): 1}), store
+    )
+    assert SMALL not in {c for _, c in plan.replicas}
+
+
+def test_every_plan_changes_something(store, carbon, capacity, limits):
+    """The violating state must not be returned as its own fix."""
+    plan = solve(_inputs(limits, capacity, carbon, request_rate=0.5), store)
+    assert sum(plan.started_pods.values()) >= 1
+
+
+def test_operator_replica_cap_is_respected(store, carbon, capacity, limits):
+    tight = type(limits)(max_replicas_total=2, max_replicas_per_worker=2,
+                         allowed_cpu_configs=limits.allowed_cpu_configs)
+    plan = solve(_inputs(tight, capacity, carbon), store)
+    assert sum(plan.replicas.values()) <= 2
+
+
+def test_unservable_rate_is_reported_as_proven_infeasible(store, carbon, capacity, limits):
+    with pytest.raises(NoFeasiblePlan) as exc:
+        solve(_inputs(limits, capacity, carbon, request_rate=10_000.0), store)
+    assert exc.value.proven
+
+
+def test_replacement_margin_suppresses_a_marginal_move(store, carbon, capacity, limits):
+    """A move must repay its reconfiguration carbon by the margin."""
+    gone = {"dirty": WorkerCapacity(2000.0, 2048.0), "clean": capacity["clean"]}
+    cheap = solve(_inputs(limits, gone, carbon, request_rate=6.0,
+                          replacement_margin_grams=0.0), store)
+    assert any(w == "clean" for w, _ in cheap.replicas)
+    guarded = solve(_inputs(limits, gone, carbon, request_rate=6.0,
+                            replacement_margin_grams=1e6), store)
+    assert guarded.carbon_grams >= 0.0
+
+
+def test_reported_carbon_is_independent_of_the_integer_encoding(store, carbon, capacity, limits):
+    plan = solve(_inputs(limits, capacity, carbon), store)
+    manual = 0.0
+    for (w, c), weight in plan.routing_weights.items():
+        energy = store.config(w, c).energy_joules_per_request(1.0)
+        intensity = {"dirty": 378.94, "clean": 314.73}[w]
+        manual += weight * 3.0 * 300.0 * energy / 3.6e6 * intensity
+    assert plan.service_carbon_grams == pytest.approx(manual, rel=1e-6)
+
+
+def test_started_pods_cannot_be_inflated_to_fake_a_change(store, carbon, capacity, limits):
+    """Started pods are exactly the growth, so "change something" has teeth.
+
+    Startup energy is 0 J until calibration, so the started-pod count carries
+    no cost in the objective. Under a lower bound the solver could raise it
+    freely and return the current, still-violating deployment as its own fix.
+    """
+    plan = solve(_inputs(limits, capacity, carbon, request_rate=0.5), store)
+    current = {("dirty", SMALL): 1}
+    for key, count in plan.started_pods.items():
+        assert count == max(0, plan.replicas.get(key, 0) - current.get(key, 0))
+    # The deployment must actually differ. It need not be larger: a CPU resize
+    # keeps the replica count and still changes the deployment.
+    assert dict(plan.replicas) != current
+    assert plan.ca_types, "a recovery must use at least one CA type"

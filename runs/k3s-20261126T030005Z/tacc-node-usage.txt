@@ -1,0 +1,4 @@
+NAME                CPU(cores)   CPU(%)   MEMORY(bytes)   MEMORY(%)   
+eco-controller      61m          0%       1316Mi          1%          
+eco-worker-tacc     77m          0%       720Mi           0%          
+eco-worker-tacc-2   46m          0%       618Mi           0%          

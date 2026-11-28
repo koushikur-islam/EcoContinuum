@@ -1,0 +1,323 @@
+{
+  "measurement_scope": "worker CPU-package and DRAM RAPL",
+  "sites": {
+    "tacc": {
+      "cases": {
+        "bursty-rate-0p2": {
+          "energy_observed_seconds": 25.0,
+          "latency_seconds": {
+            "maximum": 0.6740895760012791,
+            "mean": 0.6249827769996565,
+            "p50": 0.6248427820028155,
+            "p95": 0.6740895760012791
+          },
+          "offered_rate_per_second": 0.2,
+          "pattern": "bursty",
+          "requests": 7,
+          "success_rate": 1.0,
+          "successful": 7,
+          "worker_incremental_joules_above_idle": 108.93545699998185,
+          "worker_incremental_joules_per_success": 15.56220814285455,
+          "worker_measured_joules": 4022.0833020000064
+        },
+        "bursty-rate-1p0": {
+          "energy_observed_seconds": 25.0,
+          "latency_seconds": {
+            "maximum": 0.7276242279986036,
+            "mean": 0.6376143729411363,
+            "p50": 0.6257818990052328,
+            "p95": 0.7255981229973258
+          },
+          "offered_rate_per_second": 1.0,
+          "pattern": "bursty",
+          "requests": 34,
+          "success_rate": 1.0,
+          "successful": 34,
+          "worker_incremental_joules_above_idle": 447.61336700000584,
+          "worker_incremental_joules_per_success": 13.165099029411936,
+          "worker_measured_joules": 4360.76121200003
+        },
+        "bursty-rate-4p0": {
+          "energy_observed_seconds": 30.0,
+          "latency_seconds": {
+            "maximum": 9.900212478998583,
+            "mean": 4.475998011102582,
+            "p50": 4.385972337004205,
+            "p95": 9.521400864003226
+          },
+          "offered_rate_per_second": 4.0,
+          "pattern": "bursty",
+          "requests": 131,
+          "success_rate": 0.8931297709923665,
+          "successful": 117,
+          "worker_incremental_joules_above_idle": 1436.5689249999305,
+          "worker_incremental_joules_per_success": 12.278366880341286,
+          "worker_measured_joules": 6132.34633899996
+        },
+        "gaussian-rate-0p2": {
+          "energy_observed_seconds": 20.0,
+          "latency_seconds": {
+            "maximum": 0.6725015509946388,
+            "mean": 0.6308225964441792,
+            "p50": 0.6257763390021864,
+            "p95": 0.6725015509946388
+          },
+          "offered_rate_per_second": 0.2,
+          "pattern": "gaussian",
+          "requests": 9,
+          "success_rate": 1.0,
+          "successful": 9,
+          "worker_incremental_joules_above_idle": 98.22166499998366,
+          "worker_incremental_joules_per_success": 10.913518333331517,
+          "worker_measured_joules": 3228.7399410000035
+        },
+        "gaussian-rate-1p0": {
+          "energy_observed_seconds": 25.0,
+          "latency_seconds": {
+            "maximum": 0.6767655179937719,
+            "mean": 0.6197435973226675,
+            "p50": 0.6253620229981607,
+            "p95": 0.6752685199971893
+          },
+          "offered_rate_per_second": 1.0,
+          "pattern": "gaussian",
+          "requests": 34,
+          "success_rate": 1.0,
+          "successful": 34,
+          "worker_incremental_joules_above_idle": 411.54240599993545,
+          "worker_incremental_joules_per_success": 12.104188411762808,
+          "worker_measured_joules": 4324.69025099996
+        },
+        "gaussian-rate-4p0": {
+          "energy_observed_seconds": 30.0,
+          "latency_seconds": {
+            "maximum": 5.226237370996387,
+            "mean": 1.9338071673739012,
+            "p50": 1.576270220000879,
+            "p95": 4.030243041001086
+          },
+          "offered_rate_per_second": 4.0,
+          "pattern": "gaussian",
+          "requests": 126,
+          "success_rate": 0.9126984126984127,
+          "successful": 115,
+          "worker_incremental_joules_above_idle": 1430.0462859999789,
+          "worker_incremental_joules_per_success": 12.43518509565199,
+          "worker_measured_joules": 6125.823700000008
+        },
+        "poisson-rate-0p2": {
+          "energy_observed_seconds": 30.0,
+          "latency_seconds": {
+            "maximum": 0.6746524100017268,
+            "mean": 0.6250860742493387,
+            "p50": 0.6254462079959922,
+            "p95": 0.6746524100017268
+          },
+          "offered_rate_per_second": 0.2,
+          "pattern": "poisson",
+          "requests": 8,
+          "success_rate": 1.0,
+          "successful": 8,
+          "worker_incremental_joules_above_idle": 109.9182619999774,
+          "worker_incremental_joules_per_success": 13.739782749997175,
+          "worker_measured_joules": 4805.695676000007
+        },
+        "poisson-rate-1p0": {
+          "energy_observed_seconds": 30.0,
+          "latency_seconds": {
+            "maximum": 0.7262116499987314,
+            "mean": 0.6340526577672184,
+            "p50": 0.6257310790024349,
+            "p95": 0.6812364940051339
+          },
+          "offered_rate_per_second": 1.0,
+          "pattern": "poisson",
+          "requests": 30,
+          "success_rate": 1.0,
+          "successful": 30,
+          "worker_incremental_joules_above_idle": 372.7643239999961,
+          "worker_incremental_joules_per_success": 12.425477466666537,
+          "worker_measured_joules": 5068.541738000025
+        },
+        "poisson-rate-4p0": {
+          "energy_observed_seconds": 30.0,
+          "latency_seconds": {
+            "maximum": 2.164653774998442,
+            "mean": 1.1176316472760883,
+            "p50": 1.008601344001363,
+            "p95": 1.9947520220011938
+          },
+          "offered_rate_per_second": 4.0,
+          "pattern": "poisson",
+          "requests": 123,
+          "success_rate": 1.0,
+          "successful": 123,
+          "worker_incremental_joules_above_idle": 1312.9555089999812,
+          "worker_incremental_joules_per_success": 10.674435032520172,
+          "worker_measured_joules": 6008.7329230000105
+        }
+      },
+      "idle_observed_seconds": 30.0,
+      "worker_idle_watts": 156.52591380000098
+    },
+    "uc": {
+      "cases": {
+        "bursty-rate-0p2": {
+          "energy_observed_seconds": 25.0,
+          "latency_seconds": {
+            "maximum": 0.7794862809969345,
+            "mean": 0.7356129475707088,
+            "p50": 0.7278755080005794,
+            "p95": 0.7794862809969345
+          },
+          "offered_rate_per_second": 0.2,
+          "pattern": "bursty",
+          "requests": 7,
+          "success_rate": 1.0,
+          "successful": 7,
+          "worker_incremental_joules_above_idle": 248.16865016664633,
+          "worker_incremental_joules_per_success": 35.452664309520905,
+          "worker_measured_joules": 3519.667015999986
+        },
+        "bursty-rate-1p0": {
+          "energy_observed_seconds": 25.0,
+          "latency_seconds": {
+            "maximum": 1.1796948190021794,
+            "mean": 0.8481779068822695,
+            "p50": 0.7795977789974131,
+            "p95": 1.0962059660014347
+          },
+          "offered_rate_per_second": 1.0,
+          "pattern": "bursty",
+          "requests": 34,
+          "success_rate": 1.0,
+          "successful": 34,
+          "worker_incremental_joules_above_idle": 1011.8803271666538,
+          "worker_incremental_joules_per_success": 29.761186093136878,
+          "worker_measured_joules": 4283.378692999993
+        },
+        "bursty-rate-4p0": {
+          "energy_observed_seconds": 30.0,
+          "latency_seconds": {
+            "maximum": 20.787404479000543,
+            "mean": 10.655936603105982,
+            "p50": 10.180031311996572,
+            "p95": 20.151001215999713
+          },
+          "offered_rate_per_second": 4.0,
+          "pattern": "bursty",
+          "requests": 131,
+          "success_rate": 0.648854961832061,
+          "successful": 85,
+          "worker_incremental_joules_above_idle": 1676.0176899999997,
+          "worker_incremental_joules_per_success": 19.717855176470586,
+          "worker_measured_joules": 5601.815729000007
+        },
+        "gaussian-rate-0p2": {
+          "energy_observed_seconds": 20.0,
+          "latency_seconds": {
+            "maximum": 0.8282333530005417,
+            "mean": 0.7337412313334224,
+            "p50": 0.7281296210021537,
+            "p95": 0.8282333530005417
+          },
+          "offered_rate_per_second": 0.2,
+          "pattern": "gaussian",
+          "requests": 9,
+          "success_rate": 1.0,
+          "successful": 9,
+          "worker_incremental_joules_above_idle": 281.2916913333265,
+          "worker_incremental_joules_per_success": 31.254632370369613,
+          "worker_measured_joules": 2898.490383999998
+        },
+        "gaussian-rate-1p0": {
+          "energy_observed_seconds": 30.0,
+          "latency_seconds": {
+            "maximum": 1.0995233829999052,
+            "mean": 0.7655045760591961,
+            "p50": 0.7277258479989541,
+            "p95": 0.9273627390030015
+          },
+          "offered_rate_per_second": 1.0,
+          "pattern": "gaussian",
+          "requests": 34,
+          "success_rate": 1.0,
+          "successful": 34,
+          "worker_incremental_joules_above_idle": 1231.7227369999982,
+          "worker_incremental_joules_per_success": 36.22713932352936,
+          "worker_measured_joules": 5157.520776000006
+        },
+        "gaussian-rate-4p0": {
+          "energy_observed_seconds": 30.0,
+          "latency_seconds": {
+            "maximum": 10.987665340002422,
+            "mean": 4.732756878845258,
+            "p50": 4.49195513900122,
+            "p95": 10.525788617000217
+          },
+          "offered_rate_per_second": 4.0,
+          "pattern": "gaussian",
+          "requests": 126,
+          "success_rate": 0.5634920634920635,
+          "successful": 71,
+          "worker_incremental_joules_above_idle": 1657.3363129999643,
+          "worker_incremental_joules_per_success": 23.342764971830483,
+          "worker_measured_joules": 5583.134351999972
+        },
+        "poisson-rate-0p2": {
+          "energy_observed_seconds": 30.0,
+          "latency_seconds": {
+            "maximum": 0.7864093210009742,
+            "mean": 0.7415299841250089,
+            "p50": 0.7296042919988395,
+            "p95": 0.7864093210009742
+          },
+          "offered_rate_per_second": 0.2,
+          "pattern": "poisson",
+          "requests": 8,
+          "success_rate": 1.0,
+          "successful": 8,
+          "worker_incremental_joules_above_idle": 266.587794999994,
+          "worker_incremental_joules_per_success": 33.32347437499925,
+          "worker_measured_joules": 4192.3858340000015
+        },
+        "poisson-rate-1p0": {
+          "energy_observed_seconds": 30.0,
+          "latency_seconds": {
+            "maximum": 1.078844953000953,
+            "mean": 0.7891454465998928,
+            "p50": 0.7314819789971807,
+            "p95": 0.987559004999639
+          },
+          "offered_rate_per_second": 1.0,
+          "pattern": "poisson",
+          "requests": 30,
+          "success_rate": 1.0,
+          "successful": 30,
+          "worker_incremental_joules_above_idle": 924.3214399999924,
+          "worker_incremental_joules_per_success": 30.810714666666414,
+          "worker_measured_joules": 4850.119479
+        },
+        "poisson-rate-4p0": {
+          "energy_observed_seconds": 35.0,
+          "latency_seconds": {
+            "maximum": 8.043067452999821,
+            "mean": 3.6620414953204357,
+            "p50": 3.2957436200013035,
+            "p95": 7.554655856001773
+          },
+          "offered_rate_per_second": 4.0,
+          "pattern": "poisson",
+          "requests": 123,
+          "success_rate": 0.8373983739837398,
+          "successful": 103,
+          "worker_incremental_joules_above_idle": 2199.412200833296,
+          "worker_incremental_joules_per_success": 21.353516512944623,
+          "worker_measured_joules": 6779.509912999972
+        }
+      },
+      "idle_observed_seconds": 30.0,
+      "worker_idle_watts": 130.85993463333358
+    }
+  }
+}

@@ -1,0 +1,603 @@
+{
+  "cases": [
+    {
+      "calls_recorded": 8,
+      "case": "nodes-10-sequential",
+      "concurrency": 1,
+      "done_reasons": [
+        "stop",
+        "stop",
+        "stop",
+        "stop",
+        "stop",
+        "stop",
+        "stop",
+        "stop"
+      ],
+      "elapsed_seconds": 10.379542544000287,
+      "gpu_joules": 1717.6331727017136,
+      "incremental_joules_per_call": 153.47975518292463,
+      "latencies": [
+        1.80822856800296,
+        1.1646789980004542,
+        1.1497601340015535,
+        1.1518281150019902,
+        1.1506866499985335,
+        0.9385888899996644,
+        1.1484419499975047,
+        1.1473016870004358
+      ],
+      "mean_latency": 1.207439374000387,
+      "measurement_scope": "controller CPU-package and DRAM RAPL plus all NVIDIA GPU power",
+      "model": "qwen2.5:3b",
+      "node_count": 10,
+      "output_tokens": [
+        78,
+        74,
+        78,
+        78,
+        78,
+        63,
+        78,
+        78
+      ],
+      "prompt_tokens": [
+        1103,
+        1103,
+        1103,
+        1103,
+        1103,
+        1103,
+        1103,
+        1103
+      ],
+      "prompt_tokens_mean": 1103.0,
+      "rapl_joules": 1130.482762,
+      "requests_declared": 8,
+      "run": "llm-motivation-20261126T030943Z",
+      "started_at_utc": "2026-11-26T03:10:59.248897+00:00",
+      "total_joules": 2848.1159347017137
+    },
+    {
+      "calls_recorded": 8,
+      "case": "nodes-100-concurrency-4",
+      "concurrency": 4,
+      "done_reasons": [
+        "stop",
+        "stop",
+        "stop",
+        "stop",
+        "stop",
+        "stop",
+        "stop",
+        "stop"
+      ],
+      "elapsed_seconds": 17.433031617998495,
+      "gpu_joules": 3122.469664592296,
+      "incremental_joules_per_call": 291.41354529167097,
+      "latencies": [
+        8.634438397999475,
+        10.821387142001186,
+        9.749173865999182,
+        11.886265604000073,
+        4.345098721998511,
+        4.318570276998798,
+        4.354063308001059,
+        4.401091159001226
+      ],
+      "mean_latency": 7.313761059499939,
+      "measurement_scope": "controller CPU-package and DRAM RAPL plus all NVIDIA GPU power",
+      "model": "qwen2.5:3b",
+      "node_count": 100,
+      "output_tokens": [
+        63,
+        63,
+        64,
+        63,
+        64,
+        64,
+        63,
+        63
+      ],
+      "prompt_tokens": [
+        9956,
+        9956,
+        9956,
+        9956,
+        9956,
+        9956,
+        9956,
+        9956
+      ],
+      "prompt_tokens_mean": 9956.0,
+      "rapl_joules": 1930.1875069999999,
+      "requests_declared": 8,
+      "run": "llm-motivation-20261126T030943Z",
+      "started_at_utc": "2026-11-26T03:12:12.772367+00:00",
+      "total_joules": 5052.6571715922955
+    },
+    {
+      "calls_recorded": 8,
+      "case": "nodes-100-concurrency-8",
+      "concurrency": 8,
+      "done_reasons": [
+        "stop",
+        "stop",
+        "stop",
+        "stop",
+        "stop",
+        "stop",
+        "stop",
+        "stop"
+      ],
+      "elapsed_seconds": 10.285316773999511,
+      "gpu_joules": 1432.3074574673697,
+      "incremental_joules_per_call": 118.7343556359589,
+      "latencies": [
+        4.745056588002626,
+        1.2507874539987824,
+        5.848877522999828,
+        2.3116234480003186,
+        8.071678501997667,
+        6.973116065997601,
+        3.3824455229987507,
+        9.176924152001448
+      ],
+      "mean_latency": 5.220063656999628,
+      "measurement_scope": "controller CPU-package and DRAM RAPL plus all NVIDIA GPU power",
+      "model": "qwen2.5:3b",
+      "node_count": 100,
+      "output_tokens": [
+        80,
+        63,
+        64,
+        63,
+        64,
+        64,
+        63,
+        63
+      ],
+      "prompt_tokens": [
+        9956,
+        9956,
+        9956,
+        9956,
+        9956,
+        9956,
+        9956,
+        9956
+      ],
+      "prompt_tokens_mean": 9956.0,
+      "rapl_joules": 1123.1363540000002,
+      "requests_declared": 8,
+      "run": "llm-motivation-20261126T030943Z",
+      "started_at_utc": "2026-11-26T03:12:33.312466+00:00",
+      "total_joules": 2555.44381146737
+    },
+    {
+      "calls_recorded": 8,
+      "case": "nodes-100-sequential",
+      "concurrency": 1,
+      "done_reasons": [
+        "stop",
+        "stop",
+        "stop",
+        "stop",
+        "stop",
+        "stop",
+        "stop",
+        "stop"
+      ],
+      "elapsed_seconds": 17.466863509998802,
+      "gpu_joules": 3254.200212691258,
+      "incremental_joules_per_call": 308.9467555078134,
+      "latencies": [
+        8.375011600001017,
+        1.1186876030005806,
+        1.138623312999698,
+        1.1118514179979684,
+        1.375166376998095,
+        1.188102854997851,
+        1.1702453490033804,
+        1.1578548210018198
+      ],
+      "mean_latency": 2.0794429170000512,
+      "measurement_scope": "controller CPU-package and DRAM RAPL plus all NVIDIA GPU power",
+      "model": "qwen2.5:3b",
+      "node_count": 100,
+      "output_tokens": [
+        80,
+        63,
+        63,
+        63,
+        80,
+        64,
+        64,
+        63
+      ],
+      "prompt_tokens": [
+        9956,
+        9956,
+        9956,
+        9956,
+        9956,
+        9956,
+        9956,
+        9956
+      ],
+      "prompt_tokens_mean": 9956.0,
+      "rapl_joules": 1944.0039010000003,
+      "requests_declared": 8,
+      "run": "llm-motivation-20261126T030943Z",
+      "started_at_utc": "2026-11-26T03:11:12.184543+00:00",
+      "total_joules": 5198.2041136912585
+    },
+    {
+      "calls_recorded": 4,
+      "case": "nodes-300-sequential",
+      "concurrency": 1,
+      "done_reasons": [
+        "stop",
+        "stop",
+        "stop",
+        "stop"
+      ],
+      "elapsed_seconds": 37.66306108799836,
+      "gpu_joules": 7471.733303441964,
+      "incremental_joules_per_call": 1432.5112062941323,
+      "latencies": [
+        32.843689588000416,
+        1.3887772469970514,
+        1.310663095999189,
+        1.4028705720011203
+      ],
+      "mean_latency": 9.236500125749444,
+      "measurement_scope": "controller CPU-package and DRAM RAPL plus all NVIDIA GPU power",
+      "model": "qwen2.5:3b",
+      "node_count": 300,
+      "output_tokens": [
+        55,
+        55,
+        55,
+        60
+      ],
+      "prompt_tokens": [
+        29663,
+        29663,
+        29663,
+        29663
+      ],
+      "prompt_tokens_mean": 29663.0,
+      "rapl_joules": 4137.62894,
+      "requests_declared": 4,
+      "run": "llm-motivation-20261126T030943Z",
+      "started_at_utc": "2026-11-26T03:11:32.205253+00:00",
+      "total_joules": 11609.362243441963
+    },
+    {
+      "calls_recorded": 8,
+      "case": "nodes-10-sequential",
+      "concurrency": 1,
+      "done_reasons": [
+        "stop",
+        "stop",
+        "stop",
+        "stop",
+        "stop",
+        "stop",
+        "stop",
+        "stop"
+      ],
+      "elapsed_seconds": 13.871258004997799,
+      "gpu_joules": 2466.629746895237,
+      "incremental_joules_per_call": 228.7974583248925,
+      "latencies": [
+        1.4569712390002678,
+        1.3563996439988841,
+        1.7699942890030798,
+        1.8295364240038907,
+        1.5835324649960967,
+        1.6075518860016018,
+        1.583639085998584,
+        1.440944395995757
+      ],
+      "mean_latency": 1.5785711786247703,
+      "measurement_scope": "controller CPU-package and DRAM RAPL plus all NVIDIA GPU power",
+      "model": "qwen2.5:3b",
+      "node_count": 10,
+      "output_tokens": [
+        54,
+        54,
+        84,
+        77,
+        71,
+        67,
+        71,
+        61
+      ],
+      "prompt_tokens": [
+        1117,
+        1117,
+        1117,
+        1117,
+        1117,
+        1102,
+        1117,
+        1117
+      ],
+      "prompt_tokens_mean": 1115.125,
+      "rapl_joules": 1533.8913349999998,
+      "requests_declared": 8,
+      "run": "llm-motivation-20261126T054056Z",
+      "started_at_utc": "2026-11-26T05:42:19.079044+00:00",
+      "total_joules": 4000.521081895237
+    },
+    {
+      "calls_recorded": 8,
+      "case": "nodes-100-concurrency-4",
+      "concurrency": 4,
+      "done_reasons": [
+        "stop",
+        "stop",
+        "stop",
+        "stop",
+        "stop",
+        "stop",
+        "stop",
+        "stop"
+      ],
+      "elapsed_seconds": 26.041376480003237,
+      "gpu_joules": 4183.74348627283,
+      "incremental_joules_per_call": 371.8233184526471,
+      "latencies": [
+        13.828439359000186,
+        11.309722295001848,
+        9.146062941996206,
+        16.11145502299769,
+        9.220744856000238,
+        9.433265338004276,
+        9.397012538000126,
+        9.100529707000533
+      ],
+      "mean_latency": 10.943404007250138,
+      "measurement_scope": "controller CPU-package and DRAM RAPL plus all NVIDIA GPU power",
+      "model": "qwen2.5:3b",
+      "node_count": 100,
+      "output_tokens": [
+        104,
+        95,
+        96,
+        95,
+        97,
+        96,
+        97,
+        68
+      ],
+      "prompt_tokens": [
+        10060,
+        10060,
+        10060,
+        10060,
+        10060,
+        10060,
+        10060,
+        10060
+      ],
+      "prompt_tokens_mean": 10060.0,
+      "rapl_joules": 2864.984685,
+      "requests_declared": 8,
+      "run": "llm-motivation-20261126T054056Z",
+      "started_at_utc": "2026-11-26T05:46:12.646356+00:00",
+      "total_joules": 7048.728171272829
+    },
+    {
+      "calls_recorded": 8,
+      "case": "nodes-100-concurrency-8",
+      "concurrency": 8,
+      "done_reasons": [
+        "stop",
+        "stop",
+        "stop",
+        "stop",
+        "stop",
+        "stop",
+        "stop",
+        "stop"
+      ],
+      "elapsed_seconds": 18.000172230997123,
+      "gpu_joules": 2406.0034210872345,
+      "incremental_joules_per_call": 193.09226430735697,
+      "latencies": [
+        14.077523407002445,
+        1.723816159996204,
+        15.86822549700446,
+        3.9523551590027637,
+        8.825322773998778,
+        6.42730883799959,
+        11.21457786999963,
+        17.291693537001265
+      ],
+      "mean_latency": 9.922602905250642,
+      "measurement_scope": "controller CPU-package and DRAM RAPL plus all NVIDIA GPU power",
+      "model": "qwen2.5:3b",
+      "node_count": 100,
+      "output_tokens": [
+        125,
+        95,
+        78,
+        95,
+        97,
+        96,
+        97,
+        68
+      ],
+      "prompt_tokens": [
+        10060,
+        10060,
+        10060,
+        10060,
+        10060,
+        10060,
+        10060,
+        10060
+      ],
+      "prompt_tokens_mean": 10060.0,
+      "rapl_joules": 1954.8397089999999,
+      "requests_declared": 8,
+      "run": "llm-motivation-20261126T054056Z",
+      "started_at_utc": "2026-11-26T05:46:41.924262+00:00",
+      "total_joules": 4360.843130087234
+    },
+    {
+      "calls_recorded": 8,
+      "case": "nodes-100-sequential",
+      "concurrency": 1,
+      "done_reasons": [
+        "stop",
+        "stop",
+        "stop",
+        "stop",
+        "stop",
+        "stop",
+        "stop",
+        "stop"
+      ],
+      "elapsed_seconds": 73.39030281599844,
+      "gpu_joules": 15453.266994914118,
+      "incremental_joules_per_call": 1524.4643307481892,
+      "latencies": [
+        8.606067560001975,
+        9.428698212999734,
+        9.54252751400054,
+        9.244500368993613,
+        8.914438599997084,
+        9.305486449004093,
+        8.911710560001666,
+        8.594423639995512
+      ],
+      "mean_latency": 9.068481613124277,
+      "measurement_scope": "controller CPU-package and DRAM RAPL plus all NVIDIA GPU power",
+      "model": "qwen2.5:3b",
+      "node_count": 100,
+      "output_tokens": [
+        86,
+        95,
+        96,
+        95,
+        97,
+        95,
+        97,
+        68
+      ],
+      "prompt_tokens": [
+        10060,
+        10060,
+        10060,
+        10060,
+        10060,
+        10060,
+        10060,
+        10060
+      ],
+      "prompt_tokens_mean": 10060.0,
+      "rapl_joules": 8224.271114000001,
+      "requests_declared": 8,
+      "run": "llm-motivation-20261126T054056Z",
+      "started_at_utc": "2026-11-26T05:42:35.616947+00:00",
+      "total_joules": 23677.53810891412
+    },
+    {
+      "calls_recorded": 4,
+      "case": "nodes-300-sequential",
+      "concurrency": 1,
+      "done_reasons": [
+        "stop",
+        "stop",
+        "stop",
+        "stop"
+      ],
+      "elapsed_seconds": 137.9665443440026,
+      "gpu_joules": 30160.700987960874,
+      "incremental_joules_per_call": 5921.172333072993,
+      "latencies": [
+        33.129404769002576,
+        34.85581662900222,
+        34.63406774200121,
+        34.654667554998014
+      ],
+      "mean_latency": 34.318489173751004,
+      "measurement_scope": "controller CPU-package and DRAM RAPL plus all NVIDIA GPU power",
+      "model": "qwen2.5:3b",
+      "node_count": 300,
+      "output_tokens": [
+        45,
+        100,
+        93,
+        107
+      ],
+      "prompt_tokens": [
+        29967,
+        29967,
+        29967,
+        29967
+      ],
+      "prompt_tokens_mean": 29967.0,
+      "rapl_joules": 15108.686120000002,
+      "requests_declared": 4,
+      "run": "llm-motivation-20261126T054056Z",
+      "started_at_utc": "2026-11-26T05:43:51.687100+00:00",
+      "total_joules": 45269.38710796088
+    }
+  ],
+  "generated_utc": "2026-11-28T01:51:01.941396+00:00",
+  "idles": {
+    "llm-motivation-20261126T030943Z": {
+      "loaded_idle_watts": 156.10301575139167,
+      "unloaded_idle_watts": 152.75212877631958
+    },
+    "llm-motivation-20261126T054056Z": {
+      "loaded_idle_watts": 156.4487816832617,
+      "unloaded_idle_watts": 153.26859291731688
+    }
+  },
+  "pooled": {
+    "10": {
+      "calls": 16,
+      "mean_joules_per_call": 191.13860675390856,
+      "mean_latency": 1.3930052763125786,
+      "p95_latency": 1.8135555320031926,
+      "prompt_tokens": 1109.0625
+    },
+    "100": {
+      "calls": 16,
+      "mean_joules_per_call": 916.7055431280013,
+      "mean_latency": 5.573962265062164,
+      "p95_latency": 9.457155538249935,
+      "prompt_tokens": 10008.0
+    },
+    "300": {
+      "calls": 8,
+      "mean_joules_per_call": 3676.8417696835627,
+      "mean_latency": 21.777494649750224,
+      "p95_latency": 34.78541445310075,
+      "prompt_tokens": 29815.0
+    }
+  },
+  "reproducibility": [
+    {
+      "energy_ratio": 1.4907337977715729,
+      "latency_ratio": 1.3073709642205724,
+      "nodes": 10
+    },
+    {
+      "energy_ratio": 4.934391779717638,
+      "latency_ratio": 4.361014932887457,
+      "nodes": 100
+    },
+    {
+      "energy_ratio": 4.1334213003407525,
+      "latency_ratio": 3.7155295519434017,
+      "nodes": 300
+    }
+  ]
+}

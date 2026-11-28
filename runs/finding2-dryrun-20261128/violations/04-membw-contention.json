@@ -1,0 +1,43 @@
+{
+  "cpu_request_millicores": {
+    "c1000": 1000
+  },
+  "detection_window_seconds": 30,
+  "ground_truth_cause": "none",
+  "injection_id": "inj-04",
+  "memory_request_mib": {
+    "c1000": 512
+  },
+  "missing_fields": [],
+  "observed_p95_seconds": 2.1,
+  "replicas": [
+    {
+      "cpu_config": "c1000",
+      "cpu_utilization_ratio": 0.41,
+      "ready": true,
+      "worker": "eco-worker-tacc"
+    }
+  ],
+  "request_rate": 1.0,
+  "schema_version": 1,
+  "service_id": "video-pipeline",
+  "serving_capacity": {
+    "eco-worker-tacc|c1000": 4.0,
+    "eco-worker-uc-2|c1000": 2.5
+  },
+  "threshold_seconds": 1.0,
+  "workers": [
+    {
+      "available": true,
+      "free_cpu_millicores": 40000,
+      "free_memory_mib": 150000,
+      "name": "eco-worker-tacc"
+    },
+    {
+      "available": true,
+      "free_cpu_millicores": 20000,
+      "free_memory_mib": 150000,
+      "name": "eco-worker-uc-2"
+    }
+  ]
+}

@@ -1,0 +1,77 @@
+{
+  "corpus": "runs/finding2-dryrun-20261128/violations",
+  "generated_utc": "2026-11-28T02:00:00.841525+00:00",
+  "scored": [
+    {
+      "correct": true,
+      "evidence": "request rate 9.00/s exceeds profiled capacity 4.00/s over 1 replicas",
+      "ground_truth": "replica_shortfall",
+      "matched": "replica_shortfall",
+      "missing_fields": [],
+      "permitted": [
+        "scale_out",
+        "replacement"
+      ],
+      "record": "01-replica-shortfall.json"
+    },
+    {
+      "correct": true,
+      "evidence": "1 of 1 replicas at or above 90% of their CPU allocation (max 0.97)",
+      "ground_truth": "cpu_saturation",
+      "matched": "cpu_saturation",
+      "missing_fields": [],
+      "permitted": [
+        "cpu_resize",
+        "scale_out",
+        "replacement"
+      ],
+      "record": "02-cpu-saturation.json"
+    },
+    {
+      "correct": true,
+      "evidence": "hosting worker eco-worker-tacc is unavailable",
+      "ground_truth": "worker_capacity_loss",
+      "matched": "worker_capacity_loss",
+      "missing_fields": [],
+      "permitted": [
+        "replacement"
+      ],
+      "record": "03-worker-capacity-loss.json"
+    },
+    {
+      "correct": true,
+      "evidence": "no profile matched the observed evidence",
+      "ground_truth": "none",
+      "matched": "uncovered",
+      "missing_fields": [],
+      "permitted": [],
+      "record": "04-membw-contention.json"
+    },
+    {
+      "correct": true,
+      "evidence": "no profile matched the observed evidence",
+      "ground_truth": "none",
+      "matched": "uncovered",
+      "missing_fields": [],
+      "permitted": [],
+      "record": "05-ingress-delay.json"
+    },
+    {
+      "correct": false,
+      "evidence": "no profile matched the observed evidence",
+      "ground_truth": "replica_shortfall",
+      "matched": "uncovered",
+      "missing_fields": [
+        "request_rate"
+      ],
+      "permitted": [],
+      "record": "06-missing-telemetry.json"
+    }
+  ],
+  "summary": {
+    "correct": 5,
+    "covered": 3,
+    "incomplete_telemetry": 1,
+    "total": 6
+  }
+}

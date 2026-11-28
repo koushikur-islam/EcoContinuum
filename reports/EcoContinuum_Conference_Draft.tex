@@ -1,0 +1,647 @@
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{graphicx}
+\usepackage{textcomp}
+\usepackage{xcolor}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{xspace}
+\usepackage[most]{tcolorbox}
+\usepackage{url}
+
+\definecolor{findingfill}{HTML}{F2F6F7}
+\definecolor{findingline}{HTML}{607D8B}
+\definecolor{findingtitle}{HTML}{587786}
+
+% Upload the figure PDFs either beside this file or inside figures/.
+\graphicspath{{figures/}{./}}
+
+\newcommand{\system}{\textsc{EcoContinuum}\xspace}
+\newcommand{\xmark}{\ensuremath{\times}}
+
+\newtcolorbox{finding}[1]{
+  enhanced,
+  breakable,
+  colback=findingfill,
+  colframe=findingline,
+  colbacktitle=findingtitle,
+  coltitle=white,
+  fonttitle=\bfseries\itshape,
+  title={Finding #1},
+  boxrule=0.7pt,
+  arc=2mm,
+  left=6pt,right=6pt,top=5pt,bottom=5pt,
+  before skip=6pt,after skip=7pt
+}
+
+\def\BibTeX{{\rm B\kern-.05em{\sc i\kern-.025em b}\kern-.08em
+    T\kern-.1667em\lower.7ex\hbox{E}\kern-.125emX}}
+
+\begin{document}
+
+\title{EcoContinuum: Carbon-Aware Runtime Assurance for
+LLM-Assisted Edge--Cloud Services}
+
+\author{
+\IEEEauthorblockN{Author Name}
+\IEEEauthorblockA{
+\textit{Department and University} \\
+City, Country \\
+email address
+}
+}
+
+\maketitle
+
+\begin{abstract}
+LLMs can diagnose runtime QoS violations, but placing every violation on an
+LLM path adds control latency and energy. The resulting action can also move
+service carbon across heterogeneous edge--cloud sites. We present \system, a
+carbon-aware runtime assurance controller. A deterministic optimizer handles
+supported violations and selects the lowest-carbon action that satisfies QoS
+and resource constraints; an LLM handles only unresolved events, and its
+action is validated before execution. We characterize a local Qwen controller
+and a containerized video service on distributed Chameleon Cloud nodes.
+Larger controller context increases decision latency and energy, while site
+capability and load change both service QoS and carbon. These observations
+motivate \system's joint accounting of controller, reconfiguration, and
+service carbon.
+\end{abstract}
+
+\begin{IEEEkeywords}
+carbon-aware computing, edge--cloud continuum, large language models,
+runtime assurance, QoS recovery, sustainable computing
+\end{IEEEkeywords}
+
+
+\section{Introduction}
+\label{sec:introduction}
+
+Edge--cloud services span workers with different capacity, energy efficiency,
+and grid carbon intensity. Their placements can become unsuitable as demand
+or capacity changes. Runtime controllers therefore detect QoS violations and
+apply corrective actions, often through a
+monitor--analyze--plan--execute loop~\cite{kephart2003autonomic}.
+IntentContinuum, for example, uses an LLM to diagnose a violation and generate
+an action from infrastructure context~\cite{intentcontinuum}.
+
+This flexibility has two costs. First, prompt construction, inference,
+queueing, and validation delay recovery and consume controller energy.
+Second, a corrective action changes service energy and carbon. Avoiding an
+LLM call is therefore useful only if the resulting recovery still meets QoS
+and lowers the combined control and service carbon.
+
+\system uses supported-model feasibility as its escalation rule. A
+deterministic optimizer handles known violations and minimizes predicted
+operational carbon among QoS-feasible actions. Missing diagnoses and empty
+feasible sets invoke LLM reasoning; a validator checks the recommendation
+before actuation. A common ledger attributes controller, reconfiguration, and
+service carbon to the same recovery.
+
+This work makes three contributions:
+
+\begin{itemize}[leftmargin=*,itemsep=2pt]
+    \item We measure how context and concurrency affect LLM control latency
+    and energy, and compare that cost with a containerized video service.
+
+    \item We design a solver-first controller that escalates only unresolved
+    events to validated LLM diagnosis and correction.
+
+    \item We define a multi-site methodology that measures QoS recovery and
+    controller, reconfiguration, and service carbon under dynamic arrivals.
+\end{itemize}
+
+
+\section{Characterization \& Motivation}
+\label{sec:motivation}
+
+\textbf{LLM-based runtime schedulers and operational cost.}
+LLM-based runtime schedulers diagnose the root cause of an intent violation
+and generate a corrective action. To make this decision, they ingest the
+service objective together with application state, resource utilization,
+placement, and network-path information. IntentContinuum, for example, places
+an LLM in its intent-assurance loop and triggers root-cause analysis (RCA) and
+corrective-action (CA) generation after a violation is
+detected~\cite{intentcontinuum}. This reasoning is valuable when failures are
+unanticipated or cannot be represented by fixed recovery rules.
+
+The same mechanism places LLM inference on the critical recovery path. We call
+one RCA-and-CA inference an \emph{LLM control call}. Its response time extends
+the interval between violation detection and actuation, while its inference
+energy contributes directly to control-plane carbon. Although LLM-serving
+work shows that both quantities depend on context, model, hardware, and
+request concurrency~\cite{dynamollm,ecoserve}, IntentContinuum does not include
+control-plane energy in its recovery objective~\cite{intentcontinuum}.
+
+Figure~\ref{fig:controller-characterization} shows that an LLM control call is
+not a fixed-cost operation. Expanding the monitored context from 10 to 300
+continuum-state entries increases mean decision time from 1.58 to 34.32~s and
+incremental energy from 0.229 to 5.921~kJ---21.7$\times$ and 25.9$\times$,
+respectively (Fig.~\ref{fig:controller-characterization}(a)--(b)). At the
+largest context, a single control call consumes the energy of 163--555
+successful video requests. Concurrency changes, but does not remove, this
+cost: at a fixed 100-entry context, eight-way serving lowers energy per
+decision from 1.524 to 0.193~kJ while increasing P95 decision time from 9.54
+to 17.29~s (Fig.~\ref{fig:controller-characterization}(c)--(d)).
+
+\begin{finding}{1}
+\emph{LLM control calls are workload-dependent: context raises latency and
+energy, while concurrency trades energy per decision for tail latency.}
+\end{finding}
+
+\begin{figure*}[t]
+    \centering
+    \includegraphics[width=\textwidth]{motivation-controller-characterization.pdf}
+    \caption{Operational cost of an LLM control call. (a)--(b) Larger
+    monitored context increases decision latency and incremental energy;
+    labels above the energy bars express that energy as equivalent successful
+    video-service requests. (c)--(d) At a fixed 100-entry context, concurrent
+    serving amortizes energy per decision but increases P95 decision latency.}
+    \label{fig:controller-characterization}
+\end{figure*}
+
+\textbf{Managed-service QoS under dynamic load.}
+We deploy the same FFmpeg--OpenCV pipeline at TACC and UC and replay Poisson,
+Gaussian-shaped surge, and periodic bursty application arrivals at 0.2, 1,
+and 4 requests/s. Both sites complete every request at the two lower rates.
+At 4 requests/s, TACC completes 89.3--100\%, while UC completes
+56.3--83.7\%, depending on the arrival shape. Under bursts, their P95
+latencies are 9.52 and 20.15~s, respectively
+(Fig.~\ref{fig:service-characterization}(a)--(b)).
+
+\begin{finding}{2}
+\emph{Load and worker capability jointly determine whether a placement can
+meet its SLO.}
+\end{finding}
+
+\textbf{Carbon-aware corrective placement.}
+Carbon-aware placement exploits spatial grid variation, but its benefit
+depends on workload energy and latency constraints
+~\cite{carbonedge,sukprasert2024limitations}. At 4 requests/s, TACC uses
+10.67--12.44~J per successful request; UC uses 19.72--23.34~J.
+
+Let $E_s$ and $I_s$ be the incremental worker energy and grid carbon
+intensity at site $s$. UC is preferable to TACC only when
+
+\begin{equation}
+\frac{I_{\mathrm{UC}}}{I_{\mathrm{TACC}}}
+<
+\frac{E_{\mathrm{TACC}}}{E_{\mathrm{UC}}}.
+\label{eq:crossover}
+\end{equation}
+
+The measured energy ratio is 0.33--0.62, below the recorded grid-intensity
+ratio of 0.80. TACC is therefore lower carbon in this window despite its
+higher grid intensity (Fig.~\ref{fig:service-characterization}(d)). Because
+UC also completes fewer high-load requests, carbon must be minimized only
+among placements that satisfy QoS.
+
+\begin{finding}{3}
+\emph{Grid intensity alone does not identify the lower-carbon feasible site;
+placement must combine worker energy, grid intensity, and QoS.}
+\end{finding}
+
+\begin{figure*}[t]
+    \centering
+    \includegraphics[width=\textwidth]{motivation-service-characterization.pdf}
+    \caption{Workload pressure and site heterogeneity motivate joint QoS and
+    carbon control. (a)--(c) At 4 requests/s, the UC worker has higher tail
+    latency, lower completion, and higher CPU and DRAM energy per successful
+    request than the TACC worker. Both workers complete all requests at 0.2
+    and 1 request/s. (d) UC is lower carbon only when its grid-intensity ratio
+    is below the measured worker-energy ratio. The recorded grid ratio of
+    0.80 is above every measured break-even point in this run.}
+    \label{fig:service-characterization}
+\end{figure*}
+
+\textbf{Design requirements.}
+The findings require \system to (1) bound LLM context; (2) resolve supported,
+feasible violations without an LLM; (3) treat QoS, capacity, reachability, and
+recovery time as constraints; (4) minimize carbon among feasible actions;
+(5) account for controller, reconfiguration, and service carbon; and
+(6) serialize recovery per service while bounding concurrent LLM work.
+These initial measurements motivate the design; Section~\ref{sec:evaluation}
+tests it under repeated violation load.
+
+
+\section{EcoContinuum's Design}
+\label{sec:design}
+
+\textbf{Design goal.}
+\system restores service QoS while minimizing recovery carbon. It solves
+supported violations with a deterministic optimizer and invokes the LLM only
+when that model cannot produce a feasible correction.
+
+\textbf{System model.}
+
+\system manages containerized services across geographically distributed
+workers. Each service has a response-time SLO, recovery deadline, placement,
+and supported actions. Workers expose capacity, utilization, reachability, and
+an energy profile; sites expose timestamped regional carbon intensity. A
+\emph{violation event} is a detected SLO failure, not an application request.
+
+For state $x$, the controller filters supported actions $\mathcal{A}(x)$ by
+QoS, capacity, reachability, and recovery deadline:
+
+\begin{equation}
+\mathcal{F}(x) = \{a \in \mathcal{A}(x) : \Phi(a,x)\},
+\label{eq:feasible-actions}
+\end{equation}
+
+It then estimates carbon over a fixed recovery horizon:
+
+\begin{equation}
+C_{\mathrm{total}}(a) = C_{\mathrm{service}}(a)
+     + C_{\mathrm{control}}(a)
+     + C_{\mathrm{reconfig}}(a),
+\label{eq:carbon-ledger}
+\end{equation}
+
+The three terms cover service operation during recovery, control including any
+LLM inference, and reconfiguration. Each measured interval belongs to one
+term. Among feasible actions, \system selects
+
+\begin{align}
+a^* = \arg\min_{a \in \mathcal{F}(x)} \widehat{C}_{\mathrm{total}}(a).
+\label{eq:objective}
+\end{align}
+
+Predictions use measured worker profiles, current state, and the carbon
+signal. Carbon is optimized only after feasibility; it cannot compensate for
+a known QoS violation.
+
+\textbf{Optimization approach for EcoContinuum.}
+Always-LLM pays the cost in Finding~1 on every recovery; solver-only cannot
+handle cases outside its model. Prior work learns when a workflow bidder should
+invoke an LLM~\cite{rlsa}. \system instead uses an inspectable trigger: invoke
+the LLM only when supported recovery yields no feasible action.
+
+\subsection{EcoContinuum's Solver-First Framework}
+
+\textbf{State and action space.}
+
+The controller observes latency, request rate, queues, worker utilization,
+capacity, reachability, and carbon intensity. A supported diagnosis enters the
+solver path, which filters candidate actions using
+Equation~\ref{eq:feasible-actions}. Missing or conflicting diagnoses, and an
+empty feasible set, enter the LLM path with a bounded snapshot. The LLM cannot
+access the cluster or execute commands.
+
+% Insert the EcoContinuum system-overview figure here after finalizing the
+% optimizer and escalation algorithm.
+
+\textbf{Supported diagnosis and carbon--QoS optimization.}
+
+Supported actions retain placement, adjust CPU, change replica count, or move
+the service. Diagnosis limits this set to actions that address the observed
+condition; feasibility protects QoS; and Equation~\ref{eq:objective} chooses
+the lowest-carbon remainder. The evaluation compares these predictions with
+observed recovery and carbon.
+
+\textbf{LLM escalation and action validation.}
+
+The LLM receives the objective, violation, recent metrics, feasible workers,
+and supported actions. Its structured response names a cause, action, target,
+and evidence. A deterministic validator checks schema, action type, capacity,
+reachability, and QoS. Invalid, timed-out, or infeasible actions are not
+executed; all outcomes remain visible in the evaluation.
+
+\textbf{Stability under violation bursts.}
+
+\system permits one active recovery per service, coalesces duplicate events,
+and applies an actuation cooldown. It bounds concurrent LLM requests and
+reports excess events with their queueing delay. The prompt contains only the
+affected service, recent evidence, and feasible workers.
+
+\subsection{EcoContinuum: Putting It All Together}
+
+Algorithm~\ref{alg:recovery} summarizes the decision path. \system attempts
+supported recovery, escalates on diagnosis or feasibility failure, and
+revalidates the selected action against fresh state. It then observes the
+service through the deadline and records recovery as successful, late, or
+unresolved.
+
+\begin{algorithm}[t]
+\caption{EcoContinuum recovery for one violation event}
+\label{alg:recovery}
+\begin{algorithmic}[1]
+\Require Violation $v$, monitored state $x$, deadline $D$
+\If{\Call{ActiveRecovery}{$v.\mathrm{service}$}}
+    \State \Call{Coalesce}{$v$}; \Return
+\EndIf
+\State $\mathcal{A} \gets \Call{SupportedActions}{v,x}$
+\State $\mathcal{F} \gets \Call{Feasible}{\mathcal{A},x,D}$
+\If{$\mathcal{F} \neq \emptyset$}
+    \State $a \gets \arg\min_{b \in \mathcal{F}}
+        \widehat{C}_{\mathrm{total}}(b)$
+\Else
+    \State $x_b \gets \Call{Bound}{x}$
+    \State $r \gets \Call{LLMRCAAction}{v,x_b}$
+    \State $a \gets \Call{Parse}{r}$
+\EndIf
+\State $x' \gets \Call{Refresh}{x}$
+\State $a \gets \Call{Validate}{a,x',D}$
+\If{$a$ is valid}
+    \State \Call{Apply}{$a$}
+    \State \Call{ObserveAndClassify}{$v.\mathrm{service},D$}
+\Else
+    \State \Call{SafeFallback}{$v,x$}
+\EndIf
+\end{algorithmic}
+\end{algorithm}
+
+
+\section{Implementation and Methodology}
+\label{sec:methodology}
+
+\textbf{Experimental cluster setup.}
+
+We use five Chameleon Cloud bare-metal nodes~\cite{keahey2020chameleon}: one
+controller and two workers at CHI@TACC, and two workers at CHI@UC
+(Table~\ref{tab:testbed}). TACC serves as the edge/control role and UC as the
+remote-cloud role; these are experimental roles, not facility claims.
+
+\begin{table}[t]
+\centering
+\caption{Current EcoContinuum testbed. C and W denote controller and worker.}
+\label{tab:testbed}
+\footnotesize
+\setlength{\tabcolsep}{2.5pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}llllrr@{}}
+\toprule
+\textbf{Node} & \textbf{Site} & \textbf{Grid region} &
+\textbf{Processor} & \textbf{Cores} & \textbf{Memory (GiB)} \\
+\midrule
+Node 1 (C) & TACC & US-TEX-ERCO & Xeon E5-2670 v3 & 24 & 128 \\
+Node 2 (W) & TACC & US-TEX-ERCO & Xeon Gold 6240R & 48 & 192 \\
+Node 3 (W) & TACC & US-TEX-ERCO & Xeon Gold 6240R & 48 & 192 \\
+Node 4 (W) & UC & US-MIDA-PJM & Xeon Gold 6126 & 24 & 192 \\
+Node 5 (W) & UC & US-MIDA-PJM & Xeon Gold 6126 & 24 & 192 \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+Node 1 also has two 16-GiB Tesla P100 GPUs. NCAR is excluded until a leased
+worker can be measured.
+
+\textbf{Controller and workload.}
+
+K3s runs the site-local Kubernetes deployments~\cite{k3s}; Prometheus collects
+service and worker metrics; and Ollama 0.40.18 serves Qwen2.5-3B on the
+controller~\cite{qwen25}. Validated controller templates are the only actions
+submitted to Kubernetes.
+
+The managed service is a fixed FFmpeg--OpenCV pipeline for transcoding and
+video analysis. Every worker uses the same image, input, and configuration.
+Because the controller is co-located with TACC, we report decision, queueing,
+communication, deployment, worker-execution, and end-to-end recovery time
+separately.
+
+\textbf{Operational carbon footprint estimation.}
+
+Intel RAPL measures CPU-package and DRAM energy~\cite{hahnel2012rapl};
+IPMI/DCMI cross-checks whole-node power where available; and
+\texttt{nvidia-smi} samples controller GPU power. We report raw and
+idle-adjusted energy separately and do not sum overlapping meters.
+Electricity Maps supplies timestamped regional intensity~\cite{electricitymaps}:
+US-TEX-ERCO for TACC and US-MIDA-PJM for UC. These are grid-region estimates,
+not node-level power or electricity-contract data.
+
+For measured energy $E$ in joules and carbon intensity $I$ in
+gCO$_2$e/kWh, we calculate operational carbon as
+
+\begin{equation}
+C_{\mathrm{operational}} = \frac{E}{3.6 \times 10^6} I.
+\label{eq:operational-carbon}
+\end{equation}
+
+We align each energy interval with its carbon observation. Results cover IT
+operational carbon; site PUE, network-provider energy, and embodied carbon are
+outside the measurement boundary.
+
+\textbf{Workloads and violation-event inputs.}
+
+Seeded Poisson, Gaussian-shaped surge, and periodic bursty application traces
+cover several offered rates; the nonstationary traces share the same expected
+mean. Faults include CPU saturation, insufficient replicas, capacity loss,
+mixed contention, and a change in the lower-carbon feasible site. We vary
+managed services, violation-event rate, and supported-violation fraction
+independently of application load.
+
+\textbf{Competing runtime-assurance policies.}
+
+Table~\ref{tab:policies} compares solver, QoS, carbon--QoS, and LLM recovery.
+Policies share saved inputs, candidate actions, constraints, context bounds,
+and validation. Always-LLM invokes the model for every eligible violation;
+its overload variant falls back to the solver only when the LLM queue or
+deadline prevents service.
+
+\begin{table}[H]
+\centering
+\caption{Policies for the end-to-end evaluation.}
+\label{tab:policies}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabularx}{\columnwidth}{@{}lXXX@{}}
+\toprule
+\textbf{Policy} & \textbf{Recovery} & \textbf{Action objective} &
+\textbf{LLM use} \\
+\midrule
+Solver-only & Supported recovery & QoS-feasible carbon & None \\
+QoS-only & Supported recovery & Fastest feasible action & None \\
+Carbon--QoS & Supported recovery & Lowest-carbon feasible action & None \\
+Always-LLM & LLM RCA and action & Validated recommendation & Every eligible event \\
+Always-LLM + fallback & LLM, then solver on overload & QoS-feasible carbon & Queue saturation or deadline \\
+\system & Solver, then validated LLM & QoS-feasible carbon & Unsupported or infeasible event \\
+Offline oracle & Perfect escalation labels & Lowest-carbon feasible action & Only when required \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\textbf{Figure-of-merit.}
+
+\emph{Decision time} runs from violation detection to action selection;
+\emph{time to recovery} ends when the service again meets its SLO. QoS
+degradation is the area above the normalized SLO threshold. We report these
+metrics with queueing delay, deadline success, P95 request latency, completion
+rate, and unresolved, late, invalid, or timed-out events. Energy and carbon are
+decomposed into controller, reconfiguration, and service components; LLM calls
+and placement or replica changes explain those totals.
+
+\textbf{Experimental protocol.}
+
+The evaluation asks whether \system matches Always-LLM recovery, lowers carbon
+without violating QoS, and scales with services and violation arrivals. Each
+policy starts from the same placement, capacity, application trace, fault
+schedule, and carbon trace. Runs use multiple seeds, repeated trials,
+randomized policy order, fixed windows, and uncertainty intervals; failed and
+unfinished trials remain in the results.
+
+The five-node testbed establishes end-to-end behavior. Any larger logical
+replay is reported separately and calibrated from measured inference, worker,
+network, and action distributions. Physical nodes, logical services,
+application requests, and violation events remain distinct quantities.
+
+
+\section{Evaluation and Analysis}
+\label{sec:evaluation}
+
+Following the characterization--design progression, the evaluation first
+reports overall effectiveness, then explains the result through component
+analysis, and finally tests scalability and robustness. A positive result
+requires lower total operational carbon under the same offered work while
+meeting the stated recovery requirement. Fewer LLM calls alone are not a
+successful outcome.
+
+\textbf{EcoContinuum's overall effectiveness.}
+
+The main comparison reports recovery success, time to recovery, QoS
+degradation, and total operational carbon for every policy in
+Table~\ref{tab:policies}. Each result is separated by supported and ambiguous
+violations and by Poisson, Gaussian-shaped surge, and periodic bursty
+violation arrivals. This view tests the central claim directly: whether
+solver-first escalation reduces carbon while preserving recovery.
+
+% Add the joint QoS-recovery and total-carbon figure here.
+
+\textbf{Reasons behind EcoContinuum's effectiveness.}
+
+The first analysis decomposes operational carbon into controller,
+reconfiguration, and service components. It shows whether a control-plane
+reduction is retained or offset by slower recovery or a more expensive
+service placement. The second analysis reports solver coverage, escalation
+reasons, LLM calls per violation, action agreement, invalid actions, and
+unresolved events.
+
+Comparing \system with QoS-only isolates carbon-aware action selection.
+Comparing it with Carbon--QoS and Solver-only measures the value and cost of
+LLM escalation. Comparing it with Always-LLM and its overload fallback
+separates feasibility-triggered escalation from load shedding. The offline
+oracle bounds the loss caused by imperfect escalation decisions.
+
+% Add the carbon ledger, solver coverage, and ablation figure here.
+
+\textbf{EcoContinuum's scalability analysis and controller overhead.}
+
+We increase managed services and violation-event rate from below controller
+capacity through saturation. For each arrival shape, we report controller
+throughput, queueing delay, P95 decision time, P95 time to recovery, recovery
+success, QoS degradation, unresolved or late violations, LLM calls, and total
+carbon. This experiment is the primary scalability result; the earlier local
+LLM concurrency study remains a serving sensitivity.
+
+% Add the violation-load scalability figure here.
+
+\textbf{EcoContinuum's sensitivity analysis.}
+
+We vary model size, prompt composition and context size, supported-violation
+fraction, carbon-intensity difference, worker capacity, action cooldown, and
+recovery deadline. We also report invalid or timed-out LLM responses and the
+validator's fallback outcome. These experiments identify the conditions under
+which solver coverage, carbon opportunity, or LLM serving behavior limits
+\system's benefit.
+
+
+\section{Discussion and Limitations}
+\label{sec:discussion}
+
+\system does not assume that LLM reasoning is always unnecessary or always
+expensive. Its value depends on the fraction of violations that the supported
+optimizer can resolve and on the serving system used by the LLM. Batching and
+shared accelerators can lower energy per call, but may increase recovery
+latency. We therefore report both quantities rather than using call count as a
+carbon proxy.
+
+The current carbon signal is a regional estimate from Electricity Maps. It
+does not reveal the exact electricity contract or power source of an
+individual Chameleon node. RAPL and GPU sampling also omit some node
+components. We report this measurement boundary explicitly and avoid adding
+facility or network estimates that cannot be validated on the testbed.
+
+Finally, the initial application is a video-processing service and the local
+controller uses one Qwen model family. The evaluation will vary workload
+conditions and model sizes, but broader applications and serving platforms
+are required before generalizing the absolute energy values.
+
+
+\section{Related Work}
+\label{sec:related}
+
+\subsection{LLM-Based Runtime Management}
+
+Intent-driven systems translate user goals into resource-management
+constraints. MicroIntent uses natural-language intents and infrastructure
+state to produce microservice placement recommendations~\cite{microintent}.
+Intent Engine instead constructs validated SLO artifacts for downstream
+orchestration and does not perform runtime placement~\cite{intentengine}.
+IntentContinuum uses an LLM during runtime to diagnose violations and generate
+corrective actions~\cite{intentcontinuum}. These systems demonstrate the value
+of LLM reasoning for heterogeneous infrastructure, but do not make
+control-plane carbon and carbon-aware recovery their primary objective.
+
+RLSA learns whether workflow-scheduling bidders should invoke an LLM or a
+surrogate and balances makespan, resource use, and inference cost~\cite{rlsa}.
+Thus, selective LLM use is not itself new. \system studies a different
+decision boundary: whether a running-service violation has a supported,
+QoS-feasible correction, and how that correction changes controller and
+managed-service carbon.
+
+\subsection{Carbon-Aware Scheduling}
+
+CarbonEdge uses spatial carbon-intensity variation for edge workload
+placement~\cite{carbonedge}. Caribou shifts serverless applications across
+regions~\cite{caribou}, while EcoLife studies performance and carbon across
+hardware generations~\cite{ecolife}. These systems show that placement can
+reduce emissions, but the result depends on workload energy, location, and
+movement cost~\cite{sukprasert2024limitations}.
+
+LowCarb jointly optimizes serverless carbon and service time and includes the
+inference and amortized training cost of its DQN scheduler~\cite{lowcarb}.
+\system follows the same accounting principle but studies a different
+control problem: LLM-assisted diagnosis and correction of runtime QoS
+violations across distributed services.
+
+\subsection{Sustainable LLM and Agent Execution}
+
+DynamoLLM and EcoServe adapt LLM-serving configurations to reduce energy or
+carbon while meeting performance objectives~\cite{dynamollm,ecoserve}. CEDAR
+routes agentic inference across regions while considering carbon, cost, and
+tail latency~\cite{cedar}. AgentDecarbonizer shifts agent execution across
+time and grids under deadlines~\cite{agentdecarbonizer}. These approaches
+optimize the LLM or agent workload itself. In \system, the LLM is a
+control-plane component whose decisions affect a separate managed service.
+
+
+\section{Conclusion}
+\label{sec:conclusion}
+
+This work asks how an LLM-assisted runtime controller can restore QoS without
+treating reasoning or corrective placement as carbon free. Our initial
+measurements show that LLM control cost grows with continuum context and that
+concurrency trades lower energy per decision for higher tail latency. The
+worker experiments also show that load, hardware efficiency, and regional
+carbon intensity must be considered together. Based on these observations,
+\system uses a deterministic carbon--QoS optimizer for supported violations
+and escalates unresolved cases to validated LLM reasoning. The next phase of
+the evaluation will measure whether this design preserves recovery quality
+while reducing total operational carbon under diverse loads and violations.
+
+
+% Uncomment if required by the course or venue.
+% \section*{Declaration of Generative AI and AI-Assisted Technologies}
+% During preparation of this manuscript, the authors used OpenAI tools for
+% grammar checking and language refinement. The authors reviewed and edited
+% all content and take responsibility for the final manuscript.
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}

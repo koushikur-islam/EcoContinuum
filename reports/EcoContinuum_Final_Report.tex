@@ -1,0 +1,462 @@
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{graphicx}
+\usepackage{textcomp}
+\usepackage{xcolor}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{enumitem}
+
+\newcommand{\xmark}{\ensuremath{\times}}
+
+\def\BibTeX{{\rm B\kern-.05em{\sc i\kern-.025em b}\kern-.08em
+    T\kern-.1667em\lower.7ex\hbox{E}\kern-.125emX}}
+
+\begin{document}
+
+\title{EcoContinuum: Carbon-Aware LLM Invocation for
+Intent-based Computing int the Edge--Cloud Continuum}
+
+\author{
+\IEEEauthorblockN{1\textsuperscript{st} Given Name Surname}
+\IEEEauthorblockA{
+\textit{dept. name of organization (of Aff.)} \\
+\textit{name of organization (of Aff.)} \\
+City, Country \\
+email address or ORCID
+}
+\and
+\IEEEauthorblockN{2\textsuperscript{nd} Given Name Surname}
+\IEEEauthorblockA{
+\textit{dept. name of organization (of Aff.)} \\
+\textit{name of organization (of Aff.)} \\
+City, Country \\
+email address or ORCID
+}
+\and
+\IEEEauthorblockN{3\textsuperscript{rd} Given Name Surname}
+\IEEEauthorblockA{
+\textit{dept. name of organization (of Aff.)} \\
+\textit{name of organization (of Aff.)} \\
+City, Country \\
+email address or ORCID
+}
+\and
+\IEEEauthorblockN{4\textsuperscript{th} Given Name Surname}
+\IEEEauthorblockA{
+\textit{dept. name of organization (of Aff.)} \\
+\textit{name of organization (of Aff.)} \\
+City, Country \\
+email address or ORCID
+}
+\and
+\IEEEauthorblockN{5\textsuperscript{th} Given Name Surname}
+\IEEEauthorblockA{
+\textit{dept. name of organization (of Aff.)} \\
+\textit{name of organization (of Aff.)} \\
+City, Country \\
+email address or ORCID
+}
+\and
+\IEEEauthorblockN{6\textsuperscript{th} Given Name Surname}
+\IEEEauthorblockA{
+\textit{dept. name of organization (of Aff.)} \\
+\textit{name of organization (of Aff.)} \\
+City, Country \\
+email address or ORCID
+}
+}
+
+\maketitle
+
+\begin{abstract}
+Lorem ipsum dolor sit amet, consectetuer adipiscing elit. Aenean
+commodo ligula eget dolor. Aenean massa. Cum sociis natoque penatibus
+et magnis dis parturient montes, nascetur ridiculus mus. Donec quam
+felis, ultricies nec, pellentesque eu, pretium quis, sem. Nulla
+consequat massa quis enim. Donec pede justo, fringilla vel, aliquet
+nec, vulputate eget, arcu. In enim justo, rhoncus ut, imperdiet a,
+venenatis vitae, justo. Nullam dictum felis eu pede mollis pretium.
+Integer tincidunt. Cras dapibus. Vivamus elementum semper nisi.
+Aenean vulputate eleifend tellus. Aenean leo ligula, porttitor eu,
+consequat vitae, eleifend ac, enim. Aliquam lorem ante, dapibus in,
+viverra quis, feugiat a, tellus. Phasellus viverra nulla ut metus
+varius laoreet. Quisque rutrum. Aenean imperdiet. Etiam ultricies
+nisi vel augue. Curabitur ullamcorper ultricies nisi. Nam eget dui.
+Etiam rhoncus. Maecenas tempus, tellus eget condimentum rhoncus,
+sem quam semper libero, sit amet adipiscing sem neque sed ipsum.
+Nam quam nunc, blandit vel, luctus pulvinar, hendrerit id, lorem.
+Maecenas nec odio et ante tincidunt tempus. Donec vitae sapien ut
+libero venenatis faucibus. Nullam quis ante. Etiam sit amet orci
+eget eros faucibus tincidunt. Duis leo. Sed fringilla mauris sit
+amet nibh. Donec sodales sagittis magna. Sed consequat, leo eget
+bibendum sodales, augue velit cursus nunc.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Edge-Cloud Continuum, Intent-Driven Orchestration, Microservices,
+Service-level Agreement, Intent Assurance, Intent Drift
+\end{IEEEkeywords}
+
+
+% \section{Introduction}
+% \label{sec:introduction}
+
+% The growing demand for computing services places increasing pressure
+% on energy and water resources across geographically distributed
+% infrastructure. These environmental impacts depend on how and where
+% computation is performed: energy consumption varies with hardware
+% and workload, while the carbon intensity of electricity differs
+% across regions and over time. This work focuses on operational
+% carbon, the emissions associated with electricity consumed during
+% execution. Carbon-aware schedulers exploit these differences to
+% reduce emissions while meeting performance requirements
+% ~\cite{carbonedge,caribou,ecolife}.
+
+% The computing continuum brings together low-latency edge resources,
+% elastic cloud infrastructure, and high-performance computing (HPC)
+% systems. Their heterogeneous capabilities and locations make
+% scheduling consequential for both application performance and
+% carbon emissions. For a long-running job, a suitable initial
+% placement may become less efficient as resource availability,
+% network conditions, or grid carbon intensity change. A controller
+% must therefore consider whether the remaining work would benefit
+% from reconfiguration. In this work, reconfiguration hands the next
+% checkpointable work segment to another worker rather than performing
+% live migration of an arbitrary running container.
+
+% Autonomic systems traditionally manage such changes through a
+% monitor--analyze--plan--execute--knowledge (MAPE-K)
+% loop~\cite{kephart2003autonomic}. Recent intent-driven controllers
+% use large language models (LLMs) to help interpret user requirements,
+% analyze infrastructure state, and recommend management actions.
+% MicroIntent translates natural-language intents into objectives for
+% placement, while IntentContinuum uses an LLM to diagnose detected
+% intent violations and recommend corrective
+% actions~\cite{microintent,intentcontinuum}.
+
+% These capabilities introduce a control-plane cost. Collecting
+% context, loading and retaining a model, running inference, and
+% validating a recommendation consume energy. When management events
+% recur across services, these costs can accumulate. An LLM may
+% recommend a placement that reduces workload emissions, yet its
+% inference and the resulting handoff may emit more carbon than the
+% remaining execution saves. A lower-carbon placement is therefore
+% not necessarily a lower-carbon control decision.
+
+% The benefit of reasoning also depends on the available alternative.
+% When intent constraints and site costs are already structured, a
+% deterministic scheduler may select the same placement without an
+% LLM. An unfamiliar intent or violation may instead benefit from
+% additional interpretation or diagnosis. Prior work has accounted
+% for scheduler carbon and selectively invoked LLM
+% reasoning~\cite{lowcarb,llmsched}; the remaining question is when
+% a particular LLM episode improves the outcome of a managed workload
+% enough to justify its own cost.
+
+% \paragraph{Our work}
+% We propose \emph{EcoContinuum}, a carbon-aware metacontroller for
+% LLM-assisted continuum management. Before invoking the LLM for an
+% optional optimization, EcoContinuum estimates the potential benefit
+% relative to an available fallback. It considers the carbon of
+% remaining execution, LLM inference, and checkpoint-based handoff.
+% Passing the check indicates that a call may pay back; it does not
+% guarantee that the LLM will produce a better action. For an urgent
+% intent or QoS violation, the controller instead prioritizes a
+% feasible corrective path rather than requiring carbon payback.
+
+% We study EcoContinuum using checkpointable jobs on a geographically
+% distributed Chameleon testbed. The controller and workers are
+% measured separately to account for workload execution, reasoning,
+% and handoff costs. Our intended contributions are:
+
+% \begin{itemize}
+%     \item A formulation of LLM invocation as a runtime decision
+%     whose expected benefit is assessed against a feasible fallback.
+
+%     \item A proposed low-cost gate that considers remaining
+%     workload carbon, handoff cost, and intent/QoS urgency before
+%     requesting LLM reasoning.
+
+%     \item An experimental methodology for evaluating selective
+%     reasoning against deterministic and always-invoke policies,
+%     with separate accounting for worker and controller carbon.
+% \end{itemize}
+
+% \section{Motivation and Research Questions}
+% \label{sec:motivation}
+
+% \paragraph{Repeated reasoning has a cost}
+% Our preliminary Chameleon measurements show that a warm
+% Qwen2.5-7B inference interval consumed $0.290$--$0.522$\,kJ of
+% CPU-package and DRAM energy. A measured FFmpeg segment on the
+% cloud worker consumed $7.930$\,kJ; one cold LLM call, including
+% model loading, consumed $1.691$\,kJ. The warm call is small
+% relative to the segment, but repeated calls can accumulate
+% across jobs and management events.
+
+% These measurements describe a CPU-based controller, not a
+% universal LLM cost. A shared GPU service may amortize inference
+% and infrastructure costs across requests, while a dedicated
+% warm model consumes energy between calls. Shared serving can
+% also introduce queueing delay. EcoContinuum therefore
+% distinguishes the marginal cost of a call from allocated loading
+% and residency costs.
+
+% \paragraph{A decision must improve on its alternative}
+% Suppose a controller already has the remaining execution-carbon
+% estimate and feasibility constraints for each worker. A
+% deterministic carbon-aware policy can use those estimates to
+% select a placement and may agree with the LLM. In this case,
+% avoiding a call saves inference cost without changing the
+% placement. In other cases, an LLM may interpret an unfamiliar
+% intent or diagnose a violation that the available fallback cannot
+% resolve.
+
+% EcoContinuum reports total operational carbon as:
+
+% \begin{equation}
+% C_{\mathrm{total}} =
+% C_{\mathrm{execution}} +
+% C_{\mathrm{handoff}} +
+% C_{\mathrm{control}},
+% \label{eq:total_carbon}
+% \end{equation}
+
+% \noindent where the terms use non-overlapping accounting
+% boundaries. The controller reports full job-lifetime carbon but
+% bases a new decision on the execution that remains; emissions
+% from completed work are sunk~\cite{sunkcarbon}.
+
+% For optional optimization, the proposed gate estimates whether
+% the best plausible improvement can repay the incremental LLM
+% and handoff costs. Passing the check indicates a potential
+% benefit, not a guarantee that the LLM will produce one. For an
+% urgent violation, the controller instead selects a feasible
+% corrective path or escalates when none is available.
+
+% We investigate three research questions:
+
+% \begin{enumerate}[label=\textbf{RQ\arabic*.}, leftmargin=*, itemsep=3pt]
+%     \item How much operational carbon and latency do repeated
+%     LLM control episodes add under different serving conditions?
+
+%     \item Can selective invocation reduce total operational carbon
+%     while preserving intent satisfaction and QoS compared with
+%     an always-invoke LLM policy?
+
+%     \item When do LLM recommendations improve on a deterministic
+%     fallback, and do those improvements repay their control and
+%     handoff costs?
+% \end{enumerate}
+
+% The evaluation compares static placement, deterministic
+% carbon-aware scheduling, an always-invoke LLM policy, and
+% EcoContinuum. It reports total carbon, LLM calls, action
+% agreement, handoffs, completion time, and intent/QoS outcomes.
+% Any modeled serving or scaling results will be distinguished
+% from physical testbed measurements.
+
+\section{Related Work}
+\label{sec:related}
+
+\subsection{Intent-Driven and LLM-Assisted Control}
+
+Intent-driven systems translate user goals into actionable
+resource-management constraints. MicroIntent uses an LLM to extract
+service-level objectives (SLOs), followed by rule-based
+placement~\cite{microintent}. Intent Engine produces validated SLO
+artifacts for downstream orchestration~\cite{intentengine}, while
+CognitiveContinuum combines LLM-based interpretation with fuzzy
+reasoning and placement~\cite{cognitivecontinuum}.
+
+For runtime assurance, IntentContinuum invokes an LLM after detecting
+a violation to identify its root cause and recommend corrective
+actions~\cite{intentcontinuum}. LLMSched reduces reasoning overhead
+through state-change triggers, cached strategies, and heuristic
+paths~\cite{llmsched}. These systems motivate selective invocation:
+a controller can reuse an applicable action for a familiar event
+while retaining LLM reasoning for cases that require further
+diagnosis.
+
+\subsection{Carbon-Aware Workload Scheduling}
+
+Carbon-aware schedulers exploit variation in grid carbon intensity
+and hardware efficiency. CarbonEdge considers spatial variation for
+edge placement~\cite{carbonedge}; Caribou shifts serverless
+applications across regions~\cite{caribou}; and EcoLife considers
+carbon and performance across hardware generations~\cite{ecolife}.
+The benefit of shifting depends on workload flexibility, available
+locations, and movement overhead~\cite{sukprasert2024limitations}.
+
+LowCarb jointly considers serverless performance and carbon,
+including scheduler inference and amortized training
+emissions~\cite{lowcarb}. It demonstrates that scheduling computation
+can be included in workload accounting. EcoContinuum applies this
+perspective to LLM-assisted assurance and checkpoint-based execution.
+
+\subsection{LLM-Enhanced Sustainable Scheduling}
+
+LLMs have been used to improve the information available to
+sustainable schedulers. Luca combines LLM-derived context with
+graph reinforcement learning for carbon-aware job-shop
+scheduling~\cite{luca}. LLMCS combines LLMs, heuristics, and
+optimization for cloud workflow scheduling across makespan, cost,
+and carbon objectives~\cite{llmcs}. AGORA uses an LLM for
+sustainability-oriented network control and measures control-loop
+energy and latency~\cite{agora}.
+
+Moreira et al.~\cite{moreira2026energyaware} measure LLM decision
+energy alongside infrastructure energy on a multi-site testbed. Their
+comparison shows that reasoning overhead can outweigh observed
+infrastructure savings within the evaluated short horizon. These
+results motivate accounting for the control plane when assessing
+the environmental impact of an agent's actions.
+
+\subsection{Carbon-Aware LLM and Agent Execution}
+
+DynamoLLM and EcoServe adapt LLM-serving configurations to reduce
+energy or carbon while meeting performance
+objectives~\cite{dynamollm,ecoserve}. CEDAR routes agentic inference
+requests across regions while considering carbon, cost, and tail
+latency~\cite{cedar}. AgentDecarbonizer shifts agent execution
+across time and grids under deadlines, accounting for cache
+recomputation when execution changes
+location~\cite{agentdecarbonizer}.
+
+These systems also show why serving assumptions matter for
+EcoContinuum. A shared accelerator can spread costs across requests,
+whereas a dedicated warm model draws power between calls. Batching
+may improve efficiency when response-time requirements permit it,
+but waiting for a batch can delay corrective actions.
+
+\subsection{Research Gap}
+
+Prior work establishes carbon-aware workload placement, selective
+LLM reasoning, and accounting for decision overhead. EcoContinuum
+examines their combination for long-running, checkpointable jobs:
+how much operational carbon can be reduced through carbon-aware
+segment placement and selective LLM-based intent assurance while
+maintaining job intents? We evaluate the combined workload,
+controller, and handoff carbon against deterministic and
+always-invoke policies.
+
+
+\section{Characterization and Design Principles}
+\label{sec:characterization}
+
+We characterize a checkpointable FFmpeg job and a local
+Qwen2.5-7B controller on a two-site Chameleon deployment.
+The preliminary measurements use RAPL CPU-package and DRAM
+energy. We combine these measurements with a controlled
+carbon-intensity replay to examine workload and controller
+costs. The observations below motivate EcoContinuum's design;
+they do not yet establish end-to-end carbon savings.
+
+\paragraph{1. The lowest-energy worker need not be the
+lowest-carbon worker.}
+A profiled FFmpeg segment consumed 7.930~kJ on the cloud
+worker and 9.472~kJ on the edge worker. Under the controlled
+replay, which assigns carbon intensities of 650 and
+120~gCO$_2$e/kWh to the cloud and edge sites, these values
+correspond to approximately 1.432 and 0.316~gCO$_2$e,
+respectively. Thus, the edge worker consumes more measured
+energy but emits less carbon under the selected intensities.
+These estimates exclude the complete handoff cost and do not
+represent live grid measurements.
+
+At each checkpoint, EcoContinuum estimates the carbon of the
+remaining work and any handoff for workers predicted to satisfy
+the admitted intent. The current worker remains a candidate.
+If no worker is predicted to meet the requirements, the
+controller reports the unresolved condition for further diagnosis.
+
+\emph{Placement should consider worker energy, grid intensity,
+and handoff cost within the feasible intent constraints.}
+
+\paragraph{2. Routine placement does not require repeated LLM
+reasoning.}
+A warm Qwen call consumed 0.290--0.522~kJ, compared with
+7.930~kJ for the profiled cloud segment. The call used a compact
+placement prompt; an RCA and corrective-action episode may have
+a different context length, latency, and energy cost. When worker
+costs and intent constraints are already structured, a
+deterministic carbon-aware policy can compare feasible placements
+without another LLM call.
+
+EcoContinuum therefore uses a low-cost placement policy at
+checkpoints and reserves runtime LLM calls for intent violations
+that require diagnosis. The initial measurements do not establish
+whether the LLM changes the placement; the evaluation compares
+its actions and outcomes with the deterministic policy.
+
+\emph{Known placement alternatives should be evaluated without
+assuming that fresh LLM reasoning improves the decision.}
+
+\paragraph{3. A recurring violation does not necessarily have the
+same cause.}
+Similar segment delays can arise from different conditions, such
+as worker contention or slow input transfer. Reusing an action
+based only on the violation margin can therefore select an
+inappropriate remedy. EcoContinuum checks an inexpensive rule or
+previously validated action against the current intent, violation,
+and worker state. If no applicable remedy is available, it
+invokes the LLM for root-cause analysis and corrective-action
+generation.
+
+The controller validates the recommendation against current
+constraints and supported actions. In the present prototype, a
+placement change applies to the next segment at a checkpoint; it
+does not immediately move an active segment.
+
+\emph{Fresh reasoning should be avoided for resolvable events,
+but an unresolved intent violation must not be ignored.}
+
+\paragraph{4. Fewer calls do not by themselves establish lower
+total carbon.}
+The energy saved by suppressing inference depends on how the model
+is served. A warm model may continue to draw idle power between
+calls, while sharing and batching can change the incremental cost
+of each request. The gate, context collection, validation, and
+corrective actions also consume energy.
+
+EcoContinuum therefore reports measured operational carbon over
+the experiment window as
+\[
+C_{\mathrm{measured}}
+=
+C_{\mathrm{worker}}
++
+C_{\mathrm{controller}}
++
+C_{\mathrm{handoff}},
+\]
+using non-overlapping components. Controller accounting includes
+the gate, model execution, and measured residency energy.
+Handoff energy is added separately only when it is not already
+included in another measurement.
+
+\emph{The benefit of selective assurance must be established
+from the combined workload and control-plane carbon while
+measuring intent satisfaction.}
+
+
+\IfFileExists{implementation_section.tex}{\input{implementation_section.tex}}{\input{reports/implementation_section.tex}}
+
+% \section*{Declaration of Generative AI and AI-assisted
+% technologies in the writing process}
+
+% During the preparation of this manuscript, the authors
+% used OpenAI's ChatGPT for grammar checking and language
+% refinement. All content was reviewed and edited by
+% the authors, who take full responsibility for the accuracy and
+% integrity of the final manuscript.
+
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}

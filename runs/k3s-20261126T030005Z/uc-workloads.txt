@@ -1,0 +1,20 @@
+NAMESPACE                 NAME                                     READY   UP-TO-DATE   AVAILABLE   AGE   CONTAINERS               IMAGES                                    SELECTOR
+ecocontinuum-monitoring   deployment.apps/prometheus               1/1     1            1           18m   prometheus               prom/prometheus:v3.7.3                    app=prometheus
+ecocontinuum              deployment.apps/video-analysis           1/1     1            1           18m   service                  ecocontinuum/video-pipeline:0.1.0         app=video-analysis
+ecocontinuum              deployment.apps/video-gateway            1/1     1            1           18m   service                  ecocontinuum/video-pipeline:0.1.0         app=video-gateway
+ecocontinuum              deployment.apps/video-transcode          1/1     1            1           18m   service                  ecocontinuum/video-pipeline:0.1.0         app=video-transcode
+kube-system               deployment.apps/coredns                  1/1     1            1           29m   coredns                  rancher/mirrored-coredns-coredns:1.14.7   k8s-app=kube-dns
+kube-system               deployment.apps/local-path-provisioner   1/1     1            1           29m   local-path-provisioner   rancher/local-path-provisioner:v0.0.37    app=local-path-provisioner
+kube-system               deployment.apps/metrics-server           1/1     1            1           29m   metrics-server           rancher/mirrored-metrics-server:v0.9.0    k8s-app=metrics-server
+
+NAMESPACE                 NAME                           DESIRED   CURRENT   READY   UP-TO-DATE   AVAILABLE   NODE SELECTOR   AGE   CONTAINERS   IMAGES                             SELECTOR
+ecocontinuum-monitoring   daemonset.apps/rapl-exporter   2         2         2       2            2           <none>          18m   exporter     ecocontinuum/rapl-exporter:0.1.0   app=rapl-exporter
+
+NAMESPACE                 NAME                      TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)                  AGE   SELECTOR
+default                   service/kubernetes        ClusterIP   10.43.0.1       <none>        443/TCP                  29m   <none>
+ecocontinuum-monitoring   service/prometheus        ClusterIP   10.43.139.199   <none>        9090/TCP                 18m   app=prometheus
+ecocontinuum              service/video-analysis    ClusterIP   10.43.85.189    <none>        8080/TCP                 18m   app=video-analysis
+ecocontinuum              service/video-gateway     NodePort    10.43.128.44    <none>        8080:30080/TCP           18m   app=video-gateway
+ecocontinuum              service/video-transcode   ClusterIP   10.43.193.94    <none>        8080/TCP                 18m   app=video-transcode
+kube-system               service/kube-dns          ClusterIP   10.43.0.10      <none>        53/UDP,53/TCP,9153/TCP   29m   k8s-app=kube-dns
+kube-system               service/metrics-server    ClusterIP   10.43.131.9     <none>        443/TCP                  29m   k8s-app=metrics-server

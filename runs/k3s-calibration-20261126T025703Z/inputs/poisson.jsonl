@@ -1,0 +1,9 @@
+{"arrival_process": "homogeneous_poisson", "burst_period_seconds": 60.0, "burst_width_seconds": 10.0, "duration_seconds": 30.0, "expected_arrival_count": 6.0, "gaussian_sigma_fraction": 0.16666666666666666, "maximum_rate_per_second": 0.2, "mean_rate_per_second": 0.2, "pattern": "poisson", "peak_multiplier": 4.0, "schema_version": 1, "seed": 42, "service_count": 4, "trace_source": "synthetic", "type": "metadata"}
+{"offset_seconds": 5.1003014363740045, "request_id": "request-00000001", "service_id": "service-0001", "type": "arrival"}
+{"offset_seconds": 11.865576241488379, "request_id": "request-00000002", "service_id": "service-0002", "type": "arrival"}
+{"offset_seconds": 13.128507169838946, "request_id": "request-00000003", "service_id": "service-0001", "type": "arrival"}
+{"offset_seconds": 18.77437221383191, "request_id": "request-00000004", "service_id": "service-0001", "type": "arrival"}
+{"offset_seconds": 23.238372670024134, "request_id": "request-00000005", "service_id": "service-0001", "type": "arrival"}
+{"offset_seconds": 23.389623556060926, "request_id": "request-00000006", "service_id": "service-0002", "type": "arrival"}
+{"offset_seconds": 24.713755828957265, "request_id": "request-00000007", "service_id": "service-0001", "type": "arrival"}
+{"offset_seconds": 28.83282708747629, "request_id": "request-00000008", "service_id": "service-0004", "type": "arrival"}

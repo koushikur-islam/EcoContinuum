@@ -1,0 +1,45 @@
+# Credentials and machine-specific settings
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+id_*
+config/*.local.*
+config/kubeconfigs/
+
+# Local operating-system and development files
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.venv/
+venv/
+.cache/
+build/
+dist/
+*.egg-info/
+
+# Local caches and externally obtained model weights, not experimental records
+/tmp/
+/models/
+/third_party/
+/artifacts/images/*.tar
+
+# Electricity Maps observations may be subject to redistribution restrictions.
+/data/private-carbon/
+/runs/**/private-carbon/
+
+# Working tarball used to move sources into a test sandbox.
+eco-src.tgz
+
+# Local, machine-specific topology (contains cluster addresses).
+config/backends.local.json
+deploy/envoy/*.json

@@ -1,0 +1,123 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: ecocontinuum
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: video-analysis
+  namespace: ecocontinuum
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: video-analysis}
+  template:
+    metadata:
+      labels: {app: video-analysis, ecocontinuum.io/component: workload}
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "8080"
+        prometheus.io/path: /metrics
+    spec:
+      containers:
+        - name: service
+          image: ecocontinuum/video-pipeline:0.1.0
+          imagePullPolicy: Never
+          env:
+            - {name: SERVICE_ROLE, value: analysis}
+          resources:
+            requests: {cpu: "1", memory: 512Mi}
+            limits: {cpu: "4", memory: 2Gi}
+          ports: [{name: http, containerPort: 8080}]
+          readinessProbe: {httpGet: {path: /healthz, port: http}, initialDelaySeconds: 3, periodSeconds: 3}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: video-analysis
+  namespace: ecocontinuum
+spec:
+  selector: {app: video-analysis}
+  ports: [{name: http, port: 8080, targetPort: http}]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: video-transcode
+  namespace: ecocontinuum
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: video-transcode}
+  template:
+    metadata:
+      labels: {app: video-transcode, ecocontinuum.io/component: workload}
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "8080"
+        prometheus.io/path: /metrics
+    spec:
+      containers:
+        - name: service
+          image: ecocontinuum/video-pipeline:0.1.0
+          imagePullPolicy: Never
+          env:
+            - {name: SERVICE_ROLE, value: transcode}
+            - {name: FFMPEG_THREADS, value: "2"}
+          resources:
+            requests: {cpu: "2", memory: 512Mi}
+            limits: {cpu: "8", memory: 2Gi}
+          ports: [{name: http, containerPort: 8080}]
+          readinessProbe: {httpGet: {path: /healthz, port: http}, initialDelaySeconds: 3, periodSeconds: 3}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: video-transcode
+  namespace: ecocontinuum
+spec:
+  selector: {app: video-transcode}
+  ports: [{name: http, port: 8080, targetPort: http}]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: video-gateway
+  namespace: ecocontinuum
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: video-gateway}
+  template:
+    metadata:
+      labels: {app: video-gateway, ecocontinuum.io/component: workload}
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "8080"
+        prometheus.io/path: /metrics
+    spec:
+      containers:
+        - name: service
+          image: ecocontinuum/video-pipeline:0.1.0
+          imagePullPolicy: Never
+          env:
+            - {name: SERVICE_ROLE, value: gateway}
+            - {name: ANALYSIS_URL, value: "http://video-analysis:8080/process"}
+            - {name: TRANSCODE_URL, value: "http://video-transcode:8080/process"}
+          resources:
+            requests: {cpu: 250m, memory: 256Mi}
+            limits: {cpu: "2", memory: 1Gi}
+          ports: [{name: http, containerPort: 8080}]
+          readinessProbe: {httpGet: {path: /healthz, port: http}, initialDelaySeconds: 3, periodSeconds: 3}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: video-gateway
+  namespace: ecocontinuum
+spec:
+  type: NodePort
+  selector: {app: video-gateway}
+  ports:
+    - {name: http, port: 8080, targetPort: http, nodePort: 30080}

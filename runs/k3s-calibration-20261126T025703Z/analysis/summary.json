@@ -1,0 +1,50 @@
+{
+  "run_dir": "/Users/koushikur/Documents/Projects/EcoContinuum/runs/k3s-calibration-20261126T025703Z",
+  "sites": {
+    "tacc": {
+      "energy": {
+        "counter_delta_joules": {
+          "eco-controller:dram": 593.4409919999998,
+          "eco-controller:package-0": 1853.4729159999988,
+          "eco-controller:package-1": 1849.5102189999889,
+          "eco-worker-tacc-2:dram": 694.7109879999989,
+          "eco-worker-tacc-2:package-0": 2031.50981399999,
+          "eco-worker-tacc-2:package-1": 1860.2214950000052,
+          "eco-worker-tacc:dram": 191.13665800000308,
+          "eco-worker-tacc:package-0": 1209.4685840000166,
+          "eco-worker-tacc:package-1": 1164.2130230000184
+        },
+        "note": "Calibration only; raw series retained."
+      },
+      "latency_seconds": {
+        "maximum": 0.675818898002035,
+        "mean": 0.6257119990000319,
+        "p50": 0.6270410409997567,
+        "p95": 0.675818898002035
+      },
+      "requests": 8,
+      "successful": 8
+    },
+    "uc": {
+      "energy": {
+        "counter_delta_joules": {
+          "eco-worker-uc-2:dram": 80.16285100000005,
+          "eco-worker-uc-2:package-0": 698.4501170000003,
+          "eco-worker-uc-2:package-1": 763.5780019999947,
+          "eco-worker-uc:dram": 548.7182360000006,
+          "eco-worker-uc:package-0": 2073.7672130000137,
+          "eco-worker-uc:package-1": 1879.9900609999895
+        },
+        "note": "Calibration only; raw series retained."
+      },
+      "latency_seconds": {
+        "maximum": 0.7786532379977871,
+        "mean": 0.7231102511236713,
+        "p50": 0.7290768439997919,
+        "p95": 0.7786532379977871
+      },
+      "requests": 8,
+      "successful": 8
+    }
+  }
+}

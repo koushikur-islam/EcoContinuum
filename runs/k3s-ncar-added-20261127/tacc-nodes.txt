@@ -1,0 +1,4 @@
+NAME                STATUS   ROLES           AGE   VERSION        INTERNAL-IP   EXTERNAL-IP   OS-IMAGE             KERNEL-VERSION              CONTAINER-RUNTIME
+eco-controller      Ready    control-plane   46h   v1.37.2+k3s1   10.52.0.180   <none>        Ubuntu 24.04.1 LTS   6.8.0-47-generic (amd64)    containerd://2.3.7-k3s1
+eco-worker-tacc     Ready    <none>          46h   v1.37.2+k3s1   10.52.0.201   <none>        Ubuntu 24.04.4 LTS   6.8.0-124-generic (amd64)   containerd://2.3.7-k3s1
+eco-worker-tacc-2   Ready    <none>          46h   v1.37.2+k3s1   10.52.1.47    <none>        Ubuntu 24.04.4 LTS   6.8.0-124-generic (amd64)   containerd://2.3.7-k3s1

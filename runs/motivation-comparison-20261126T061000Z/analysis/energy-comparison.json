@@ -1,0 +1,124 @@
+{
+  "llm_cases": {
+    "nodes-10-sequential": {
+      "carbon_gco2e_per_1000_decisions": {
+        "100": 6.355484953469236,
+        "300": 19.066454860407706,
+        "600": 38.13290972081541
+      },
+      "energy_kwh_per_1000_decisions": 0.06355484953469236,
+      "equivalent_service_requests": {
+        "maximum": 21.434151561918753,
+        "minimum": 6.315636911918397
+      },
+      "incremental_joules_per_decision": 228.7974583248925,
+      "latency_seconds": {
+        "maximum": 1.8295364240038907,
+        "mean": 1.5785711786247703,
+        "p50": 1.583639085998584,
+        "p95": 1.8295364240038907
+      },
+      "prompt_tokens_mean": 1115.125,
+      "residency_energy_equivalent_calls_per_day": 1200.923783809964,
+      "throughput_requests_per_second": 0.5767321173838457
+    },
+    "nodes-100-concurrency-4": {
+      "carbon_gco2e_per_1000_decisions": {
+        "100": 10.32842551257353,
+        "300": 30.98527653772059,
+        "600": 61.97055307544118
+      },
+      "energy_kwh_per_1000_decisions": 0.1032842551257353,
+      "equivalent_service_requests": {
+        "maximum": 34.83306772863104,
+        "minimum": 10.263667664511107
+      },
+      "incremental_joules_per_decision": 371.8233184526471,
+      "latency_seconds": {
+        "maximum": 16.11145502299769,
+        "mean": 10.943404007250138,
+        "p50": 9.433265338004276,
+        "p95": 16.11145502299769
+      },
+      "prompt_tokens_mean": 10060.0,
+      "residency_energy_equivalent_calls_per_day": 738.9754642637484,
+      "throughput_requests_per_second": 0.30720342321931693
+    },
+    "nodes-100-concurrency-8": {
+      "carbon_gco2e_per_1000_decisions": {
+        "100": 5.363674008537694,
+        "300": 16.091022025613082,
+        "600": 32.182044051226164
+      },
+      "energy_kwh_per_1000_decisions": 0.05363674008537694,
+      "equivalent_service_requests": {
+        "maximum": 18.0892256797753,
+        "minimum": 5.330044489103352
+      },
+      "incremental_joules_per_decision": 193.09226430735697,
+      "latency_seconds": {
+        "maximum": 17.291693537001265,
+        "mean": 9.922602905250642,
+        "p50": 11.21457786999963,
+        "p95": 17.291693537001265
+      },
+      "prompt_tokens_mean": 10060.0,
+      "residency_energy_equivalent_calls_per_day": 1422.9897316873692,
+      "throughput_requests_per_second": 0.44444019186792183
+    },
+    "nodes-100-sequential": {
+      "carbon_gco2e_per_1000_decisions": {
+        "100": 42.34623140967191,
+        "300": 127.03869422901573,
+        "600": 254.07738845803146
+      },
+      "energy_kwh_per_1000_decisions": 0.4234623140967191,
+      "equivalent_service_requests": {
+        "maximum": 142.81452143404647,
+        "minimum": 42.08072619628722
+      },
+      "incremental_joules_per_decision": 1524.4643307481888,
+      "latency_seconds": {
+        "maximum": 9.54252751400054,
+        "mean": 9.068481613124277,
+        "p50": 9.244500368993613,
+        "p95": 9.54252751400054
+      },
+      "prompt_tokens_mean": 10060.0,
+      "residency_energy_equivalent_calls_per_day": 180.23925114914263,
+      "throughput_requests_per_second": 0.10900622688609578
+    },
+    "nodes-300-sequential": {
+      "carbon_gco2e_per_1000_decisions": {
+        "100": 164.47700925202759,
+        "300": 493.4310277560827,
+        "600": 986.8620555121654
+      },
+      "energy_kwh_per_1000_decisions": 1.6447700925202757,
+      "equivalent_service_requests": {
+        "maximum": 554.7059226117224,
+        "minimum": 163.44576037852426
+      },
+      "incremental_joules_per_decision": 5921.172333072993,
+      "latency_seconds": {
+        "maximum": 34.85581662900222,
+        "mean": 34.318489173751004,
+        "p50": 34.654667554998014,
+        "p95": 34.85581662900222
+      },
+      "prompt_tokens_mean": 29967.0,
+      "residency_energy_equivalent_calls_per_day": 46.404376350085414,
+      "throughput_requests_per_second": 0.028992535973260965
+    }
+  },
+  "measurement_boundary": {
+    "llm": "controller CPU-package and DRAM RAPL plus both NVIDIA GPUs",
+    "service": "worker CPU-package and DRAM RAPL"
+  },
+  "model_residency_incremental_kwh_per_day": 0.07632453038267567,
+  "model_residency_incremental_watts": 3.18018876594482,
+  "service_joules_per_success_range": {
+    "maximum": 36.22713932352936,
+    "minimum": 10.674435032520172
+  }
+}

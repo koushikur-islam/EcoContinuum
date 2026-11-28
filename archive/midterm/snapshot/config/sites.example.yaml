@@ -1,0 +1,32 @@
+# Copy to config/sites.local.yaml on each machine and replace only local values.
+# Do not commit the local file.
+
+controller:
+  bind_host: 0.0.0.0
+  port: 8080
+  decision_timeout_seconds: 5
+
+sites:
+  - id: cloud
+    role: cloud
+    worker_url: http://CLOUD_WORKER_HOST:8081
+    enabled: true
+    energy:
+      source: ipmi
+      idle_power_watts: null # Profile this before an experiment.
+      sample_interval_seconds: 1
+    carbon_intensity:
+      source: replay
+      trace_file: config/carbon/cloud.example.csv
+
+  - id: edge
+    role: edge
+    worker_url: http://EDGE_WORKER_HOST:8081
+    enabled: true
+    energy:
+      source: ipmi
+      idle_power_watts: null # Profile this before an experiment.
+      sample_interval_seconds: 1
+    carbon_intensity:
+      source: replay
+      trace_file: config/carbon/edge.example.csv

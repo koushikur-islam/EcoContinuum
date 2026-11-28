@@ -1,0 +1,197 @@
+Reading package lists...
+Building dependency tree...
+Reading state information...
+The following packages were automatically installed and are no longer required:
+  adwaita-icon-theme at-spi2-common ca-certificates-java cuda-cccl-12-6
+  cuda-command-line-tools-12-6 cuda-compiler-12-6 cuda-crt-12-6
+  cuda-cudart-12-6 cuda-cudart-dev-12-6 cuda-cuobjdump-12-6 cuda-cupti-12-6
+  cuda-cupti-dev-12-6 cuda-cuxxfilt-12-6 cuda-documentation-12-6
+  cuda-driver-dev-12-6 cuda-gdb-12-6 cuda-libraries-12-6
+  cuda-libraries-dev-12-6 cuda-nsight-12-6 cuda-nsight-compute-12-6
+  cuda-nsight-systems-12-6 cuda-nvcc-12-6 cuda-nvdisasm-12-6
+  cuda-nvml-dev-12-6 cuda-nvprof-12-6 cuda-nvprune-12-6 cuda-nvrtc-12-6
+  cuda-nvrtc-dev-12-6 cuda-nvtx-12-6 cuda-nvvm-12-6 cuda-nvvp-12-6
+  cuda-opencl-12-6 cuda-opencl-dev-12-6 cuda-profiler-api-12-6
+  cuda-sanitizer-12-6 cuda-toolkit-12-6 cuda-toolkit-12-6-config-common
+  cuda-toolkit-12-config-common cuda-toolkit-config-common cuda-tools-12-6
+  cuda-visual-tools-12-6 default-jre default-jre-headless fontconfig
+  fontconfig-config fonts-dejavu-core fonts-dejavu-mono gds-tools-12-6
+  gtk-update-icon-cache hicolor-icon-theme humanity-icon-theme java-common
+  libatk-bridge2.0-0t64 libatk1.0-0t64 libatspi2.0-0t64 libavahi-client3
+  libavahi-common-data libavahi-common3 libcairo-gobject2 libcairo2 libcolord2
+  libcublas-12-6 libcublas-dev-12-6 libcufft-12-6 libcufft-dev-12-6
+  libcufile-12-6 libcufile-dev-12-6 libcups2t64 libcurand-12-6
+  libcurand-dev-12-6 libcusolver-12-6 libcusolver-dev-12-6 libcusparse-12-6
+  libcusparse-dev-12-6 libdatrie1 libfontconfig1 libgdk-pixbuf-2.0-0
+  libgdk-pixbuf2.0-common libgif7 libgraphite2-3 libgtk-3-0t64 libgtk-3-common
+  libharfbuzz0b liblcms2-2 libnpp-12-6 libnpp-dev-12-6 libnvfatbin-12-6
+  libnvfatbin-dev-12-6 libnvidia-common-560 libnvidia-extra-560
+  libnvjitlink-12-6 libnvjitlink-dev-12-6 libnvjpeg-12-6 libnvjpeg-dev-12-6
+  libopengl0 libpango-1.0-0 libpangocairo-1.0-0 libpangoft2-1.0-0 libthai-data
+  libthai0 libwayland-cursor0 libwayland-egl1 libxcb-cursor0 libxcb-icccm4
+  libxcb-image0 libxcb-keysyms1 libxcb-render-util0 libxcb-render0
+  libxcb-shape0 libxcb-util1 libxcb-xinerama0 libxcb-xinput0 libxcb-xkb1
+  libxcomposite1 libxcursor1 libxdamage1 libxi6 libxinerama1
+  libxkbcommon-x11-0 libxtst6 nsight-compute-2024.3.2 nsight-systems-2024.5.1
+  nvidia-firmware-560-560.35.03 openjdk-21-jre openjdk-21-jre-headless
+  ubuntu-mono
+Use 'sudo apt autoremove' to remove them.
+The following additional packages will be installed:
+  cuda-libraries-12-6 cuda-nvrtc-12-6 dkms libcublas-12-6 libnvidia-cfg1-580
+  libnvidia-compute-580 libnvidia-decode-580 libnvidia-egl-gbm1
+  libnvidia-egl-wayland1 libnvidia-egl-xcb1 libnvidia-egl-xlib1
+  libnvidia-encode-580 libnvidia-fbc1-580 libnvidia-gl-580
+  libnvidia-gpucomp-580 libnvjitlink-12-6 nvidia-dkms-580 nvidia-firmware-580
+  nvidia-kernel-common-580 nvidia-kernel-source-580 nvidia-modprobe
+  nvidia-persistenced pahole xserver-xorg-video-nvidia-580
+Suggested packages:
+  menu nvidia-driver-pinning-580
+Recommended packages:
+  fakeroot switcheroo-control nvidia-settings libnvidia-compute-580:i386
+  libnvidia-decode-580:i386 libnvidia-encode-580:i386 libnvidia-fbc1-580:i386
+  libnvidia-gl-580:i386
+The following packages will be REMOVED:
+  cuda-12-6 cuda-demo-suite-12-6 cuda-runtime-12-6 libnvidia-cfg1-560
+  libnvidia-compute-560 libnvidia-decode-560 libnvidia-encode-560
+  libnvidia-fbc1-560 libnvidia-gl-560 nvidia-compute-utils-560
+  nvidia-dkms-560-open nvidia-driver-560-open nvidia-kernel-common-560
+  nvidia-kernel-source-560-open nvidia-open-560 nvidia-utils-560
+  xserver-xorg-video-nvidia-560
+The following NEW packages will be installed:
+  libnvidia-cfg1-580 libnvidia-compute-580 libnvidia-decode-580
+  libnvidia-egl-gbm1 libnvidia-egl-wayland1 libnvidia-egl-xcb1
+  libnvidia-egl-xlib1 libnvidia-encode-580 libnvidia-fbc1-580 libnvidia-gl-580
+  libnvidia-gpucomp-580 nvidia-dkms-580 nvidia-driver-580 nvidia-firmware-580
+  nvidia-kernel-common-580 nvidia-kernel-source-580 nvidia-modprobe
+  nvidia-persistenced pahole xserver-xorg-video-nvidia-580
+The following packages will be upgraded:
+  cuda-libraries-12-6 cuda-nvrtc-12-6 dkms libcublas-12-6 libnvjitlink-12-6
+5 upgraded, 20 newly installed, 17 to remove and 435 not upgraded.
+4 not fully installed or removed.
+Need to get 678 MB of archives.
+After this operation, 502 MB of additional disk space will be used.
+Get:1 https://developer.download.nvidia.com/compute/cuda/repos/ubuntu2404/x86_64  dkms 1:3.4.5-1ubuntu1 [57.5 kB]
+Get:2 http://nova.clouds.archive.ubuntu.com/ubuntu noble/universe amd64 pahole amd64 1.25-0ubuntu3 [277 kB]
+Get:3 https://developer.download.nvidia.com/compute/cuda/repos/ubuntu2404/x86_64  cuda-nvrtc-12-6 12.6.85-1 [17.0 MB]
+Get:4 https://developer.download.nvidia.com/compute/cuda/repos/ubuntu2404/x86_64  libcublas-12-6 12.6.4.1-1 [257 MB]
+Get:5 https://developer.download.nvidia.com/compute/cuda/repos/ubuntu2404/x86_64  libnvjitlink-12-6 12.6.85-1 [14.7 MB]
+Get:6 https://developer.download.nvidia.com/compute/cuda/repos/ubuntu2404/x86_64  cuda-libraries-12-6 12.6.3-1 [2610 B]
+Get:7 https://developer.download.nvidia.com/compute/cuda/repos/ubuntu2404/x86_64  libnvidia-cfg1-580 580.196.11-1ubuntu1 [148 kB]
+Get:8 https://developer.download.nvidia.com/compute/cuda/repos/ubuntu2404/x86_64  libnvidia-decode-580 580.196.11-1ubuntu1 [2725 kB]
+Get:9 https://developer.download.nvidia.com/compute/cuda/repos/ubuntu2404/x86_64  libnvidia-gpucomp-580 580.196.11-1ubuntu1 [18.5 MB]
+Get:10 https://developer.download.nvidia.com/compute/cuda/repos/ubuntu2404/x86_64  nvidia-persistenced 620.70.10-1ubuntu1 [24.5 kB]
+Get:11 https://developer.download.nvidia.com/compute/cuda/repos/ubuntu2404/x86_64  libnvidia-compute-580 580.196.11-1ubuntu1 [54.7 MB]
+Get:12 https://developer.download.nvidia.com/compute/cuda/repos/ubuntu2404/x86_64  libnvidia-egl-gbm1 1.1.4-2ubuntu1 [13.3 kB]
+Get:13 https://developer.download.nvidia.com/compute/cuda/repos/ubuntu2404/x86_64  libnvidia-egl-wayland1 1:1.1.24-1ubuntu1 [35.0 kB]
+Get:14 https://developer.download.nvidia.com/compute/cuda/repos/ubuntu2404/x86_64  libnvidia-egl-xcb1 1.0.6-1ubuntu1 [34.5 kB]
+Get:15 https://developer.download.nvidia.com/compute/cuda/repos/ubuntu2404/x86_64  libnvidia-egl-xlib1 1.0.6-1ubuntu1 [35.1 kB]
+Get:16 https://developer.download.nvidia.com/compute/cuda/repos/ubuntu2404/x86_64  libnvidia-encode-580 580.196.11-1ubuntu1 [107 kB]
+Get:17 https://developer.download.nvidia.com/compute/cuda/repos/ubuntu2404/x86_64  libnvidia-fbc1-580 580.196.11-1ubuntu1 [86.8 kB]
+Get:18 https://developer.download.nvidia.com/compute/cuda/repos/ubuntu2404/x86_64  libnvidia-gl-580 580.196.11-1ubuntu1 [150 MB]
+Get:19 https://developer.download.nvidia.com/compute/cuda/repos/ubuntu2404/x86_64  nvidia-kernel-source-580 580.196.11-1ubuntu1 [83.1 MB]
+Get:20 https://developer.download.nvidia.com/compute/cuda/repos/ubuntu2404/x86_64  nvidia-firmware-580 580.196.11-1ubuntu1 [74.8 MB]
+Get:21 https://developer.download.nvidia.com/compute/cuda/repos/ubuntu2404/x86_64  nvidia-modprobe 620.70.10-1ubuntu1 [15.6 kB]
+Get:22 https://developer.download.nvidia.com/compute/cuda/repos/ubuntu2404/x86_64  nvidia-kernel-common-580 580.196.11-1ubuntu1 [717 kB]
+Get:23 https://developer.download.nvidia.com/compute/cuda/repos/ubuntu2404/x86_64  nvidia-dkms-580 580.196.11-1ubuntu1 [14.7 kB]
+Get:24 https://developer.download.nvidia.com/compute/cuda/repos/ubuntu2404/x86_64  xserver-xorg-video-nvidia-580 580.196.11-1ubuntu1 [2164 kB]
+Get:25 https://developer.download.nvidia.com/compute/cuda/repos/ubuntu2404/x86_64  nvidia-driver-580 580.196.11-1ubuntu1 [501 kB]
+Fetched 678 MB in 18s (37.8 MB/s)
+(Reading database ... (Reading database ... 5%(Reading database ... 10%(Reading database ... 15%(Reading database ... 20%(Reading database ... 25%(Reading database ... 30%(Reading database ... 35%(Reading database ... 40%(Reading database ... 45%(Reading database ... 50%(Reading database ... 55%(Reading database ... 60%(Reading database ... 65%(Reading database ... 70%(Reading database ... 75%(Reading database ... 80%(Reading database ... 85%(Reading database ... 90%(Reading database ... 95%(Reading database ... 100%(Reading database ... 148826 files and directories currently installed.)
+Removing cuda-12-6 (12.6.2-1) ...
+Removing cuda-demo-suite-12-6 (12.6.77-1) ...
+Removing cuda-runtime-12-6 (12.6.2-1) ...
+Removing nvidia-open-560 (560.35.03-0ubuntu1) ...
+Removing nvidia-driver-560-open (560.35.03-0ubuntu1) ...
+Removing xserver-xorg-video-nvidia-560 (560.35.03-0ubuntu1) ...
+Removing libnvidia-cfg1-560:amd64 (560.35.03-0ubuntu1) ...
+Removing nvidia-utils-560 (560.35.03-0ubuntu1) ...
+Removing nvidia-compute-utils-560 (560.35.03-0ubuntu1) ...
+Removing libnvidia-encode-560:amd64 (560.35.03-0ubuntu1) ...
+Removing libnvidia-decode-560:amd64 (560.35.03-0ubuntu1) ...
+Removing libnvidia-fbc1-560:amd64 (560.35.03-0ubuntu1) ...
+Removing libnvidia-gl-560:amd64 (560.35.03-0ubuntu1) ...
+Removing nvidia-dkms-560-open (560.35.03-0ubuntu1) ...
+Removing all DKMS Modules
+Done.
+update-initramfs: deferring update (trigger activated)
+Removing nvidia-kernel-common-560 (560.35.03-0ubuntu1) ...
+update-initramfs: deferring update (trigger activated)
+Removing nvidia-kernel-source-560-open (560.35.03-0ubuntu1) ...
+Removing libnvidia-compute-560:amd64 (560.35.03-0ubuntu1) ...
+Selecting previously unselected package pahole.
+(Reading database ... (Reading database ... 5%(Reading database ... 10%(Reading database ... 15%(Reading database ... 20%(Reading database ... 25%(Reading database ... 30%(Reading database ... 35%(Reading database ... 40%(Reading database ... 45%(Reading database ... 50%(Reading database ... 55%(Reading database ... 60%(Reading database ... 65%(Reading database ... 70%(Reading database ... 75%(Reading database ... 80%(Reading database ... 85%(Reading database ... 90%(Reading database ... 95%(Reading database ... 100%(Reading database ... 148179 files and directories currently installed.)
+Preparing to unpack .../00-pahole_1.25-0ubuntu3_amd64.deb ...
+Unpacking pahole (1.25-0ubuntu3) ...
+Preparing to unpack .../01-dkms_1%3a3.4.5-1ubuntu1_all.deb ...
+Unpacking dkms (1:3.4.5-1ubuntu1) over (3.0.11-1ubuntu13) ...
+Preparing to unpack .../02-cuda-nvrtc-12-6_12.6.85-1_amd64.deb ...
+Unpacking cuda-nvrtc-12-6 (12.6.85-1) over (12.6.77-1) ...
+Preparing to unpack .../03-libcublas-12-6_12.6.4.1-1_amd64.deb ...
+Unpacking libcublas-12-6 (12.6.4.1-1) over (12.6.3.3-1) ...
+Preparing to unpack .../04-libnvjitlink-12-6_12.6.85-1_amd64.deb ...
+Unpacking libnvjitlink-12-6 (12.6.85-1) over (12.6.77-1) ...
+Preparing to unpack .../05-cuda-libraries-12-6_12.6.3-1_amd64.deb ...
+Unpacking cuda-libraries-12-6 (12.6.3-1) over (12.6.2-1) ...
+Selecting previously unselected package libnvidia-cfg1-580:amd64.
+Preparing to unpack .../06-libnvidia-cfg1-580_580.196.11-1ubuntu1_amd64.deb ...
+Unpacking libnvidia-cfg1-580:amd64 (580.196.11-1ubuntu1) ...
+Selecting previously unselected package libnvidia-decode-580:amd64.
+Preparing to unpack .../07-libnvidia-decode-580_580.196.11-1ubuntu1_amd64.deb ...
+Unpacking libnvidia-decode-580:amd64 (580.196.11-1ubuntu1) ...
+Selecting previously unselected package libnvidia-gpucomp-580:amd64.
+Preparing to unpack .../08-libnvidia-gpucomp-580_580.196.11-1ubuntu1_amd64.deb ...
+Unpacking libnvidia-gpucomp-580:amd64 (580.196.11-1ubuntu1) ...
+Selecting previously unselected package nvidia-persistenced.
+Preparing to unpack .../09-nvidia-persistenced_620.70.10-1ubuntu1_amd64.deb ...
+Unpacking nvidia-persistenced (620.70.10-1ubuntu1) ...
+Selecting previously unselected package libnvidia-compute-580:amd64.
+Preparing to unpack .../10-libnvidia-compute-580_580.196.11-1ubuntu1_amd64.deb ...
+Unpacking libnvidia-compute-580:amd64 (580.196.11-1ubuntu1) ...
+Selecting previously unselected package libnvidia-egl-gbm1:amd64.
+Preparing to unpack .../11-libnvidia-egl-gbm1_1.1.4-2ubuntu1_amd64.deb ...
+Unpacking libnvidia-egl-gbm1:amd64 (1.1.4-2ubuntu1) ...
+Selecting previously unselected package libnvidia-egl-wayland1:amd64.
+Preparing to unpack .../12-libnvidia-egl-wayland1_1%3a1.1.24-1ubuntu1_amd64.deb ...
+Unpacking libnvidia-egl-wayland1:amd64 (1:1.1.24-1ubuntu1) ...
+Selecting previously unselected package libnvidia-egl-xcb1:amd64.
+Preparing to unpack .../13-libnvidia-egl-xcb1_1.0.6-1ubuntu1_amd64.deb ...
+Unpacking libnvidia-egl-xcb1:amd64 (1.0.6-1ubuntu1) ...
+Selecting previously unselected package libnvidia-egl-xlib1:amd64.
+Preparing to unpack .../14-libnvidia-egl-xlib1_1.0.6-1ubuntu1_amd64.deb ...
+Unpacking libnvidia-egl-xlib1:amd64 (1.0.6-1ubuntu1) ...
+Selecting previously unselected package libnvidia-encode-580:amd64.
+Preparing to unpack .../15-libnvidia-encode-580_580.196.11-1ubuntu1_amd64.deb ...
+Unpacking libnvidia-encode-580:amd64 (580.196.11-1ubuntu1) ...
+Selecting previously unselected package libnvidia-fbc1-580:amd64.
+Preparing to unpack .../16-libnvidia-fbc1-580_580.196.11-1ubuntu1_amd64.deb ...
+Unpacking libnvidia-fbc1-580:amd64 (580.196.11-1ubuntu1) ...
+Selecting previously unselected package libnvidia-gl-580:amd64.
+Preparing to unpack .../17-libnvidia-gl-580_580.196.11-1ubuntu1_amd64.deb ...
+Unpacking libnvidia-gl-580:amd64 (580.196.11-1ubuntu1) ...
+dpkg: error processing archive /tmp/apt-dpkg-install-5KhnUg/17-libnvidia-gl-580_580.196.11-1ubuntu1_amd64.deb (--unpack):
+ trying to overwrite '/usr/lib/x86_64-linux-gnu/gbm/nvidia-drm_gbm.so', which is also in package libnvidia-extra-560:amd64 560.35.03-0ubuntu1
+Selecting previously unselected package nvidia-kernel-source-580.
+Preparing to unpack .../18-nvidia-kernel-source-580_580.196.11-1ubuntu1_amd64.deb ...
+Unpacking nvidia-kernel-source-580 (580.196.11-1ubuntu1) ...
+Selecting previously unselected package nvidia-firmware-580.
+Preparing to unpack .../19-nvidia-firmware-580_580.196.11-1ubuntu1_amd64.deb ...
+Unpacking nvidia-firmware-580 (580.196.11-1ubuntu1) ...
+Selecting previously unselected package nvidia-modprobe.
+Preparing to unpack .../20-nvidia-modprobe_620.70.10-1ubuntu1_amd64.deb ...
+Unpacking nvidia-modprobe (620.70.10-1ubuntu1) ...
+Selecting previously unselected package nvidia-kernel-common-580.
+Preparing to unpack .../21-nvidia-kernel-common-580_580.196.11-1ubuntu1_amd64.deb ...
+Unpacking nvidia-kernel-common-580 (580.196.11-1ubuntu1) ...
+Selecting previously unselected package nvidia-dkms-580.
+Preparing to unpack .../22-nvidia-dkms-580_580.196.11-1ubuntu1_amd64.deb ...
+Unpacking nvidia-dkms-580 (580.196.11-1ubuntu1) ...
+Selecting previously unselected package xserver-xorg-video-nvidia-580.
+Preparing to unpack .../23-xserver-xorg-video-nvidia-580_580.196.11-1ubuntu1_amd64.deb ...
+Unpacking xserver-xorg-video-nvidia-580 (580.196.11-1ubuntu1) ...
+Selecting previously unselected package nvidia-driver-580.
+Preparing to unpack .../24-nvidia-driver-580_580.196.11-1ubuntu1_amd64.deb ...
+Unpacking nvidia-driver-580 (580.196.11-1ubuntu1) ...
+Errors were encountered while processing:
+ /tmp/apt-dpkg-install-5KhnUg/17-libnvidia-gl-580_580.196.11-1ubuntu1_amd64.deb
+needrestart is being skipped since dpkg has failed
+E: Sub-process /usr/bin/dpkg returned an error code (1)

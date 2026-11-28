@@ -1,0 +1,109 @@
+{
+  "description": "IntentContinuum's root-cause taxonomy and corrective-action set, transcribed from its public implementation. EcoContinuum reuses this action space and compares its deterministic profiles against this taxonomy, so the violation space is defined by prior work rather than by us.",
+  "source": {
+    "repository": "https://github.com/disnetlab/IntentContinuum",
+    "branch": "main",
+    "files": ["detailed_prompt.txt", "Compute.py", "config.py"],
+    "retrieved_utc": "2026-11-28",
+    "llm": "OpenAI GPT-4o",
+    "orchestrators": ["Kubernetes (K3s)", "ONOS"]
+  },
+
+  "root_cause_taxonomy": [
+    {
+      "id": "high_cpu_utilization_on_pods",
+      "scope": "pod",
+      "ecocontinuum_profile": "cpu_saturation",
+      "coverage": "covered",
+      "note": "A replica at or above its CPU allocation is exactly the cpu_saturation rule."
+    },
+    {
+      "id": "high_cpu_utilization_on_nodes",
+      "scope": "node",
+      "ecocontinuum_profile": "worker_capacity_loss",
+      "coverage": "partial",
+      "note": "Matches only when the worker can no longer supply what its replicas request. Node-level CPU pressure without an oversubscribed worker falls through to the LLM."
+    },
+    {
+      "id": "high_mem_utilization_on_pods",
+      "scope": "pod",
+      "ecocontinuum_profile": null,
+      "coverage": "uncovered",
+      "note": "EcoContinuum does not resize memory. Out of scope by design; must escalate."
+    },
+    {
+      "id": "high_mem_utilization_on_nodes",
+      "scope": "node",
+      "ecocontinuum_profile": "worker_capacity_loss",
+      "coverage": "partial",
+      "note": "Memory is a placement constraint only. A worker short of memory permits re-placement; otherwise escalate."
+    },
+    {
+      "id": "traffic_congestion_on_switches",
+      "scope": "network",
+      "ecocontinuum_profile": null,
+      "coverage": "uncovered",
+      "note": "EcoContinuum schedules no network flows. Requires a different control plane; must escalate and is reported unresolved."
+    },
+    {
+      "id": "Unknown_Reason",
+      "scope": "any",
+      "ecocontinuum_profile": null,
+      "coverage": "uncovered",
+      "note": "IntentContinuum's own catch-all. Escalates by definition."
+    }
+  ],
+
+  "ecocontinuum_additions": [
+    {
+      "id": "replica_shortfall",
+      "note": "Request rate above the profiled serving capacity of the current replicas. IntentContinuum's action set can increase replicas, but its reason taxonomy has no category for a capacity shortfall; a replica increase is reachable only through a utilization reason. EcoContinuum names the cause directly and derives it from measured serving capacity."
+    }
+  ],
+
+  "corrective_actions": [
+    {
+      "id": "replicas",
+      "intentcontinuum_function": "update_deployment_replicas",
+      "intentcontinuum_fields": ["current_replicas", "new_replicas"],
+      "ecocontinuum_ca_type": "scale_out",
+      "reused": true
+    },
+    {
+      "id": "cpu_limit",
+      "intentcontinuum_function": "update_deployment_resources",
+      "intentcontinuum_fields": ["current_cpu_limit", "new_cpu_limit"],
+      "ecocontinuum_ca_type": "cpu_resize",
+      "reused": true,
+      "note": "IntentContinuum patches limits and requests together and caps CPU at 1200 millicores."
+    },
+    {
+      "id": "memory_limit",
+      "intentcontinuum_function": "update_deployment_resources",
+      "intentcontinuum_fields": ["current_memory_limit", "new_memory_limit"],
+      "ecocontinuum_ca_type": null,
+      "reused": false,
+      "note": "Out of scope. EcoContinuum treats memory as a placement constraint."
+    },
+    {
+      "id": "placement",
+      "intentcontinuum_function": "update_deployment_node_selector",
+      "intentcontinuum_fields": ["current_placement", "new_placement"],
+      "ecocontinuum_ca_type": "replacement",
+      "reused": true
+    },
+    {
+      "id": "traffic_path",
+      "intentcontinuum_function": "Network.py (ONOS)",
+      "intentcontinuum_fields": ["current_Traffic_Path"],
+      "ecocontinuum_ca_type": null,
+      "reused": false,
+      "note": "Out of scope. Requires an SDN controller."
+    }
+  ],
+
+  "actuation_mechanism": {
+    "api": "patch_namespaced_deployment",
+    "note": "All three reused actions are applied by patching the Deployment: node selector for placement, container resources for CPU, and spec.replicas for scale-out. EcoContinuum uses the same mechanism so the comparison is not confounded by a different actuation path."
+  }
+}

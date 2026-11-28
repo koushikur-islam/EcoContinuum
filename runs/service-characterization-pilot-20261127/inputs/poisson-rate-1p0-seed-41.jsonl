@@ -1,0 +1,15 @@
+{"arrival_process": "homogeneous_poisson", "burst_period_seconds": 60.0, "burst_width_seconds": 10.0, "duration_seconds": 20.0, "expected_arrival_count": 20.0, "gaussian_sigma_fraction": 0.16666666666666666, "maximum_rate_per_second": 1.0, "mean_rate_per_second": 1.0, "pattern": "poisson", "peak_multiplier": 4.0, "schema_version": 1, "seed": 41, "service_count": 1, "trace_source": "synthetic", "type": "metadata"}
+{"offset_seconds": 0.47968343172816996, "request_id": "request-00000001", "service_id": "service-0001", "type": "arrival"}
+{"offset_seconds": 5.386051699314522, "request_id": "request-00000002", "service_id": "service-0001", "type": "arrival"}
+{"offset_seconds": 6.248657184854537, "request_id": "request-00000003", "service_id": "service-0001", "type": "arrival"}
+{"offset_seconds": 7.053986933324026, "request_id": "request-00000004", "service_id": "service-0001", "type": "arrival"}
+{"offset_seconds": 8.964282814977873, "request_id": "request-00000005", "service_id": "service-0001", "type": "arrival"}
+{"offset_seconds": 10.483923751766895, "request_id": "request-00000006", "service_id": "service-0001", "type": "arrival"}
+{"offset_seconds": 11.062661600594655, "request_id": "request-00000007", "service_id": "service-0001", "type": "arrival"}
+{"offset_seconds": 15.380038998952339, "request_id": "request-00000008", "service_id": "service-0001", "type": "arrival"}
+{"offset_seconds": 15.563374004668804, "request_id": "request-00000009", "service_id": "service-0001", "type": "arrival"}
+{"offset_seconds": 15.691001400898603, "request_id": "request-00000010", "service_id": "service-0001", "type": "arrival"}
+{"offset_seconds": 16.25768761066744, "request_id": "request-00000011", "service_id": "service-0001", "type": "arrival"}
+{"offset_seconds": 18.096827215850432, "request_id": "request-00000012", "service_id": "service-0001", "type": "arrival"}
+{"offset_seconds": 18.172324197785343, "request_id": "request-00000013", "service_id": "service-0001", "type": "arrival"}
+{"offset_seconds": 19.49036239129532, "request_id": "request-00000014", "service_id": "service-0001", "type": "arrival"}

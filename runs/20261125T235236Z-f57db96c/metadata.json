@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "run_id": "20261125T235236Z-f57db96c",
+  "created_at_utc": "2026-11-25T23:52:36.016409+00:00",
+  "status": "completed",
+  "git_revision": "c8d1eca7f9a47eeb373f7ad1525699abad3a1ee5",
+  "git_dirty": true,
+  "config_sha256": "ee2ebf767d1b1ab168ad18ec0e41df5727c7ae2393b1ce02bbf61dd023baff50",
+  "python_version": "3.13.5",
+  "platform": "macOS-26.5-arm64-arm-64bit-Mach-O",
+  "started_at_utc": "2026-11-25T23:52:36.043065+00:00",
+  "worker_script_sha256": "0b49a28a6c808772c7dc8382169535ff0b3d4b348646434b2a9100e60bac20a3",
+  "finished_at_utc": "2026-11-25T23:54:14.774980+00:00",
+  "attempts": 12,
+  "failed_attempts": 0
+}

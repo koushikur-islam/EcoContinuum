@@ -1,0 +1,7 @@
+# Pinned for the artifact. Python >= 3.10.
+# Controller and solver
+ortools==9.15.6755
+# Figures and analysis
+matplotlib==3.10.7
+# Tests
+pytest==9.1.1
