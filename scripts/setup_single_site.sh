@@ -45,7 +45,7 @@ say "expose Prometheus on the node"
 # unreachable to it. Worker RAPL energy, and therefore service carbon, comes
 # from here.
 if timeout 20 kubectl --request-timeout=15s -n ecocontinuum-monitoring patch svc prometheus \
-    -p '{"spec":{"type":"NodePort","ports":[{"name":"http","port":9090,"targetPort":9090,"nodePort":30090}]}}' \
+    -p '{"spec":{"type":"NodePort","ports":[{"name":"web","port":9090,"targetPort":"web","nodePort":30090}]}}' \
     >/dev/null 2>&1; then
     ok "prometheus on NodePort 30090"
 else

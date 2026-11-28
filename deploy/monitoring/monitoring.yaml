@@ -126,5 +126,8 @@ metadata:
   name: prometheus
   namespace: ecocontinuum-monitoring
 spec:
+  # NodePort, not ClusterIP: the controller runs as a host process rather
+  # than a pod, so it reaches Prometheus through the node address.
+  type: NodePort
   selector: {app: prometheus}
-  ports: [{name: web, port: 9090, targetPort: web}]
+  ports: [{name: web, port: 9090, targetPort: web, nodePort: 30090}]
