@@ -79,7 +79,7 @@ def deployment(name: str, worker: str, cpu_m: float, mem_mib: float) -> dict:
             "command": ["gunicorn", "--workers", "1", "--threads", "4",
                         "--timeout", "180",
                         "--bind", f"0.0.0.0:{share['port']}", "app.service:app"],
-            "ports": [{"name": "http", "containerPort": share["port"]}],
+            "ports": [{"name": role[:15], "containerPort": share["port"]}],
             "resources": {
                 "requests": {
                     "cpu": f"{int(cpu_m * share['cpu'])}m",
