@@ -2,6 +2,8 @@ from __future__ import annotations
 
 import json
 
+import pytest
+
 from ecocontinuum.actuation import DryRunBackend
 from ecocontinuum.controller import Controller, ControllerConfig
 from ecocontinuum.rca import Replica, ViolationState, Worker
@@ -218,3 +220,34 @@ def test_a_no_op_plan_is_reported_as_no_action_not_as_a_recovery(
     assert outcome.record.service_carbon_grams == 0.0
     if applied_before is not None:
         assert len(backend.applied) == applied_before
+
+
+def test_decision_time_counts_the_solve_as_well_as_the_gate(
+    store, carbon, limits, capacity
+):
+    """Decision latency is violation to chosen CA, not just the gate.
+
+    CP-SAT timed its own solve and the controller discarded it, so every
+    decision time reported was the gate alone. On the deterministic path the
+    gate is a dictionary lookup, so the arm that does the real work looked
+    free while the arm that calls a model carried the whole measurement.
+    """
+    ctl = _controller(store, carbon, limits)
+    outcome = ctl.recover(_state(), capacity)
+    record = outcome.record
+    assert record.solve_seconds > 0.0, "a solve that took no time did not happen"
+    assert record.gate_seconds >= 0.0
+    assert record.decision_seconds == pytest.approx(
+        record.gate_seconds + record.solve_seconds, rel=1e-9
+    )
+
+
+def test_a_proven_infeasible_solve_still_reports_its_cost(
+    store, carbon, limits, capacity
+):
+    """Proving no plan exists is a decision, and it is not free."""
+    ctl = _controller(store, carbon, limits)
+    outcome = ctl.recover(_state(rate=10_000.0), capacity)
+    assert outcome.record.outcome == "no_plan"
+    assert outcome.record.solve_seconds > 0.0
+    assert outcome.record.decision_seconds >= outcome.record.solve_seconds

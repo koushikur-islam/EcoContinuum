@@ -320,6 +320,9 @@ class ReplayEnvironment:
         self._now = 0.0
         self._next_arrival = 0
         self._completions: list[Completion] = []
+        #: Finish times of `_completions`, kept alongside it so a window can
+        #: be bisected instead of scanned.
+        self._finished: list[float] = []
         self._dropped = 0
         self._timed_out = 0
         self._started_pods = 0
@@ -453,7 +456,7 @@ class ReplayEnvironment:
                 finished = self._now + request.overhead
                 if (not request.abandoned
                         and finished - request.arrived <= self.timeout_seconds):
-                    self._completions.append(Completion(
+                    self._record(Completion(
                         arrived=request.arrived, finished=finished,
                         worker=replica.worker,
                     ))
@@ -461,6 +464,22 @@ class ReplayEnvironment:
                     request.abandoned = True
                     self._timed_out += 1
             replica.in_flight = keeping
+
+    def _record(self, completion: Completion) -> None:
+        """Append a completion, keeping the finish-time index in order.
+
+        Harvesting walks the replicas in turn, so two completions in the same
+        step can be appended out of order by a few microseconds. The index is
+        bisected, so it has to stay sorted; an out-of-order arrival is placed
+        rather than appended.
+        """
+        if self._finished and completion.finished < self._finished[-1]:
+            at = bisect.bisect_right(self._finished, completion.finished)
+            self._finished.insert(at, completion.finished)
+            self._completions.insert(at, completion)
+            return
+        self._finished.append(completion.finished)
+        self._completions.append(completion)
 
     def _admit(self, arrival: float) -> None:
         candidates = [
@@ -513,12 +532,25 @@ class ReplayEnvironment:
         return tuple(self._completions)
 
     def completions_in_window(self, window_seconds: float) -> list[Completion]:
+        """Completions finishing inside the trailing window.
+
+        Found by bisection rather than by scanning. A scan costs the whole
+        history on every tick, so a run's cost grows with its own length: a
+        day of trace at a few requests a second is hundreds of thousands of
+        completions read back thousands of times. Completions are appended as
+        they are harvested, which is in finish order, so the series is sorted
+        and the window is a slice.
+        """
         start = self._now - window_seconds
-        return [c for c in self._completions if start < c.finished <= self._now]
+        low = bisect.bisect_right(self._finished, start)
+        high = bisect.bisect_right(self._finished, self._now)
+        return self._completions[low:high]
 
     def arrivals_in_window(self, window_seconds: float) -> int:
         start = self._now - window_seconds
-        return sum(1 for a in self.arrivals if start < a <= self._now)
+        low = bisect.bisect_right(self.arrivals, start)
+        high = bisect.bisect_right(self.arrivals, self._now)
+        return high - low
 
     def p95_in_window(self, window_seconds: float) -> float | None:
         values = sorted(c.response_seconds

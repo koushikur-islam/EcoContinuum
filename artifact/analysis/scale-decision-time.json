@@ -1,0 +1,95 @@
+{
+  "solver": [
+    {
+      "workers": 4,
+      "repeats": 7,
+      "p50_seconds": 0.0014959999971324578,
+      "p95_seconds": 0.0016025410004658625,
+      "mean_seconds": 0.001963725999043423,
+      "max_seconds": 0.0048097920007421635,
+      "statuses": [
+        "OPTIMAL"
+      ]
+    },
+    {
+      "workers": 8,
+      "repeats": 7,
+      "p50_seconds": 0.0025292079990322236,
+      "p95_seconds": 0.0025888340023811907,
+      "mean_seconds": 0.0025550892860337626,
+      "max_seconds": 0.0026490410018595867,
+      "statuses": [
+        "OPTIMAL"
+      ]
+    },
+    {
+      "workers": 16,
+      "repeats": 7,
+      "p50_seconds": 0.004062959000293631,
+      "p95_seconds": 0.004173417000856716,
+      "mean_seconds": 0.004324178428630278,
+      "max_seconds": 0.005821665999974357,
+      "statuses": [
+        "OPTIMAL"
+      ]
+    },
+    {
+      "workers": 32,
+      "repeats": 7,
+      "p50_seconds": 0.007206375001260312,
+      "p95_seconds": 0.007336917002248811,
+      "mean_seconds": 0.007267910856691222,
+      "max_seconds": 0.00767062499653548,
+      "statuses": [
+        "OPTIMAL"
+      ]
+    },
+    {
+      "workers": 64,
+      "repeats": 7,
+      "p50_seconds": 0.013291791001392994,
+      "p95_seconds": 0.013295667002239497,
+      "mean_seconds": 0.013254077428947702,
+      "max_seconds": 0.013307166998856701,
+      "statuses": [
+        "OPTIMAL"
+      ]
+    },
+    {
+      "workers": 128,
+      "repeats": 7,
+      "p50_seconds": 0.0282813330013596,
+      "p95_seconds": 0.02941241699954844,
+      "mean_seconds": 0.028357035857230324,
+      "max_seconds": 0.030217542000173125,
+      "statuses": [
+        "OPTIMAL"
+      ]
+    },
+    {
+      "workers": 256,
+      "repeats": 7,
+      "p50_seconds": 0.0539577499985171,
+      "p95_seconds": 0.05558216699864715,
+      "mean_seconds": 0.05459849428526858,
+      "max_seconds": 0.056114334001904353,
+      "statuses": [
+        "OPTIMAL"
+      ]
+    },
+    {
+      "workers": 512,
+      "repeats": 7,
+      "p50_seconds": 0.1235749589977786,
+      "p95_seconds": 0.12792104199979804,
+      "mean_seconds": 0.1240302027144935,
+      "max_seconds": 0.13128612500076997,
+      "statuses": [
+        "OPTIMAL"
+      ]
+    }
+  ],
+  "llm": [],
+  "solver_time_limit_seconds": 0.5,
+  "model": "qwen2.5:3b"
+}

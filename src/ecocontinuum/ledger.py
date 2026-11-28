@@ -44,12 +44,19 @@ class RecoveryRecord:
     decision_carbon_grams: float
     reconfig_carbon_grams: float
     service_carbon_grams: float
+    #: Violation to chosen CA: the gate plus the solve. This is the decision
+    #: latency the evaluation compares across arms.
     decision_seconds: float
     recovery_seconds: float
     llm_called: bool
     llm_prompt_tokens: int = 0
     llm_output_tokens: int = 0
     solver_status: str = ""
+    #: The two parts of `decision_seconds`, kept apart because they are
+    #: different costs. The gate is a profile match or an LLM call; the solve
+    #: is CP-SAT. Summed alone they hide which one the arm actually pays for.
+    gate_seconds: float = 0.0
+    solve_seconds: float = 0.0
     notes: str = ""
 
     @property

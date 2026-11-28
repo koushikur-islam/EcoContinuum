@@ -103,7 +103,12 @@ class Controller:
         decision = escalation.select_ca_types(
             state, self.llm_client, mode=self.config.escalation_mode
         )
-        decision_seconds = self._decision_clock() - started_decision
+        gate_seconds = self._decision_clock() - started_decision
+        # Decision latency is the gate plus the solve. The solve was being
+        # timed by CP-SAT and then discarded, so every decision time the
+        # evaluation reported was the gate alone -- which flatters the solver
+        # path, whose gate is a dictionary lookup.
+        solve_seconds = 0.0
 
         if state.request_rate is None:
             # Substituting zero here would hand the solver a service with no
@@ -111,26 +116,32 @@ class Controller:
             # unobserved rate is missing evidence, not an idle service.
             return self._finish(
                 state, decision, None, "unresolved", started_utc,
-                decision_seconds, self._clock() - started_wall,
+                gate_seconds + solve_seconds, self._clock() - started_wall,
                 notes="request rate was not observed, so no plan can be checked",
+                gate_seconds=gate_seconds, solve_seconds=solve_seconds,
             )
 
         if not decision.ca_types:
             return self._finish(
                 state, decision, None, "unresolved", started_utc,
-                decision_seconds, self._clock() - started_wall,
+                gate_seconds + solve_seconds, self._clock() - started_wall,
                 notes=decision.rejection_reason or "no CA types available",
+                gate_seconds=gate_seconds, solve_seconds=solve_seconds,
             )
 
         try:
             plan = self._solve(state, capacity, decision.ca_types)
+            solve_seconds = plan.solve_seconds
         except NoFeasiblePlan as exc:
+            # A proof of infeasibility is a decision too, and it is not free.
+            solve_seconds = exc.solve_seconds
             return self._finish(
                 state, decision, None, "no_plan", started_utc,
-                decision_seconds, self._clock() - started_wall,
+                gate_seconds + solve_seconds, self._clock() - started_wall,
                 notes=("no plan exists" if exc.proven
                        else "no plan found within the recovery budget"),
                 solver_status="INFEASIBLE" if exc.proven else "UNKNOWN",
+                gate_seconds=gate_seconds, solve_seconds=solve_seconds,
             )
 
         if not plan.ca_types:
@@ -144,10 +155,11 @@ class Controller:
             # infeasible would claim no plan exists when one plainly does.
             return self._finish(
                 state, decision, plan, "no_action", started_utc,
-                decision_seconds, self._clock() - started_wall,
+                gate_seconds + solve_seconds, self._clock() - started_wall,
                 notes=("the capacity model considers the current deployment "
                        "sufficient, so no corrective action changes it"),
                 solver_status=plan.status,
+                gate_seconds=gate_seconds, solve_seconds=solve_seconds,
             )
 
         # Revalidate against fresh state before touching the cluster.
@@ -156,18 +168,21 @@ class Controller:
             if not self._still_valid(plan, fresh_state, fresh_capacity):
                 return self._finish(
                     state, decision, plan, "stale", started_utc,
-                    decision_seconds, self._clock() - started_wall,
+                    gate_seconds + solve_seconds, self._clock() - started_wall,
                     notes="state changed between solve and actuation",
                     solver_status=plan.status,
+                    gate_seconds=gate_seconds, solve_seconds=solve_seconds,
                 )
 
         self.backend.apply(state.service_id, plan)
         recovered = verify() if verify is not None else True
         return self._finish(
             state, decision, plan, "recovered" if recovered else "unresolved",
-            started_utc, decision_seconds, self._clock() - started_wall,
+            started_utc, gate_seconds + solve_seconds,
+            self._clock() - started_wall,
             notes="" if recovered else "intent not restored after settling",
             solver_status=plan.status,
+            gate_seconds=gate_seconds, solve_seconds=solve_seconds,
         )
 
     # -- internals -------------------------------------------------------
@@ -254,6 +269,8 @@ class Controller:
         *,
         notes: str = "",
         solver_status: str = "",
+        gate_seconds: float = 0.0,
+        solve_seconds: float = 0.0,
     ) -> RecoveryOutcome:
         response = decision.llm_response
         record = ledger_mod.RecoveryRecord(
@@ -272,6 +289,8 @@ class Controller:
             llm_prompt_tokens=response.prompt_tokens if response else 0,
             llm_output_tokens=response.output_tokens if response else 0,
             solver_status=solver_status,
+            gate_seconds=gate_seconds,
+            solve_seconds=solve_seconds,
             notes=notes,
         )
         self.ledger.append(record)
