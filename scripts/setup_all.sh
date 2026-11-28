@@ -12,11 +12,23 @@
 set -uo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-CTRL="${CTRL:-eco-controller}"          # ssh alias of the TACC control plane
+# The ssh alias and the Kubernetes node name differ: the node calls itself
+# eco-controller, while the laptop reaches it as eco-tacc-controller. Resolve
+# the alias by trying, rather than assuming either.
+CTRL="${CTRL:-}"
 UC="${UC:-eco-worker-uc}"               # ssh alias of the UC control plane
 REMOTE_DIR="${REMOTE_DIR:-EcoContinuum}"
 WORKERS=(eco-worker-tacc eco-worker-tacc-2 eco-worker-uc eco-worker-uc-2)
 UC_ENDPOINT="${UC_ENDPOINT:-192.5.86.242}"
+
+resolve_ctrl() {
+    for alias in eco-tacc-controller eco-controller; do
+        if ssh -o BatchMode=yes -o ConnectTimeout=8 "$alias" true 2>/dev/null; then
+            echo "$alias"; return 0
+        fi
+    done
+    return 1
+}
 
 step=0
 say() { step=$((step+1)); printf '\n\033[1m[%d] %s\033[0m\n' "$step" "$*"; }
@@ -26,8 +38,24 @@ note() { printf '        %s\n' "$*"; }
 
 FAILED=0
 
+say "locate the control plane"
+if [ -z "$CTRL" ]; then
+    CTRL="$(resolve_ctrl)" || {
+        bad "no reachable ssh alias among: eco-tacc-controller, eco-controller"
+        note "set it explicitly:  CTRL=<alias> bash scripts/setup_all.sh"
+        exit 1
+    }
+fi
+ok "control plane via ssh alias '$CTRL'"
+note "node name on that host: $(ssh "$CTRL" hostname 2>/dev/null)"
+
 say "ssh reachability from this laptop"
-for h in "$CTRL" "$UC" "${WORKERS[@]}"; do
+HOSTS=("$CTRL" "$UC")
+for w in "${WORKERS[@]}"; do
+    case " ${HOSTS[*]} " in *" $w "*) continue;; esac
+    HOSTS+=("$w")
+done
+for h in "${HOSTS[@]}"; do
     if ssh -o BatchMode=yes -o ConnectTimeout=8 "$h" true 2>/dev/null; then
         ok "$h"
     else
