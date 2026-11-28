@@ -26,6 +26,16 @@ sed -i 's/^\( *name: \)default$/\1eco-tacc/; s/\(cluster: \)default/\1eco-tacc/;
     "$KUBE_DIR/eco-tacc.yaml"
 echo "wrote $KUBE_DIR/eco-tacc.yaml"
 
+# Install it immediately. UC is a separate cluster and may be unreachable;
+# that must not leave the local cluster unusable too.
+cp "$KUBE_DIR/eco-tacc.yaml" "$KUBE_DIR/config"
+chmod 600 "$KUBE_DIR/config"
+echo "installed $KUBE_DIR/config (eco-tacc only, for now)"
+if [ -n "${KUBECONFIG:-}" ]; then
+    echo "NOTE: KUBECONFIG is set to '$KUBECONFIG' and overrides ~/.kube/config."
+    echo "      unset it, or point it at $KUBE_DIR/config"
+fi
+
 # topology.env records the public IP from an earlier lease, and Chameleon
 # floating IPs change between leases. The firewall rule on UC has to name the
 # address UC actually sees, so it is detected rather than assumed.
@@ -36,8 +46,14 @@ if [ -z "$MY_PUBLIC_IP" ]; then
         'echo $SSH_CLIENT' 2>/dev/null | awk '{print $1}')" || true
 fi
 if [ -z "$MY_PUBLIC_IP" ]; then
+    MY_PUBLIC_IP="$(curl -s --max-time 5 https://api.ipify.org 2>/dev/null || true)"
+fi
+if [ -z "$MY_PUBLIC_IP" ]; then
     MY_PUBLIC_IP="$TACC_CONTROLLER_PUBLIC_IP"
-    echo "could not detect; falling back to topology.env: $MY_PUBLIC_IP"
+    echo "could not detect (no ssh to UC from here, no outbound lookup);"
+    echo "falling back to topology.env: $MY_PUBLIC_IP"
+    echo "If UC stays unreachable after the rule below, the floating IP has"
+    echo "changed since topology.env was written; open 6443 for both candidates."
 else
     echo "UC sees this host as $MY_PUBLIC_IP"
     if [ "$MY_PUBLIC_IP" != "$TACC_CONTROLLER_PUBLIC_IP" ]; then
