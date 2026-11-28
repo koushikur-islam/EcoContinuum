@@ -26,6 +26,26 @@ sed -i 's/^\( *name: \)default$/\1eco-tacc/; s/\(cluster: \)default/\1eco-tacc/;
     "$KUBE_DIR/eco-tacc.yaml"
 echo "wrote $KUBE_DIR/eco-tacc.yaml"
 
+# topology.env records the public IP from an earlier lease, and Chameleon
+# floating IPs change between leases. The firewall rule on UC has to name the
+# address UC actually sees, so it is detected rather than assumed.
+say "this host"
+MY_PUBLIC_IP="${MY_PUBLIC_IP:-}"
+if [ -z "$MY_PUBLIC_IP" ]; then
+    MY_PUBLIC_IP="$(ssh -o BatchMode=yes -o ConnectTimeout=5 "$UC_HOST" \
+        'echo $SSH_CLIENT' 2>/dev/null | awk '{print $1}')" || true
+fi
+if [ -z "$MY_PUBLIC_IP" ]; then
+    MY_PUBLIC_IP="$TACC_CONTROLLER_PUBLIC_IP"
+    echo "could not detect; falling back to topology.env: $MY_PUBLIC_IP"
+else
+    echo "UC sees this host as $MY_PUBLIC_IP"
+    if [ "$MY_PUBLIC_IP" != "$TACC_CONTROLLER_PUBLIC_IP" ]; then
+        echo "note: topology.env says $TACC_CONTROLLER_PUBLIC_IP; using the detected address"
+    fi
+fi
+echo "kubernetes node name here: $(hostname)"
+
 say "uc reachability"
 if timeout 5 bash -c "</dev/tcp/$UC_ENDPOINT/6443" 2>/dev/null; then
     echo "$UC_ENDPOINT:6443 reachable"
@@ -37,7 +57,7 @@ configure_firewall.sh opened 6443 only inside each site's own subnet, and
 added a cross-site rule for NCAR but not for UC. Run this on $UC_HOST:
 
   sudo firewall-cmd --permanent --zone=public --add-rich-rule="rule family=ipv4 \\
-      source address=$TACC_CONTROLLER_PUBLIC_IP/32 port port=6443 protocol=tcp accept"
+      source address=$MY_PUBLIC_IP/32 port port=6443 protocol=tcp accept"
   sudo firewall-cmd --reload
 
 Then re-run this script.
