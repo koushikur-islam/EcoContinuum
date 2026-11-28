@@ -59,28 +59,65 @@ MSG
     exit 1
 fi
 
-say "checking the model is reachable"
-if ! "$PY" - <<'PYCHECK' 2>/dev/null
+say "checking the model answers, not just that it is up"
+# Reachability is not enough. A 48-run evaluation was once lost to an output
+# budget of 256 tokens: every answer was cut off mid-JSON and rejected, the
+# always-LLM baseline recovered nothing, and nothing in the run said why. One
+# real diagnostic call now runs first, and the suite refuses to start if the
+# answer is truncated.
+if ! "$PY" - <<'PYCHECK'
 import sys
 sys.path.insert(0, "src")
-from ecocontinuum.llm import OllamaClient
+from ecocontinuum import llm as m
+
 try:
-    OllamaClient(model="qwen2.5:3b").warm()
+    client = m.OllamaClient(model="qwen2.5:3b")
+    client.warm()
 except Exception as exc:
-    print(f"   unreachable: {type(exc).__name__}", file=sys.stderr)
+    print(f"   unreachable: {type(exc).__name__}: {exc}", file=sys.stderr)
     raise SystemExit(1)
-print("   qwen2.5:3b ready")
+
+prompt = m.build_prompt(
+    threshold_seconds=2.0,
+    evidence="request rate 5.4/s exceeds profiled capacity 4.0/s over 1 replica",
+    service_metrics={"service_id": "video-pipeline", "observed_p95_seconds": 2.6,
+                     "request_rate_per_second": 5.4, "replica_count": 1},
+    worker_metrics={"eco-worker-tacc": {"available": True,
+                                        "free_cpu_millicores": 10750.0,
+                                        "free_memory_mib": 28720.0}},
+)
+raw, metrics = client.complete(prompt)
+print(f"   prompt {metrics['prompt_eval_count']} tok, output "
+      f"{metrics['eval_count']} tok of {metrics['num_predict']} budget, "
+      f"done_reason={metrics['done_reason']!r}, "
+      f"{metrics['client_latency_seconds']:.2f}s")
+try:
+    response = m.validate(raw, metrics)
+except m.TruncatedLLMResponse as exc:
+    print(f"   TRUNCATED: {exc}", file=sys.stderr)
+    raise SystemExit(2)
+except m.InvalidLLMResponse as exc:
+    print(f"   rejected: {exc}", file=sys.stderr)
+    print(f"   raw: {raw[:200]}", file=sys.stderr)
+    raise SystemExit(3)
+print(f"   accepted: root_cause={response.root_cause!r} "
+      f"ca_types={[c.value for c in response.ca_types]}")
 PYCHECK
 then
+    status=$?
     cat >&2 <<'MSG'
 
-The model is not reachable, so the always-LLM arm cannot run and this
-evaluation would report an empty baseline. Start it first:
+The model did not return a usable answer, so the always-LLM baseline would
+record nothing and the evaluation would be meaningless. Nothing has been run.
 
-    ollama serve &
-    ollama pull qwen2.5:3b
+  exit 1  the model is unreachable: start it with
+            ollama serve &  and  ollama pull qwen2.5:3b
+  exit 2  the answer was truncated at the output budget: raise num_predict in
+            src/ecocontinuum/llm.py, or constrain the reply with a JSON schema
+  exit 3  the answer was well formed but failed validation; the raw text is
+            printed above
 MSG
-    exit 1
+    exit "$status"
 fi
 
 say "fidelity of the environment model"
