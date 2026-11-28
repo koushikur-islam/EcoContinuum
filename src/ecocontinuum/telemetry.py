@@ -269,3 +269,81 @@ class TelemetrySource:
             workers=self.observe_workers(),
             serving_capacity=serving_capacity or {},
         )
+
+
+# ---------------------------------------------------------------------------
+# Direct telemetry
+# ---------------------------------------------------------------------------
+@dataclasses.dataclass
+class DirectTelemetry:
+    """ViolationState from the Kubernetes API and the load generator.
+
+    This is the source the live controller uses. It replaces the
+    kube-state-metrics and cAdvisor queries above, which require exporters
+    this cluster does not run, with the API that already holds the answer.
+
+    Prometheus is still consulted for worker energy, because only the
+    in-cluster RAPL exporter can report it, and nothing on the detection path
+    depends on that call succeeding.
+    """
+
+    scraper: object                      # promtext.HistogramScraper
+    cluster: object                      # kubestate.KubernetesState
+    service_id: str
+    threshold_seconds: float
+    energy_clients: tuple[PrometheusClient, ...] = ()
+    last_errors: list[str] = dataclasses.field(default_factory=list)
+
+    def poll(self) -> None:
+        """Take one scrape. Called once per tick before reading."""
+        self.scraper.scrape()
+
+    def observe_completions(self, window_seconds: int) -> float | None:
+        return self.scraper.completions(window_seconds)
+
+    def snapshot(self, window_seconds: int,
+                 serving_capacity: dict | None = None) -> ViolationState | None:
+        self.last_errors = []
+        self.cluster.errors = []
+        self.poll()
+
+        p95 = self.scraper.p95(window_seconds)
+        if p95 is None:
+            if self.scraper.last_error:
+                self.last_errors.append(f"loadgen: {self.scraper.last_error}")
+            else:
+                self.last_errors.append(
+                    "no completed requests in the window yet")
+            return None
+
+        workers = self.cluster.workers()
+        replicas = self.cluster.replicas()
+        self.last_errors.extend(self.cluster.errors)
+        return ViolationState(
+            service_id=self.service_id,
+            threshold_seconds=self.threshold_seconds,
+            observed_p95_seconds=p95,
+            request_rate=self.scraper.request_rate(window_seconds),
+            replicas=replicas,
+            workers=workers,
+            serving_capacity=serving_capacity or {},
+        )
+
+    def observe_worker_energy(self) -> dict[str, float]:
+        """Cumulative joules per node, from the in-cluster RAPL exporter."""
+        if not self.energy_clients:
+            return {}
+        totals: dict[str, float] = {}
+        for client in self.energy_clients:
+            try:
+                rows = client.query(f'{RAPL_METRIC}{{domain!~"core.*|uncore.*"}}')
+            except PrometheusError as exc:
+                self.last_errors.append(f"{client.site}/energy: {exc}")
+                continue
+            for row in rows:
+                node = row["metric"].get("node") or row["metric"].get("instance", "")
+                try:
+                    totals[node] = totals.get(node, 0.0) + float(row["value"][1])
+                except (KeyError, IndexError, ValueError):
+                    continue
+        return totals

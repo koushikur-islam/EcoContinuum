@@ -62,49 +62,97 @@ def get_json(url: str, timeout: int = 10) -> dict:
 
 def check_prometheus(report: Report, clients: list[PrometheusClient],
                      service: str, profiles: ProfileStore) -> set[str]:
-    """Every series the controller queries must already be present."""
-    kube_nodes: set[str] = set()
-    # metric, label, hard failure?
-    required = [
-        ("kube_node_status_condition", "node readiness", True),
-        ("kube_pod_status_ready", "pod readiness", True),
-        ("kube_node_status_allocatable", "node allocatable", True),
-        ("kube_pod_container_resource_requests", "pod requests", True),
-        ("kube_pod_container_resource_limits", "pod CPU limits", True),
-        ("container_cpu_usage_seconds_total", "container CPU (cAdvisor)", True),
-        ("ecocontinuum_rapl_energy_joules_total", "RAPL exporter", True),
-        ("ecocontinuum_request_duration_seconds_bucket", "request histogram", False),
-        ("ecocontinuum_requests_total", "request counter", False),
-    ]
+    """Prometheus is needed only for worker energy.
+
+    Node, pod and capacity state now comes from the Kubernetes API, and P95
+    and request rate come from the load generator directly, so a missing
+    kube-state-metrics or cAdvisor no longer blocks a run.
+    """
     for client in clients:
         try:
             client.query("up")
             report.add(PASS, f"[{client.site}] Prometheus reachable", client.base_url)
         except PrometheusError as exc:
             report.add(
-                FAIL, f"[{client.site}] Prometheus unreachable",
-                f"{exc}. These are cluster-private addresses. Run this on the "
-                "controller node, or open a tunnel first: "
-                f"ssh -L 9090:{client.base_url.split('//')[-1]} <controller-public-ip>",
+                WARN, f"[{client.site}] Prometheus unreachable",
+                f"{exc}. Worker energy will be missing; everything else works.",
             )
             continue
-        for metric, label, hard in required:
-            try:
-                rows = client.query(metric)
-            except PrometheusError as exc:
-                report.add(FAIL, f"[{client.site}] {label}", str(exc))
-                continue
-            if rows:
-                report.add(PASS, f"[{client.site}] {label}", f"{len(rows)} series")
-                if metric == "kube_node_status_condition":
-                    kube_nodes |= {r["metric"].get("node", "") for r in rows}
-            elif hard:
-                report.add(FAIL, f"[{client.site}] {label}",
-                           f"no series for {metric}; is the exporter scraped?")
-            else:
-                report.add(WARN, f"[{client.site}] {label}",
-                           f"no series yet for {metric}; start the load generator")
-    return {n for n in kube_nodes if n}
+        try:
+            rows = client.query("ecocontinuum_rapl_energy_joules_total")
+        except PrometheusError as exc:
+            report.add(WARN, f"[{client.site}] worker RAPL", str(exc)); continue
+        if rows:
+            nodes = sorted({r["metric"].get("node", "?") for r in rows})
+            report.add(PASS, f"[{client.site}] worker RAPL",
+                       f"{len(rows)} series across {nodes}")
+        else:
+            report.add(WARN, f"[{client.site}] worker RAPL",
+                       "no series; service energy will not be measured")
+    return set()
+
+
+def check_loadgen(report: Report, url: str, service: str) -> None:
+    """The load generator supplies P95 and request rate."""
+    from ecocontinuum.promtext import HistogramScraper
+
+    scraper = HistogramScraper(url=url, service=service)
+    snapshot = scraper.scrape()
+    if snapshot is None:
+        report.add(WARN, "load generator",
+                   f"{scraper.last_error}. Start run_loadgen.py before the "
+                   "controller; until it is up the controller sees no P95.")
+    elif not snapshot.buckets:
+        report.add(WARN, "load generator",
+                   f"reachable at {url} but no histogram for service "
+                   f"'{service}' yet")
+    else:
+        report.add(PASS, "load generator",
+                   f"{len(snapshot.buckets)} buckets, {snapshot.count:.0f} "
+                   f"completions so far")
+
+
+def check_cluster_state(report: Report, namespace: str, service: str,
+                        context: str | None, kubeconfig: str | None) -> set[str]:
+    """Workers, replicas and per-pod CPU, straight from the API."""
+    from ecocontinuum.kubestate import KubernetesState
+
+    state = KubernetesState(namespace=namespace, service_label=service,
+                            context=context, kubeconfig=kubeconfig)
+    try:
+        workers = state.workers()
+    except Exception as exc:  # noqa: BLE001
+        report.add(FAIL, "Kubernetes API", str(exc)[:200])
+        return set()
+    if not workers:
+        report.add(FAIL, "Kubernetes API", "no nodes returned")
+        return set()
+    ready = [w.name for w in workers if w.available]
+    report.add(PASS, "Kubernetes nodes", f"{len(workers)} nodes, ready: {ready}")
+
+    unknown = [w.name for w in workers if w.free_cpu_millicores is None]
+    if unknown:
+        report.add(FAIL, "node capacity", f"unreadable for {unknown}")
+    else:
+        report.add(PASS, "node capacity", ", ".join(
+            f"{w.name}={w.free_cpu_millicores:.0f}m/{w.free_memory_mib:.0f}Mi free"
+            for w in workers))
+
+    replicas = state.replicas()
+    if replicas:
+        unmeasured = sum(1 for r in replicas if r.cpu_utilization_ratio is None)
+        report.add(
+            PASS if not unmeasured else WARN, "service replicas",
+            f"{len(replicas)} running"
+            + (f", {unmeasured} without a CPU sample from metrics-server"
+               if unmeasured else ""))
+    else:
+        report.add(WARN, "service replicas",
+                   f"none running in {namespace} with label "
+                   f"ecocontinuum.io/service={service}")
+    for err in state.errors:
+        report.add(WARN, "cluster read", err[:160])
+    return {w.name for w in workers}
 
 
 def check_node_names(report: Report, profiles: ProfileStore,
@@ -270,6 +318,9 @@ def main() -> int:
     ap.add_argument("--ollama", default=None)
     ap.add_argument("--model", default="qwen2.5:3b")
     ap.add_argument("--kubeconfig", default=None)
+    ap.add_argument("--loadgen", default="http://127.0.0.1:9095/metrics")
+    ap.add_argument("--namespace", default="ecocontinuum")
+    ap.add_argument("--kube-context", default=None)
     args = ap.parse_args()
 
     report = Report()
@@ -294,7 +345,10 @@ def main() -> int:
         clients.append(PrometheusClient(site=name.strip(), base_url=url.strip()))
 
     check_host(report)
-    kube_nodes = check_prometheus(report, clients, args.service, profiles)
+    check_prometheus(report, clients, args.service, profiles)
+    check_loadgen(report, args.loadgen, args.service)
+    kube_nodes = check_cluster_state(report, args.namespace, args.service,
+                                     args.kube_context, args.kubeconfig)
     check_node_names(report, profiles, kube_nodes)
     check_profiles(report, profiles, args.threshold)
 

@@ -41,11 +41,15 @@ from ecocontinuum.detector import DetectorConfig                      # noqa: E4
 from ecocontinuum.energy import EnergySampler                         # noqa: E402
 from ecocontinuum.llm import OllamaClient                             # noqa: E402
 from ecocontinuum.loop import ControlLoop, LoopConfig                 # noqa: E402
+from ecocontinuum.kubestate import KubernetesState                    # noqa: E402
 from ecocontinuum.profiles import ProfileStore                        # noqa: E402
+from ecocontinuum.promtext import HistogramScraper                    # noqa: E402
 from ecocontinuum.routing import Backend, EnvoyFileRouter, NullRouter  # noqa: E402
 from ecocontinuum.runstore import RunStore                            # noqa: E402
 from ecocontinuum.solver import OperatorLimits                        # noqa: E402
-from ecocontinuum.telemetry import PrometheusClient, TelemetrySource  # noqa: E402
+from ecocontinuum.telemetry import (                                  # noqa: E402
+    DirectTelemetry, PrometheusClient,
+)
 
 # Measured on the controller during characterization. Used to charge decision
 # carbon when the live energy sampler is unavailable; when it is available the
@@ -98,6 +102,12 @@ def main() -> int:
                     help="directory Envoy watches for cds.json and lds.json")
     ap.add_argument("--envoy-admin", default="http://127.0.0.1:9901")
     ap.add_argument("--kubeconfig", default=None)
+    ap.add_argument("--loadgen", default="http://127.0.0.1:9095/metrics",
+                    help="the load generator's metrics endpoint; P95 and "
+                         "request rate are read from here directly")
+    ap.add_argument("--namespace", default="ecocontinuum")
+    ap.add_argument("--kube-context", default=None,
+                    help="kubeconfig context for the cluster holding the service")
     ap.add_argument("--label", default="")
     ap.add_argument("--runs-dir", type=pathlib.Path, default=ROOT / "runs")
     args = ap.parse_args()
@@ -136,10 +146,31 @@ def main() -> int:
     store.log(f"run {store.run_id}")
     store.log(f"profiles: {profiles.provenance}")
 
-    telemetry = TelemetrySource(
-        clients=tuple(PrometheusClient(site=n, base_url=u) for n, u in args.site),
+    topology: dict = {}
+    if args.backends and args.backends.exists():
+        topology = json.loads(args.backends.read_text())
+
+    # P95 and request rate come from the load generator, which runs as a
+    # process rather than a pod and so is invisible to Kubernetes service
+    # discovery. Worker and replica state come from the Kubernetes API, which
+    # holds it authoritatively and needs no exporter. Prometheus is consulted
+    # only for worker RAPL energy.
+    telemetry = DirectTelemetry(
+        scraper=HistogramScraper(url=args.loadgen, service=args.service),
+        cluster=KubernetesState(
+            namespace=args.namespace,
+            service_label=args.service,
+            cpu_config_by_deployment={
+                d["name"]: d["cpu_config"]
+                for d in topology.get("deployments", [])
+            },
+            context=args.kube_context,
+            kubeconfig=args.kubeconfig,
+        ),
         service_id=args.service,
         threshold_seconds=args.threshold,
+        energy_clients=tuple(
+            PrometheusClient(site=n, base_url=u) for n, u in args.site),
     )
 
     client = OllamaClient(model=args.model, endpoint=args.ollama)
@@ -160,7 +191,6 @@ def main() -> int:
     else:
         if args.backends is None:
             ap.error("--backends is required unless --dry-run")
-        topology = json.loads(args.backends.read_text())
         router = EnvoyFileRouter(
             backends=[
                 Backend(worker=b["worker"], cpu_config=b["cpu_config"],
