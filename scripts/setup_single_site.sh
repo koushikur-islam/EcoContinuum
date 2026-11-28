@@ -13,6 +13,7 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"
 SITE="${SITE:-tacc}"
 SERVICE="${SERVICE:-video-pipeline}"
+THRESHOLD="${THRESHOLD:-1.0}"
 NS="${NS:-ecocontinuum}"
 PY=".venv/bin/python"
 
@@ -94,7 +95,7 @@ if timeout 180 kubectl -n "$NS" rollout status deploy "$FIRST" --timeout=170s 2>
     fi
     read -r code secs < <(timeout 60 curl -s -o /dev/null \
         -w '%{http_code} %{time_total}' -X POST \
-        -H 'Content-Type: application/json' -d '{"service_id":"video-pipeline"}' \
+        -H 'Content-Type: application/json' -d '{"service_id":"video-pipeline","clip_seconds":3,"analysis_frames":12,"preset":"veryfast"}' \
         "http://${NODE_IP}:30200/process" 2>/dev/null)
     if [ "$code" = "000" ]; then
         bad "no connection to http://${NODE_IP:-<empty>}:30200/process"
@@ -104,13 +105,14 @@ if timeout 180 kubectl -n "$NS" rollout status deploy "$FIRST" --timeout=170s 2>
     elif [ "$code" != "200" ]; then
         bad "POST http://${NODE_IP}:30200/process returned '${code:-no response}' after ${secs:-?}s"
         FAILED=1
-    elif awk "BEGIN{exit !($secs > 5)}"; then
+    elif awk "BEGIN{exit !($secs > ${THRESHOLD:-1.0})}"; then
         # A single request to an idle pod must be far under the intent. If it
         # is not, the pod is starved and the run will be all timeouts, which
         # a bare status check would not have caught.
-        bad "POST /process took ${secs}s on an idle pod; the intent is 1s"
-        note "the pod is CPU starved: compare the Deployment's limits with"
-        note "workloads/continuum-video/k8s/workload.yaml"
+        bad "POST /process took ${secs}s on an idle pod; the intent is ${THRESHOLD:-1.0}s"
+        note "an idle pod must be well under the intent, or every state"
+        note "violates and the controller can never record a recovery."
+        note "check the work parameters and the Deployment's CPU limits."
         FAILED=1
     else
         ok "POST http://${NODE_IP}:30200/process -> 200 in ${secs}s"

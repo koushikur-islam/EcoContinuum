@@ -41,6 +41,19 @@ from ecocontinuum.loadgen import (  # noqa: E402
 )
 from ecocontinuum.runstore import RunStore  # noqa: E402
 
+# The work parameters the characterization drove the service with, from
+# scripts/k3s/run_service_load_matrix.sh. The service defaults are far
+# heavier (8 s clip, 48 frames, medium preset), which takes ~2.4 s per
+# request instead of ~0.7 s. Sending anything else makes the profile store's
+# serving capacity and energy per request inapplicable, because they were
+# measured against this workload.
+CHARACTERIZED_WORK = {
+    "service_id": "video-pipeline",
+    "clip_seconds": 3,
+    "analysis_frames": 12,
+    "preset": "veryfast",
+}
+
 
 def parse_stage(value: str) -> RampStage:
     if ":" not in value:
@@ -84,8 +97,9 @@ def main() -> int:
     ap.add_argument("--timeout", type=float, default=30.0)
     ap.add_argument("--method", choices=("GET", "POST"), default="POST",
                     help="the video pipeline exposes POST /process")
-    ap.add_argument("--body", default='{"service_id": "video-pipeline"}',
-                    help="JSON request body for POST")
+    ap.add_argument("--body", default=json.dumps(CHARACTERIZED_WORK),
+                    help="JSON request body; defaults to the work the "
+                         "characterization measured")
     ap.add_argument("--seed", type=int, default=42)
     ap.add_argument("--max-in-flight", type=int, default=256)
     ap.add_argument("--metrics-port", type=int, default=9095)
@@ -108,6 +122,7 @@ def main() -> int:
         args.runs_dir,
         {
             "url": args.url, "service": args.service, "seed": args.seed,
+            "body": args.body,
             "timeout_seconds": args.timeout,
             "stages": [{"rate": s.rate_per_second, "seconds": s.duration_seconds}
                        for s in stages],
@@ -119,6 +134,7 @@ def main() -> int:
     store.log(f"loadgen {store.run_id}: {len(stages)} stages, {total:.0f}s, "
               f"{stages[0].rate_per_second:g} to {stages[-1].rate_per_second:g} req/s")
     store.log(f"metrics on :{args.metrics_port}/metrics")
+    store.log(f"work parameters: {args.body}")
 
     body = args.body.encode() if args.method == "POST" else None
 
