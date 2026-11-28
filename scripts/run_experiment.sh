@@ -14,6 +14,9 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"
 PY="${PY:-python3}"
+# k3s ships kubectl as a wrapper that ignores ~/.kube/config unless this is
+# set, and the python client follows the same variable.
+export KUBECONFIG="${KUBECONFIG:-$HOME/.kube/config}"
 
 # --- what to run ------------------------------------------------------------
 SERVICE="${SERVICE:-video-pipeline}"
