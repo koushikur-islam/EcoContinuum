@@ -1,0 +1,111 @@
+{"completions": 0.0, "consecutive_above": 0, "p95_seconds": null, "run_seconds": 0.00046145799933583476, "signal": "no_observation", "telemetry_errors": ["no completed requests in the window yet"], "window_seconds": 30}
+{"completions": 6.0, "consecutive_above": 0, "p95_seconds": 0.6823609246225832, "run_seconds": 5.000463790998765, "signal": "healthy", "telemetry_errors": [], "window_seconds": 30}
+{"completions": 15.0, "consecutive_above": 0, "p95_seconds": 0.6823609246225832, "run_seconds": 10.000465541997983, "signal": "healthy", "telemetry_errors": [], "window_seconds": 60}
+{"completions": 20.0, "consecutive_above": 0, "p95_seconds": 0.6813532000014675, "run_seconds": 15.000467166999442, "signal": "healthy", "telemetry_errors": [], "window_seconds": 120}
+{"completions": 24.0, "consecutive_above": 0, "p95_seconds": 0.6813532000014675, "run_seconds": 20.000469582999358, "signal": "healthy", "telemetry_errors": [], "window_seconds": 120}
+{"completions": 30.0, "consecutive_above": 0, "p95_seconds": 0.6813532000014675, "run_seconds": 25.00047133300177, "signal": "healthy", "telemetry_errors": [], "window_seconds": 120}
+{"completions": 33.0, "consecutive_above": 0, "p95_seconds": 0.6813532000014675, "run_seconds": 30.00047299900325, "signal": "healthy", "telemetry_errors": [], "window_seconds": 120}
+{"completions": 38.0, "consecutive_above": 0, "p95_seconds": 0.6823609246225832, "run_seconds": 35.00047449900376, "signal": "healthy", "telemetry_errors": [], "window_seconds": 120}
+{"completions": 47.0, "consecutive_above": 0, "p95_seconds": 0.6823609246225832, "run_seconds": 40.000476291006635, "signal": "healthy", "telemetry_errors": [], "window_seconds": 120}
+{"completions": 33.0, "consecutive_above": 0, "p95_seconds": 0.6829294700861794, "run_seconds": 45.00047791500765, "signal": "healthy", "telemetry_errors": [], "window_seconds": 30}
+{"completions": 36.0, "consecutive_above": 0, "p95_seconds": 0.6829294700861794, "run_seconds": 50.00047954000911, "signal": "healthy", "telemetry_errors": [], "window_seconds": 30}
+{"completions": 31.0, "consecutive_above": 0, "p95_seconds": 0.6829294700861794, "run_seconds": 55.000480999009596, "signal": "healthy", "telemetry_errors": [], "window_seconds": 30}
+{"completions": 32.0, "consecutive_above": 0, "p95_seconds": 0.6829294700861794, "run_seconds": 60.00048241600962, "signal": "healthy", "telemetry_errors": [], "window_seconds": 30}
+{"completions": 34.0, "consecutive_above": 0, "p95_seconds": 0.6813532000014675, "run_seconds": 65.00048383200556, "signal": "healthy", "telemetry_errors": [], "window_seconds": 30}
+{"completions": 29.0, "consecutive_above": 0, "p95_seconds": 0.676511081001081, "run_seconds": 70.0004852900056, "signal": "healthy", "telemetry_errors": [], "window_seconds": 30}
+{"completions": 30.0, "consecutive_above": 0, "p95_seconds": 0.67626333500084, "run_seconds": 75.00048674900609, "signal": "healthy", "telemetry_errors": [], "window_seconds": 30}
+{"completions": 26.0, "consecutive_above": 0, "p95_seconds": 0.6755542540013266, "run_seconds": 80.00048816600611, "signal": "healthy", "telemetry_errors": [], "window_seconds": 30}
+{"completions": 30.0, "consecutive_above": 0, "p95_seconds": 0.789088399295423, "run_seconds": 85.0004898330044, "signal": "healthy", "telemetry_errors": [], "window_seconds": 30}
+{"completions": 31.0, "consecutive_above": 0, "p95_seconds": 0.789088399295423, "run_seconds": 90.0004913330049, "signal": "healthy", "telemetry_errors": [], "window_seconds": 30}
+{"completions": 26.0, "consecutive_above": 0, "p95_seconds": 0.789088399295423, "run_seconds": 95.00049295800636, "signal": "healthy", "telemetry_errors": [], "window_seconds": 30}
+{"completions": 25.0, "consecutive_above": 0, "p95_seconds": 0.789088399295423, "run_seconds": 100.00049437501002, "signal": "healthy", "telemetry_errors": [], "window_seconds": 30}
+{"completions": 24.0, "consecutive_above": 0, "p95_seconds": 0.789088399295423, "run_seconds": 105.00049587501053, "signal": "healthy", "telemetry_errors": [], "window_seconds": 30}
+{"completions": 24.0, "consecutive_above": 0, "p95_seconds": 0.789088399295423, "run_seconds": 110.00049741700786, "signal": "healthy", "telemetry_errors": [], "window_seconds": 30}
+{"completions": 24.0, "consecutive_above": 0, "p95_seconds": 0.6272477780003101, "run_seconds": 115.00049887601199, "signal": "healthy", "telemetry_errors": [], "window_seconds": 30}
+{"completions": 24.0, "consecutive_above": 0, "p95_seconds": 0.6272477780003101, "run_seconds": 120.00050050100981, "signal": "healthy", "telemetry_errors": [], "window_seconds": 30}
+{"completions": 29.0, "consecutive_above": 0, "p95_seconds": 0.6919950246875004, "run_seconds": 125.00050200000987, "signal": "healthy", "telemetry_errors": [], "window_seconds": 30}
+{"completions": 28.0, "consecutive_above": 0, "p95_seconds": 0.6919950246875004, "run_seconds": 130.00050341600945, "signal": "healthy", "telemetry_errors": [], "window_seconds": 30}
+{"completions": 26.0, "consecutive_above": 0, "p95_seconds": 0.6919950246875004, "run_seconds": 135.00050495700998, "signal": "healthy", "telemetry_errors": [], "window_seconds": 30}
+{"completions": 30.0, "consecutive_above": 0, "p95_seconds": 0.6919950246875004, "run_seconds": 140.0005064570105, "signal": "healthy", "telemetry_errors": [], "window_seconds": 30}
+{"completions": 31.0, "consecutive_above": 0, "p95_seconds": 0.725086285998259, "run_seconds": 145.00050799801102, "signal": "healthy", "telemetry_errors": [], "window_seconds": 30}
+{"completions": 30.0, "consecutive_above": 0, "p95_seconds": 0.725086285998259, "run_seconds": 150.00050966501294, "signal": "healthy", "telemetry_errors": [], "window_seconds": 30}
+{"completions": 35.0, "consecutive_above": 1, "p95_seconds": 3.611723033103857, "run_seconds": 155.00051116501345, "signal": "suspected", "telemetry_errors": [], "window_seconds": 30}
+{"completions": 55.0, "consecutive_above": 2, "p95_seconds": 5.605917464385101, "run_seconds": 160.00051279001127, "signal": "violation", "telemetry_errors": [], "window_seconds": 30}
+{"completions": 80.0, "consecutive_above": 0, "p95_seconds": 5.672751098618363, "run_seconds": 165.00051416501083, "signal": "backoff", "telemetry_errors": [], "window_seconds": 30}
+{"completions": 88.0, "consecutive_above": 0, "p95_seconds": 6.409330265738049, "run_seconds": 170.00051595701007, "signal": "backoff", "telemetry_errors": [], "window_seconds": 30}
+{"completions": 106.0, "consecutive_above": 0, "p95_seconds": 7.402361325494951, "run_seconds": 175.00051754000742, "signal": "backoff", "telemetry_errors": [], "window_seconds": 30}
+{"completions": 117.0, "consecutive_above": 0, "p95_seconds": 8.672629535645456, "run_seconds": 180.00051933200666, "signal": "backoff", "telemetry_errors": [], "window_seconds": 30}
+{"completions": 128.0, "consecutive_above": 0, "p95_seconds": 10.613643246347948, "run_seconds": 185.00052095700812, "signal": "backoff", "telemetry_errors": [], "window_seconds": 30}
+{"completions": 131.0, "consecutive_above": 0, "p95_seconds": 11.698468738880138, "run_seconds": 190.00052258200958, "signal": "backoff", "telemetry_errors": [], "window_seconds": 30}
+{"completions": 117.0, "consecutive_above": 0, "p95_seconds": 12.84308488999963, "run_seconds": 195.0005240830069, "signal": "backoff", "telemetry_errors": [], "window_seconds": 30}
+{"completions": 120.0, "consecutive_above": 0, "p95_seconds": 15.241457640007127, "run_seconds": 200.00052591701024, "signal": "backoff", "telemetry_errors": [], "window_seconds": 30}
+{"completions": 108.0, "consecutive_above": 0, "p95_seconds": 16.579739119817503, "run_seconds": 205.00052762501218, "signal": "backoff", "telemetry_errors": [], "window_seconds": 30}
+{"completions": 107.0, "consecutive_above": 0, "p95_seconds": 19.781569269970134, "run_seconds": 210.00052929101366, "signal": "backoff", "telemetry_errors": [], "window_seconds": 30}
+{"completions": 101.0, "consecutive_above": 0, "p95_seconds": 22.291991118007502, "run_seconds": 215.00053104101244, "signal": "backoff", "telemetry_errors": [], "window_seconds": 30}
+{"completions": 95.0, "consecutive_above": 0, "p95_seconds": 26.059141328220164, "run_seconds": 220.0005327910112, "signal": "backoff", "telemetry_errors": [], "window_seconds": 30}
+{"completions": 102.0, "consecutive_above": 1, "p95_seconds": 28.435311732571734, "run_seconds": 225.0005343740122, "signal": "suspected", "telemetry_errors": [], "window_seconds": 30}
+{"completions": 89.0, "consecutive_above": 2, "p95_seconds": 29.034957584755887, "run_seconds": 230.0005361670119, "signal": "violation", "telemetry_errors": [], "window_seconds": 30}
+{"completions": 86.0, "consecutive_above": 0, "p95_seconds": 0.7139134841319787, "run_seconds": 280.1298938330074, "signal": "coalesced", "telemetry_errors": [], "window_seconds": 30}
+{"completions": 85.0, "consecutive_above": 0, "p95_seconds": 0.725086285998259, "run_seconds": 285.12989583300805, "signal": "coalesced", "telemetry_errors": [], "window_seconds": 30}
+{"completions": 86.0, "consecutive_above": 0, "p95_seconds": 0.725086285998259, "run_seconds": 290.12990570800685, "signal": "coalesced", "telemetry_errors": [], "window_seconds": 30}
+{"completions": 95.0, "consecutive_above": 0, "p95_seconds": 1.1856457356307146, "run_seconds": 295.1299088750093, "signal": "coalesced", "telemetry_errors": [], "window_seconds": 30}
+{"completions": 97.0, "consecutive_above": 0, "p95_seconds": 1.3518663692080963, "run_seconds": 300.12991166601205, "signal": "coalesced", "telemetry_errors": [], "window_seconds": 30}
+{"completions": 119.0, "consecutive_above": 1, "p95_seconds": 29.333980159934924, "run_seconds": 305.1299136250127, "signal": "coalesced", "telemetry_errors": [], "window_seconds": 30}
+{"completions": 154.0, "consecutive_above": 2, "p95_seconds": 28.93666074000862, "run_seconds": 310.1299160000126, "signal": "coalesced", "telemetry_errors": [], "window_seconds": 30}
+{"completions": 200.0, "consecutive_above": 3, "p95_seconds": 28.389644976863508, "run_seconds": 315.1299181250106, "signal": "coalesced", "telemetry_errors": [], "window_seconds": 30}
+{"completions": 226.0, "consecutive_above": 4, "p95_seconds": 28.19752045667792, "run_seconds": 320.12991999900987, "signal": "coalesced", "telemetry_errors": [], "window_seconds": 30}
+{"completions": 260.0, "consecutive_above": 5, "p95_seconds": 27.807917171541703, "run_seconds": 325.1299219150096, "signal": "coalesced", "telemetry_errors": [], "window_seconds": 30}
+{"completions": 284.0, "consecutive_above": 6, "p95_seconds": 26.77430378822396, "run_seconds": 330.1299238320098, "signal": "coalesced", "telemetry_errors": [], "window_seconds": 30}
+{"completions": 289.0, "consecutive_above": 7, "p95_seconds": 22.5181325757556, "run_seconds": 335.12992583200685, "signal": "coalesced", "telemetry_errors": [], "window_seconds": 30}
+{"completions": 261.0, "consecutive_above": 8, "p95_seconds": 18.51035161988409, "run_seconds": 340.1299277070066, "signal": "coalesced", "telemetry_errors": [], "window_seconds": 30}
+{"completions": 219.0, "consecutive_above": 9, "p95_seconds": 15.11590068888637, "run_seconds": 345.12992941600896, "signal": "coalesced", "telemetry_errors": [], "window_seconds": 30}
+{"completions": 196.0, "consecutive_above": 10, "p95_seconds": 12.596184341421178, "run_seconds": 350.12993108300725, "signal": "coalesced", "telemetry_errors": [], "window_seconds": 30}
+{"completions": 154.0, "consecutive_above": 11, "p95_seconds": 11.005547423628343, "run_seconds": 355.129932958007, "signal": "coalesced", "telemetry_errors": [], "window_seconds": 30}
+{"completions": 131.0, "consecutive_above": 12, "p95_seconds": 14.580895283826635, "run_seconds": 360.12993462500526, "signal": "coalesced", "telemetry_errors": [], "window_seconds": 30}
+{"completions": 109.0, "consecutive_above": 13, "p95_seconds": 16.221489682944366, "run_seconds": 365.12993641600406, "signal": "coalesced", "telemetry_errors": [], "window_seconds": 30}
+{"completions": 111.0, "consecutive_above": 14, "p95_seconds": 18.584979917613282, "run_seconds": 370.12993820700285, "signal": "coalesced", "telemetry_errors": [], "window_seconds": 30}
+{"completions": 115.0, "consecutive_above": 15, "p95_seconds": 19.866510350126987, "run_seconds": 375.12993991500116, "signal": "coalesced", "telemetry_errors": [], "window_seconds": 30}
+{"completions": 117.0, "consecutive_above": 16, "p95_seconds": 20.968193455033315, "run_seconds": 380.12994166500357, "signal": "coalesced", "telemetry_errors": [], "window_seconds": 30}
+{"completions": 124.0, "consecutive_above": 17, "p95_seconds": 22.74950269400364, "run_seconds": 385.1299433310014, "signal": "coalesced", "telemetry_errors": [], "window_seconds": 30}
+{"completions": 120.0, "consecutive_above": 18, "p95_seconds": 24.264154249930073, "run_seconds": 390.1299449140024, "signal": "coalesced", "telemetry_errors": [], "window_seconds": 30}
+{"completions": 118.0, "consecutive_above": 19, "p95_seconds": 26.463479941245453, "run_seconds": 395.12994670600165, "signal": "coalesced", "telemetry_errors": [], "window_seconds": 30}
+{"completions": 115.0, "consecutive_above": 20, "p95_seconds": 27.901495425130747, "run_seconds": 400.12994841399995, "signal": "coalesced", "telemetry_errors": [], "window_seconds": 30}
+{"completions": 103.0, "consecutive_above": 21, "p95_seconds": 28.96867822060767, "run_seconds": 405.12995020600283, "signal": "coalesced", "telemetry_errors": [], "window_seconds": 30}
+{"completions": 85.0, "consecutive_above": 22, "p95_seconds": 29.253463271898624, "run_seconds": 410.12995174700336, "signal": "coalesced", "telemetry_errors": [], "window_seconds": 30}
+{"completions": 65.0, "consecutive_above": 23, "p95_seconds": 29.741904202907563, "run_seconds": 415.1299532480043, "signal": "coalesced", "telemetry_errors": [], "window_seconds": 30}
+{"completions": 48.0, "consecutive_above": 24, "p95_seconds": 29.841949905649642, "run_seconds": 420.1299548310053, "signal": "coalesced", "telemetry_errors": [], "window_seconds": 30}
+{"completions": 30.0, "consecutive_above": 25, "p95_seconds": 29.864266703718272, "run_seconds": 425.1299567890055, "signal": "coalesced", "telemetry_errors": [], "window_seconds": 30}
+{"completions": 10.0, "consecutive_above": 26, "p95_seconds": 29.864266703718272, "run_seconds": 430.129958455007, "signal": "coalesced", "telemetry_errors": [], "window_seconds": 30}
+{"completions": 105.0, "consecutive_above": 27, "p95_seconds": 29.20782692724913, "run_seconds": 435.12996012300573, "signal": "coalesced", "telemetry_errors": [], "window_seconds": 60}
+{"completions": 0.0, "consecutive_above": 0, "p95_seconds": null, "run_seconds": 440.1299617480072, "signal": "no_observation", "telemetry_errors": ["no completed requests in the window yet"], "window_seconds": 30}
+{"completions": 0.0, "consecutive_above": 0, "p95_seconds": null, "run_seconds": 445.129963539006, "signal": "no_observation", "telemetry_errors": ["no completed requests in the window yet"], "window_seconds": 30}
+{"completions": 0.0, "consecutive_above": 0, "p95_seconds": null, "run_seconds": 450.1299654150025, "signal": "no_observation", "telemetry_errors": ["no completed requests in the window yet"], "window_seconds": 30}
+{"completions": 0.0, "consecutive_above": 0, "p95_seconds": null, "run_seconds": 455.1299669980035, "signal": "no_observation", "telemetry_errors": ["no completed requests in the window yet"], "window_seconds": 30}
+{"completions": 0.0, "consecutive_above": 0, "p95_seconds": null, "run_seconds": 460.1299686220009, "signal": "no_observation", "telemetry_errors": ["no completed requests in the window yet"], "window_seconds": 30}
+{"completions": 0.0, "consecutive_above": 0, "p95_seconds": null, "run_seconds": 465.12997016400186, "signal": "no_observation", "telemetry_errors": ["no completed requests in the window yet"], "window_seconds": 30}
+{"completions": 0.0, "consecutive_above": 0, "p95_seconds": null, "run_seconds": 470.12997170600283, "signal": "no_observation", "telemetry_errors": ["no completed requests in the window yet"], "window_seconds": 30}
+{"completions": 0.0, "consecutive_above": 0, "p95_seconds": null, "run_seconds": 475.1299735390021, "signal": "no_observation", "telemetry_errors": ["no completed requests in the window yet"], "window_seconds": 30}
+{"completions": 0.0, "consecutive_above": 0, "p95_seconds": null, "run_seconds": 480.129975206004, "signal": "no_observation", "telemetry_errors": ["no completed requests in the window yet"], "window_seconds": 30}
+{"completions": 0.0, "consecutive_above": 0, "p95_seconds": null, "run_seconds": 485.1299769130055, "signal": "no_observation", "telemetry_errors": ["no completed requests in the window yet"], "window_seconds": 30}
+{"completions": 0.0, "consecutive_above": 0, "p95_seconds": null, "run_seconds": 490.1299785390038, "signal": "no_observation", "telemetry_errors": ["no completed requests in the window yet"], "window_seconds": 30}
+{"completions": 31.0, "consecutive_above": 28, "p95_seconds": 26.433862002928777, "run_seconds": 495.12998020599844, "signal": "coalesced", "telemetry_errors": [], "window_seconds": 30}
+{"completions": 37.0, "consecutive_above": 29, "p95_seconds": 26.433862002928777, "run_seconds": 500.1299819150008, "signal": "coalesced", "telemetry_errors": [], "window_seconds": 30}
+{"completions": 40.0, "consecutive_above": 30, "p95_seconds": 26.28008024706071, "run_seconds": 505.1299835400023, "signal": "coalesced", "telemetry_errors": [], "window_seconds": 30}
+{"completions": 47.0, "consecutive_above": 31, "p95_seconds": 26.28008024706071, "run_seconds": 510.1299850400028, "signal": "coalesced", "telemetry_errors": [], "window_seconds": 30}
+{"completions": 53.0, "consecutive_above": 32, "p95_seconds": 26.28008024706071, "run_seconds": 515.1299867070047, "signal": "coalesced", "telemetry_errors": [], "window_seconds": 30}
+{"completions": 57.0, "consecutive_above": 33, "p95_seconds": 26.28008024706071, "run_seconds": 520.1299884160071, "signal": "coalesced", "telemetry_errors": [], "window_seconds": 30}
+{"completions": 31.0, "consecutive_above": 0, "p95_seconds": 0.727482192000025, "run_seconds": 525.1299900420054, "signal": "coalesced", "telemetry_errors": [], "window_seconds": 30}
+{"completions": 32.0, "consecutive_above": 0, "p95_seconds": 0.6813532000015243, "run_seconds": 530.1299918330042, "signal": "coalesced", "telemetry_errors": [], "window_seconds": 30}
+{"completions": 34.0, "consecutive_above": 0, "p95_seconds": 0.6813532000015243, "run_seconds": 535.1299934160052, "signal": "coalesced", "telemetry_errors": [], "window_seconds": 30}
+{"completions": 30.0, "consecutive_above": 0, "p95_seconds": 0.6813532000014675, "run_seconds": 540.1299951250076, "signal": "coalesced", "telemetry_errors": [], "window_seconds": 30}
+{"completions": 29.0, "consecutive_above": 0, "p95_seconds": 0.6762948219984537, "run_seconds": 545.1299967500054, "signal": "coalesced", "telemetry_errors": [], "window_seconds": 30}
+{"completions": 33.0, "consecutive_above": 0, "p95_seconds": 0.6762948219984537, "run_seconds": 550.1299983330064, "signal": "coalesced", "telemetry_errors": [], "window_seconds": 30}
+{"completions": 34.0, "consecutive_above": 0, "p95_seconds": 0.6762948219984537, "run_seconds": 555.1299999580078, "signal": "recovered", "telemetry_errors": [], "window_seconds": 30}
+{"completions": 32.0, "consecutive_above": 0, "p95_seconds": 0.6762948219984537, "run_seconds": 560.1300017080102, "signal": "healthy", "telemetry_errors": [], "window_seconds": 30}
+{"completions": 31.0, "consecutive_above": 0, "p95_seconds": 0.6762948219984537, "run_seconds": 565.1300032910112, "signal": "healthy", "telemetry_errors": [], "window_seconds": 30}
+{"completions": 30.0, "consecutive_above": 0, "p95_seconds": 0.6762948219984537, "run_seconds": 570.1300048740086, "signal": "healthy", "telemetry_errors": [], "window_seconds": 30}
+{"completions": 33.0, "consecutive_above": 0, "p95_seconds": 0.6766092360012408, "run_seconds": 575.1300065400101, "signal": "healthy", "telemetry_errors": [], "window_seconds": 30}
+{"completions": 29.0, "consecutive_above": 0, "p95_seconds": 0.6766092360012408, "run_seconds": 580.1300081660083, "signal": "healthy", "telemetry_errors": [], "window_seconds": 30}
+{"completions": 25.0, "consecutive_above": 0, "p95_seconds": 0.6766092360012408, "run_seconds": 585.1300097500098, "signal": "healthy", "telemetry_errors": [], "window_seconds": 30}
+{"completions": 23.0, "consecutive_above": 0, "p95_seconds": 0.6272477780003101, "run_seconds": 590.1300113330071, "signal": "healthy", "telemetry_errors": [], "window_seconds": 30}
+{"completions": 24.0, "consecutive_above": 0, "p95_seconds": 0.6755542540013266, "run_seconds": 595.1300129170086, "signal": "healthy", "telemetry_errors": [], "window_seconds": 30}

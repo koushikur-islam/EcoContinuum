@@ -118,6 +118,46 @@ an estimate and re-placement is under-penalized, which the re-placement
 margin partly compensates for. Decision time, LLM cost, assurance and
 standing power do not depend on it.
 
+## Running the evaluation without a cluster
+
+The trace-driven harness is the default way to produce evaluation numbers.
+One command, on a host where Ollama serves qwen2.5:3b:
+
+```
+bash scripts/run_replay_suite.sh
+```
+
+It re-derives the environment's fidelity, generates the traces, replays both
+arms over every trace and seed, and writes the analysis. A 12-minute trace
+replays in about a second, so the only real time spent is the model
+answering, and the arms differ in nothing but the escalation gate.
+
+**What is measured and what is modeled.** Decision time, the LLM's token
+counts, controller power and the coupling between them are measurements: the
+solver and the model really run, and the loop's clock absorbs the real time
+they take, so a decision that costs three seconds leaves the violation unfixed
+for three seconds. Response time, time to recovery and service energy are
+modeled. `artifact/analysis/replay-fidelity.json` says how far the model is
+from the cluster on the runs it was not fitted on: about 1% below saturation
+and at sustained saturation, and pessimistic by about half when a burst
+arrives at an already-saturated worker. Headline numbers come from the traces
+inside the validated regime; the bursty trace is sensitivity and carries that
+table beside it.
+
+**The environment does not share the solver's model**, by construction:
+nothing in `replay.py` reads a `ConfigProfile`. Built from the profile, every
+plan the solver proved optimal would have been feasible by construction and
+the evaluation would have restated an assumption instead of testing one. Five
+controller defects turned up in the first afternoon of replaying, each of them
+present in the live runs and invisible there.
+
+**What still needs the cluster.** The fidelity check above is what converts
+this from simulation to validated simulation, and it rests on the
+characterization runs already in `artifact/data/service/`. A handful of live
+runs comparing measured recovery time against the model's would extend it to
+the recovery path, which the current table does not cover. Until then, time to
+recovery is a modeled quantity and should be reported as one.
+
 ## Why the run is configured the way it is
 
 `scripts/run_arm.sh` carries these defaults. They are derived from
