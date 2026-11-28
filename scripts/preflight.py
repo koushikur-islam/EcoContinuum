@@ -215,18 +215,28 @@ def check_host(report: Report) -> None:
     anywhere but the controller node silently substitutes the characterized
     constants and the energy numbers stop being measurements.
     """
-    from ecocontinuum.energy import discover_domains, read_gpu_watts
+    from ecocontinuum.energy import discover_domains, read_gpu_watts, read_rapl_joules
 
     domains = [d for d in discover_domains() if not d.is_contained]
+    # Discovery only proves the files exist. energy_uj is root-only on kernels
+    # with the PLATYPUS mitigation, so the counter is read here for real.
+    readable = [d for d in domains if d.readable]
     gpus = read_gpu_watts()
-    if domains:
+    if readable:
         report.add(PASS, "RAPL counters",
-                   f"{len(domains)} domains: {sorted({d.name for d in domains})}")
+                   f"{len(readable)} readable: {sorted({d.name for d in readable})}")
+    elif domains:
+        report.add(FAIL, "RAPL counters",
+                   f"{len(domains)} domains present but none readable by this user "
+                   f"({sorted({d.name for d in domains})}). CPU and DRAM energy "
+                   "would silently read 0 W. Fix with: sudo chmod a+r "
+                   "/sys/class/powercap/intel-rapl/*/energy_uj "
+                   "/sys/class/powercap/intel-rapl/*/*/energy_uj")
     else:
         report.add(WARN, "RAPL counters",
-                   "none readable here. Controller energy will fall back to the "
-                   "characterized constants rather than being measured. Run the "
-                   "controller on the controller node for measured energy.")
+                   "no powercap interface here. Controller energy will fall back "
+                   "to the characterized constants rather than being measured. "
+                   "Run the controller on the controller node.")
     if gpus:
         report.add(PASS, "GPU power", f"{len(gpus)} GPU(s) via nvidia-smi")
     else:

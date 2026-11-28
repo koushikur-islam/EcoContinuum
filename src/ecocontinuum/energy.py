@@ -58,6 +58,20 @@ class Domain:
     def is_contained(self) -> bool:
         return self.name.startswith(CONTAINED_DOMAINS)
 
+    @property
+    def readable(self) -> bool:
+        """Can this process actually read the counter?
+
+        `name` and `max_energy_range_uj` are world-readable while `energy_uj`
+        is root-only on kernels carrying the PLATYPUS mitigation, so a domain
+        can be discovered and still yield nothing.
+        """
+        try:
+            pathlib.Path(self.path).read_text()
+            return True
+        except OSError:
+            return False
+
 
 @dataclasses.dataclass(frozen=True)
 class EnergyWindow:
@@ -121,15 +135,37 @@ def discover_domains(root: pathlib.Path = POWER_CAP) -> tuple[Domain, ...]:
     return tuple(found)
 
 
-def read_rapl_joules(domains: tuple[Domain, ...]) -> dict[str, float]:
+class RaplUnreadable(RuntimeError):
+    """Counters exist but cannot be read by this process."""
+
+
+def read_rapl_joules(domains: tuple[Domain, ...],
+                     strict: bool = False) -> dict[str, float]:
+    """Current counter value per domain path, in joules.
+
+    With `strict`, a domain that cannot be read raises instead of being
+    skipped. Skipping silently is how a permission problem turns into a
+    confident reading of 0 W, which is worse than an error because it looks
+    like a measurement.
+    """
     readings = {}
+    unreadable = []
     for domain in domains:
         try:
             readings[domain.path] = float(
                 pathlib.Path(domain.path).read_text().strip()
             ) / 1e6
-        except (OSError, ValueError):
-            continue
+        except (OSError, ValueError) as exc:
+            unreadable.append(f"{domain.name} ({domain.path}): {exc}")
+    if unreadable and strict:
+        raise RaplUnreadable(
+            "RAPL counters are present but unreadable by this user:\n  "
+            + "\n  ".join(unreadable)
+            + "\nOn kernels with the PLATYPUS mitigation energy_uj is root-only."
+            "\nGrant read access, or run as root:"
+            "\n  sudo chmod a+r /sys/class/powercap/intel-rapl/*/energy_uj"
+            " /sys/class/powercap/intel-rapl/*/*/energy_uj"
+        )
     return readings
 
 
@@ -176,7 +212,12 @@ class EnergySampler:
 
     @property
     def available(self) -> bool:
-        return bool(self.domains) or bool(read_gpu_watts())
+        """True only when something here can really be measured."""
+        return bool(read_rapl_joules(self.domains)) or bool(read_gpu_watts())
+
+    def unreadable_domains(self) -> tuple[Domain, ...]:
+        """Discovered domains whose counter this process cannot read."""
+        return tuple(d for d in self.domains if not d.readable)
 
     def start(self) -> None:
         if self._thread is not None:

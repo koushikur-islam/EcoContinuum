@@ -35,3 +35,29 @@ def test_uncore_is_treated_as_contained_too():
     assert "uncore" in CONTAINED_DOMAINS
     window = EnergyWindow("a", "b", 1.0, {"package-0": 10.0, "uncore": 4.0}, {})
     assert window.rapl_total_joules == 10.0
+
+
+def test_an_unreadable_counter_is_not_reported_as_zero(tmp_path):
+    """Permission failure must not look like a measurement of nothing.
+
+    energy_uj is root-only on kernels carrying the PLATYPUS mitigation, while
+    the sibling name and range files stay world-readable, so a domain can be
+    discovered and still yield no counter.
+    """
+    from ecocontinuum.energy import Domain, RaplUnreadable, read_rapl_joules
+
+    missing = Domain(str(tmp_path / "absent" / "energy_uj"), "package-0", 262144.0)
+    assert read_rapl_joules((missing,)) == {}          # lenient: skipped
+    with pytest.raises(RaplUnreadable, match="unreadable"):
+        read_rapl_joules((missing,), strict=True)      # strict: surfaced
+    assert missing.readable is False
+
+
+def test_a_readable_counter_reports_its_value(tmp_path):
+    from ecocontinuum.energy import Domain, read_rapl_joules
+
+    path = tmp_path / "energy_uj"
+    path.write_text("2500000\n")
+    domain = Domain(str(path), "package-0", 262144.0)
+    assert domain.readable is True
+    assert read_rapl_joules((domain,)) == {str(path): 2.5}
