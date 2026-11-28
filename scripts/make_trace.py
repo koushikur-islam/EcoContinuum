@@ -96,6 +96,16 @@ FAULTS: dict[str, dict] = {
                        "re-placement only.",
         "expects_profile": "worker_capacity_loss",
     },
+    "contention": {
+        "description": "A neighbour takes most of a worker's capacity. The "
+                       "rate stays inside profiled capacity, the service's "
+                       "own replica is starved rather than saturated, and the "
+                       "worker stays available, so no profile covers it -- but "
+                       "scaling out to an uncontended worker does fix it. The "
+                       "case that separates what escalation is worth from what "
+                       "a profile match already gives.",
+        "expects_profile": None,
+    },
     "latency_fault": {
         "description": "Response time rises with no capacity signature: rate "
                        "stays inside profiled capacity, no replica is "

@@ -216,7 +216,7 @@ def main() -> int:
     ap.add_argument("--out-dir", type=pathlib.Path, default=ROOT / "traces")
     ap.add_argument("--skip-checksum", action="store_true")
     ap.add_argument("--fault", default=None,
-                    choices=("worker_loss", "latency_fault"),
+                    choices=("worker_loss", "latency_fault", "contention"),
                     help="inject a fault into the generated traces. Load "
                          "alone only ever presents the matcher with replica "
                          "shortfall, so the other profiles and the uncovered "

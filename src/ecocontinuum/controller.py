@@ -85,6 +85,10 @@ class Controller:
         # replay harness that is virtual time, and measuring it on the real
         # clock reported a 60-second recovery as 14 milliseconds.
         self._decision_clock = decision_clock or time.perf_counter
+        #: Solve each violation a second time under the carbon-greedy rule and
+        #: record whether it agrees. Off the timed path: it is analysis, not
+        #: the controller's work, and must not enter decision latency.
+        self.shadow_objective: str | None = None
 
     # -- Algorithm 1 -----------------------------------------------------
     def recover(
@@ -144,6 +148,14 @@ class Controller:
                 gate_seconds=gate_seconds, solve_seconds=solve_seconds,
             )
 
+        shadow = None
+        if self.shadow_objective is not None:
+            try:
+                shadow = self._solve(state, capacity, decision.ca_types,
+                                     objective=self.shadow_objective)
+            except NoFeasiblePlan:
+                shadow = None
+
         if not plan.ca_types:
             # The solver's answer is the deployment we already have: every
             # constraint it knows about is satisfied. The intent is violated
@@ -183,6 +195,7 @@ class Controller:
             notes="" if recovered else "intent not restored after settling",
             solver_status=plan.status,
             gate_seconds=gate_seconds, solve_seconds=solve_seconds,
+            shadow=shadow,
         )
 
     # -- internals -------------------------------------------------------
@@ -191,6 +204,7 @@ class Controller:
         state: ViolationState,
         capacity: Mapping[str, WorkerCapacity],
         ca_types: tuple[CAType, ...],
+        objective: str = "ledger",
     ) -> Plan:
         unprofiled = [w for w in capacity if w not in set(self.profiles.worker_names())]
         if unprofiled:
@@ -224,7 +238,7 @@ class Controller:
             replacement_margin_grams=self.config.replacement_margin_grams,
             time_limit_seconds=self.config.solver_time_limit_seconds,
         )
-        return solve(inputs, self.profiles)
+        return solve(inputs, self.profiles, objective=objective)
 
     def _still_valid(
         self,
@@ -271,6 +285,7 @@ class Controller:
         solver_status: str = "",
         gate_seconds: float = 0.0,
         solve_seconds: float = 0.0,
+        shadow: Plan | None = None,
     ) -> RecoveryOutcome:
         response = decision.llm_response
         record = ledger_mod.RecoveryRecord(
@@ -291,6 +306,13 @@ class Controller:
             solver_status=solver_status,
             gate_seconds=gate_seconds,
             solve_seconds=solve_seconds,
+            # Both carbon figures use the true measured coefficients, whatever
+            # rule chose the plan, so the comparison is of outcomes and not of
+            # the two objectives' own units.
+            shadow_agrees=(None if shadow is None or plan is None
+                           else dict(shadow.replicas) == dict(plan.replicas)),
+            shadow_carbon_grams=(shadow.carbon_grams if shadow is not None else 0.0),
+            plan_carbon_grams=(plan.carbon_grams if plan is not None else 0.0),
             notes=notes,
         )
         self.ledger.append(record)

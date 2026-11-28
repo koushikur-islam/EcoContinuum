@@ -57,6 +57,15 @@ class RecoveryRecord:
     #: is CP-SAT. Summed alone they hide which one the arm actually pays for.
     gate_seconds: float = 0.0
     solve_seconds: float = 0.0
+    #: What a carbon-greedy rule would have chosen for the same violation,
+    #: solved over identical constraints so its plan also meets the intent.
+    #: Recorded per decision because "a simple rule would have picked the
+    #: same thing" is a claim about how often the two agree, which is only
+    #: answerable by asking the rule every time.
+    shadow_agrees: bool | None = None
+    shadow_carbon_grams: float = 0.0
+    #: Carbon of the plan actually chosen, for the ratio against the shadow.
+    plan_carbon_grams: float = 0.0
     notes: str = ""
 
     @property

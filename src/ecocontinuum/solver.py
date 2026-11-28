@@ -144,8 +144,23 @@ class NoFeasiblePlan(Exception):
         self.solve_seconds = solve_seconds
 
 
-def solve(inputs: SolverInput, profiles: ProfileStore) -> Plan:
-    """Select the lowest-carbon corrective action that meets the intent."""
+#: Selection rules the model can be solved under. "ledger" is EcoContinuum's
+#: own: the measured energy each request costs at a worker, times that
+#: worker's grid intensity, over the horizon, plus reconfiguration. "intensity"
+#: is the carbon-greedy rule, which ranks workers by grid carbon intensity
+#: alone. Both are solved over identical constraints, so a plan from either is
+#: feasible against the intent; they differ only in which feasible plan they
+#: prefer. Running the second as a shadow of the first is what makes
+#: "a simple rule would have chosen the same thing" a measurement rather than
+#: an assumption.
+OBJECTIVES = ("ledger", "intensity")
+
+
+def solve(inputs: SolverInput, profiles: ProfileStore,
+          objective: str = "ledger") -> Plan:
+    """Select a corrective action that meets the intent, under `objective`."""
+    if objective not in OBJECTIVES:
+        raise ValueError(f"objective must be one of {OBJECTIVES}")
     started = time.perf_counter()
     model = cp_model.CpModel()
 
@@ -281,17 +296,31 @@ def solve(inputs: SolverInput, profiles: ProfileStore) -> Plan:
             inputs.threshold_seconds
         )
         # micrograms of CO2e per unit of scaled rate, over the horizon
-        service_coef = round(
-            inputs.horizon_seconds * energy * intensity * CARBON_SCALE
-            / (RATE_SCALE * JOULES_PER_KWH)
-        )
+        if objective == "ledger":
+            service_coef = round(
+                inputs.horizon_seconds * energy * intensity * CARBON_SCALE
+                / (RATE_SCALE * JOULES_PER_KWH)
+            )
+        else:
+            # Grid intensity alone: the energy each request costs at this
+            # worker is not consulted. Scaled the same way so the two
+            # objectives are numerically comparable in magnitude.
+            service_coef = round(
+                inputs.horizon_seconds * intensity * CARBON_SCALE
+                / (RATE_SCALE * JOULES_PER_KWH)
+            )
         service_terms.append(service_coef * lam[key])
 
         startup = profiles.worker(worker).pod_startup_joules
         reconfig_coef = round(startup * intensity * CARBON_SCALE / JOULES_PER_KWH)
+        if objective == "intensity":
+            # Carbon-greedy ignores reconfiguration carbon, as specified.
+            reconfig_coef = 0
         reconfig_terms.append(reconfig_coef * started_pods[key])
 
     margin = round(inputs.replacement_margin_grams * CARBON_SCALE)
+    if objective == "intensity":
+        margin = 0   # and ignores the re-placement margin
     carbon = sum(service_terms) + sum(reconfig_terms) + margin * use_replacement
     model.Minimize(carbon)
 

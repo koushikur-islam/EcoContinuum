@@ -294,6 +294,7 @@ class ReplayEnvironment:
         cpu_config: str = "as-measured",
         timeout_seconds: float = 30.0,
         stall_windows: Mapping[str, tuple[float, float, float]] | None = None,
+        contention_windows: Mapping[str, tuple[float, float, float]] | None = None,
     ) -> None:
         self.workers = {w.name: w for w in workers}
         if not self.workers:
@@ -309,6 +310,16 @@ class ReplayEnvironment:
         #: Nothing in the profile set can explain it, so the gate has to
         #: escalate, which is what makes the escalation path testable at all.
         self.stall_windows = dict(stall_windows or {})
+        #: Per worker, (from, to, factor): the share of its capacity left to
+        #: this service while a neighbour takes the rest. This is the one
+        #: fault that is both uncovered and fixable. The offered rate stays
+        #: inside profiled capacity, so there is no shortfall; the service's
+        #: own replica is starved rather than saturated, so its CPU ratio
+        #: falls instead of rising; and the worker stays available. No profile
+        #: accounts for it, and scaling out to an uncontended worker restores
+        #: the intent -- so it separates what escalation is worth from what a
+        #: profile match already provides.
+        self.contention_windows = dict(contention_windows or {})
         #: The client gives up here, as the load generator does. A request
         #: answered later is a failure, not a slow success: the measured runs
         #: show completion ratio falling to 0.84 at 4 req/s on the slower
@@ -396,7 +407,7 @@ class ReplayEnvironment:
             total = sum(len(live) for live in live_by_replica.values())
             if not total:
                 continue
-            aggregate = worker.aggregate_rate(total)
+            aggregate = worker.aggregate_rate(total) * self._contention(name)
             wanted: dict[int, float] = {}
             for replica in replicas:
                 live = live_by_replica[id(replica)]
@@ -499,6 +510,14 @@ class ReplayEnvironment:
             overhead=(worker.demand.overhead_seconds
                       + self._stall(replica.worker, arrival)),
         ))
+
+    def _contention(self, worker: str, at: float | None = None) -> float:
+        window = self.contention_windows.get(worker)
+        if window is None:
+            return 1.0
+        start, end, factor = window
+        now = self._now if at is None else at
+        return factor if start <= now < end else 1.0
 
     def _stall(self, worker: str, at: float) -> float:
         window = self.stall_windows.get(worker)

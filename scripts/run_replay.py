@@ -152,6 +152,15 @@ def main() -> int:
     ap.add_argument("--seed", type=int, default=42)
     ap.add_argument("--label", default="")
     ap.add_argument("--runs-dir", type=pathlib.Path, default=ROOT / "runs")
+    ap.add_argument("--no-llm", action="store_true",
+                    help="profile-only: no LLM is configured, so a violation "
+                         "no profile covers ends unresolved. Measures what "
+                         "escalation is worth rather than assuming it")
+    ap.add_argument("--shadow", default="intensity",
+                    choices=("none", "intensity"),
+                    help="also solve each violation under the carbon-greedy "
+                         "rule and record whether it agrees. Off the timed "
+                         "path; it does not enter decision latency")
     ap.add_argument("--scripted-llm", action="store_true",
                     help="WIRING SMOKE TEST ONLY. Replaces the model with a "
                          "canned answer. Recorded in the manifest, and a run "
@@ -185,6 +194,13 @@ def main() -> int:
         # so no profile can account for it.
         stalls[fault["worker"]] = (fault["from_seconds"], fault["to_seconds"], 2.0)
 
+    contention = {}
+    if fault and fault["kind"] == "contention":
+        # 35% of the worker left to this service: enough to breach a 2 s
+        # intent at a rate its profile says it can serve.
+        contention[fault["worker"]] = (fault["from_seconds"],
+                                       fault["to_seconds"], 0.35)
+
     environment = ReplayEnvironment(
         workers=workers,
         arrivals=arrivals,
@@ -192,6 +208,7 @@ def main() -> int:
         seed=args.seed,
         unavailable_windows=unavailable,
         stall_windows=stalls,
+        contention_windows=contention,
         timeout_seconds=args.request_timeout,
     )
 
@@ -221,8 +238,14 @@ def main() -> int:
         "max_replicas_per_worker": args.max_replicas_per_worker,
         "pod_ready_seconds": args.pod_ready_seconds,
         "request_timeout_seconds": args.request_timeout,
-        "model": "scripted" if args.scripted_llm else args.model,
+        "model": ("none" if args.no_llm
+                  else "scripted" if args.scripted_llm else args.model),
         "scripted_llm": bool(args.scripted_llm),
+        "no_llm": bool(args.no_llm),
+        "method": ("Profile-only" if args.no_llm
+                   else "Always-LLM" if args.gate == "always"
+                   else "EcoContinuum"),
+        "shadow_objective": None if args.shadow == "none" else args.shadow,
         "carbon_intensity": intensities,
         "environment": {
             "kind": "processor-sharing, measured service demand",
@@ -250,7 +273,11 @@ def main() -> int:
                   f"{fault['from_seconds']:.0f}-{fault['to_seconds']:.0f}s, "
                   f"expects profile {fault['expects_profile'] or 'none'}")
 
-    if args.scripted_llm:
+    if args.no_llm:
+        client = None
+        store.log("profile-only: no LLM configured; uncovered violations "
+                  "will end unresolved")
+    elif args.scripted_llm:
         store.log("WARNING: scripted LLM. This run is a wiring check, "
                   "not a result.")
         client = ScriptedLLM([json.dumps({
@@ -295,6 +322,8 @@ def main() -> int:
         # stays on the real clock, because the solver and the model really run.
         clock=clock,
     )
+    if args.shadow != "none":
+        controller.shadow_objective = args.shadow
 
     sampler = EnergySampler(interval_seconds=0.5)
     if not sampler.available:

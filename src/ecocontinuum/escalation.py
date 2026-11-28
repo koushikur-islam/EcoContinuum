@@ -53,10 +53,17 @@ class Decision:
     #: Present only when the LLM was called, so the ledger can charge its cost.
     llm_response: "llm_mod.LLMResponse | None" = None
     rejection_reason: str = ""
+    #: Whether the model was actually asked. REJECTED covers two different
+    #: things: a call that was made and whose answer failed, which costs
+    #: energy, and a violation that could not be escalated because no client
+    #: is configured, which costs nothing. Reading the path alone charged the
+    #: second as though it were the first, so a profile-only run was billed
+    #: for calls it never made.
+    llm_attempted: bool = False
 
     @property
     def called_llm(self) -> bool:
-        return self.path in (Path.LLM, Path.REJECTED)
+        return self.llm_attempted
 
 
 def select_ca_types(
@@ -113,6 +120,7 @@ def select_ca_types(
             match=match,
             root_cause="",
             rejection_reason=f"LLM call failed: {type(exc).__name__}: {exc}",
+            llm_attempted=True,
         )
     try:
         response = llm_mod.validate(raw, metrics)
@@ -126,6 +134,7 @@ def select_ca_types(
             root_cause="",
             llm_response=None,
             rejection_reason=str(exc),
+            llm_attempted=True,
         )
     return Decision(
         path=Path.LLM,
@@ -133,6 +142,7 @@ def select_ca_types(
         match=match,
         root_cause=response.root_cause,
         llm_response=response,
+        llm_attempted=True,
     )
 
 
