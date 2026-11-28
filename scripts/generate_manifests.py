@@ -43,6 +43,8 @@ NODE_ADDRESS = {
 }
 KUBE_CONTEXT = {"tacc": "eco-tacc", "uc": "eco-uc"}
 IMAGE = "ecocontinuum/video-pipeline:0.1.0"
+SERVICE_LABEL = "video-pipeline"
+SHARED_NODEPORT = 30200
 NAMESPACE = "ecocontinuum"
 BASE_NODEPORT = 30100
 
@@ -108,7 +110,8 @@ def deployment(name: str, worker: str, cpu_m: float, mem_mib: float) -> dict:
             "selector": {"matchLabels": {"app": name}},
             "template": {
                 "metadata": {
-                    "labels": {"app": name},
+                    "labels": {"app": name,
+                               "ecocontinuum.io/service": SERVICE_LABEL},
                     "annotations": {"prometheus.io/scrape": "true",
                                     "prometheus.io/port": "8080",
                                     "prometheus.io/path": "/metrics"},
@@ -118,6 +121,32 @@ def deployment(name: str, worker: str, cpu_m: float, mem_mib: float) -> dict:
                     "containers": containers,
                 },
             },
+        },
+    }
+
+
+def shared_service(service_id: str, node_port: int) -> dict:
+    """One Service across every pinned Deployment of this service.
+
+    Kubernetes balances evenly over all ready pods regardless of node, which
+    is exactly the optimal split when the candidate workers are identical --
+    as the two TACC workers are. That makes Envoy unnecessary for a
+    single-site run: the solver still chooses replica counts and placement,
+    and uniform routing over identical replicas is what its own objective
+    would pick anyway.
+
+    Weighted routing is only required once workers differ enough that the
+    split itself carries carbon, which is the cross-site case.
+    """
+    return {
+        "apiVersion": "v1", "kind": "Service",
+        "metadata": {"name": service_id, "namespace": NAMESPACE},
+        "spec": {
+            "type": "NodePort",
+            "selector": {"ecocontinuum.io/service": service_id},
+            "ports": [{"name": "http", "port": 8080,
+                       "targetPort": ROLE_SPLIT["gateway"]["port"],
+                       "nodePort": node_port}],
         },
     }
 
@@ -158,6 +187,10 @@ def main() -> int:
     ap.add_argument("--service", default="video-pipeline")
     ap.add_argument("--initial-worker", default="eco-worker-tacc",
                     help="the single worker every arm starts on")
+    ap.add_argument("--only-site", default=None,
+                    help="restrict to one site, e.g. tacc. Removes every "
+                         "cross-site dependency: no second kubeconfig, no "
+                         "cross-site firewall rule, no Envoy.")
     args = ap.parse_args()
 
     profiles = ProfileStore.load(args.profiles)
@@ -168,6 +201,8 @@ def main() -> int:
     for index, (worker, cpu_config) in enumerate(profiles.pairs()):
         profile = profiles.config(worker, cpu_config)
         site = profiles.worker(worker).site
+        if args.only_site and site != args.only_site:
+            continue
         name = f"{args.service}-{worker}".replace("_", "-")
         node_port = BASE_NODEPORT + index
         docs = [deployment(name, worker, profile.cpu_request_millicores,
@@ -190,8 +225,9 @@ def main() -> int:
                  "metadata": {"name": NAMESPACE}}
     written = []
     for site, docs in by_site.items():
+        extra = [shared_service(args.service, SHARED_NODEPORT)] if args.only_site else []
         path = args.out / f"{site}-workload.json"
-        path.write_text(manifest_list([namespace] + docs))
+        path.write_text(manifest_list([namespace] + docs + extra))
         written.append(path)
 
     topology = {
@@ -200,6 +236,8 @@ def main() -> int:
                     "and ports stay consistent with the manifests.",
         "service": args.service,
         "listener_port": 10000,
+        "shared_nodeport": SHARED_NODEPORT,
+        "single_site": args.only_site,
         "contexts": {s: KUBE_CONTEXT.get(s, f"eco-{s}") for s in by_site},
         "deployments": deployments,
         "backends": backends,
@@ -218,6 +256,9 @@ def main() -> int:
     print(f"topology   {shown(args.topology_out)}")
     print(f"\n{len(deployments)} deployments, initial placement: "
           f"{args.initial_worker} x1, all others 0")
+    if args.only_site:
+        print(f"single-site ({args.only_site}): shared Service "
+              f"{args.service} on NodePort {SHARED_NODEPORT}; no Envoy needed")
     print("\nApply per site, each against its own cluster:")
     for site, path in zip(by_site, written):
         print(f"  kubectl --context {KUBE_CONTEXT.get(site, 'eco-' + site)} "
