@@ -11,7 +11,7 @@
 set -euo pipefail
 
 REPO="${REPO:-https://github.com/koushikur-islam/EcoContinuum.git}"
-BRANCH="${BRANCH:-main}"
+BRANCH="${BRANCH:-controller-implementation}"
 DIR="${DIR:-$HOME/EcoContinuum}"
 MODEL="${MODEL:-qwen2.5:3b}"
 
@@ -26,6 +26,22 @@ else
 fi
 cd "$DIR"
 echo "at $(git rev-parse --short HEAD) on $(git branch --show-current)"
+
+# Fail loudly rather than part way through pip: a branch without the
+# controller code looks like a broken install otherwise.
+if [ ! -f artifact/environment/requirements.txt ]; then
+    echo
+    echo "ERROR: this branch does not contain the controller code." >&2
+    echo "  on branch : $(git branch --show-current)" >&2
+    echo "  expected  : artifact/environment/requirements.txt" >&2
+    echo >&2
+    echo "Branches that have it:" >&2
+    git branch -r --list 'origin/*' | sed 's/^/    /' >&2
+    echo >&2
+    echo "Re-run with, for example:" >&2
+    echo "    BRANCH=controller-implementation bash scripts/remote_bootstrap.sh" >&2
+    exit 1
+fi
 
 say "python environment"
 python3 -m venv .venv 2>/dev/null || true
