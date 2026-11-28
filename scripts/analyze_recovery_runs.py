@@ -58,6 +58,11 @@ def analyze(run_dir: pathlib.Path) -> dict | None:
     if not manifest_path.exists():
         return None
     manifest = json.loads(manifest_path.read_text())
+    if not (run_dir / "decisions.jsonl").exists():
+        # A load-generator run has a manifest but no decisions. Its directory
+        # name carries the arm it drove ("load-coverage-..."), so a glob on
+        # the arm name matches it too; skipping it keeps that glob usable.
+        return None
     decisions = read_jsonl(run_dir / "decisions.jsonl")
     observations = read_jsonl(run_dir / "observations.jsonl")
     summary_path = run_dir / "summary.json"
@@ -148,7 +153,7 @@ def main() -> int:
     for run_dir in args.runs:
         result = analyze(run_dir)
         if result is None:
-            print(f"skipping {run_dir}: no manifest.json", file=sys.stderr)
+            print(f"skipping {run_dir}: not a control-loop run", file=sys.stderr)
             continue
         results.append(result)
     if not results:
