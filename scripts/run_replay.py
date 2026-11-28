@@ -236,6 +236,11 @@ def main() -> int:
         "trace_seed": trace.get("seed"),
         "trace_arrivals": len(arrivals),
         "trace_window_seconds": duration,
+        # The trace's own provenance: dataset, checksum, day, window,
+        # selection rule and the function chosen. Carried per run so it is
+        # immutable and travels with the result, instead of living in a
+        # derived file that every machine regenerates and then conflicts on.
+        "trace_source": trace.get("source"),
         "trace_mean_rate": trace.get("mean_rate_per_second"),
         "trace_sensitivity_only": bool(trace.get("sensitivity_only")),
         "fault": fault,
