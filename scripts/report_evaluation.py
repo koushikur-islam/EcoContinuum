@@ -110,6 +110,16 @@ def load_run(run_dir: pathlib.Path, include_scripted: bool = False) -> dict | No
         "prompt_tokens": [int(r.get("llm_prompt_tokens", 0)) for r in escalated],
         "output_tokens": [int(r.get("llm_output_tokens", 0)) for r in escalated],
         "controller_watts": summary.get("measured_controller_watts"),
+        # Energy actually sampled around each decision, from the controller's
+        # own RAPL and GPU counters. Reported beside the constant-based figure
+        # because the constant is 1524 J, taken from the characterization case
+        # whose prompt was 10,060 tokens, while EcoContinuum's bounded prompt
+        # is about 325. A constant from the wrong regime inflates both methods
+        # equally, so the ratio survives it, but the absolute carbon and the
+        # violation-rate crossover do not.
+        "measured_decision_joules": [
+            float(r["measured_decision_joules"]) for r in decisions
+            if r.get("measured_decision_joules") is not None],
         # -- modeled ----------------------------------------------------
         "recovery_seconds": [float(r["recovery_seconds"]) for r in recovered
                              if r.get("recovery_seconds") is not None],
@@ -284,16 +294,22 @@ def report(runs: list[dict]) -> str:
             spread([r["carbon"]["decision"] for r in g], "{:.4f}"),
             spread([(r["carbon"]["decision"] / r["violations"]) if r["violations"] else 0.0
                     for r in g], "{:.4f}"),
+            spread([statistics.fmean(r["measured_decision_joules"])
+                    for r in g if r["measured_decision_joules"]], "{:.0f}"),
             spread([r["carbon"]["standing"] for r in g], "{:.2f}"),
             spread([r["carbon"]["service"] for r in g], "{:.2f}"),
             spread([sum(r["carbon"].values()) for r in g], "{:.2f}"),
         ])
     table("Carbon (gCO2e)",
           ["trace", "fault", "arm", "viol/min", "decision",
-           "decision per viol.", "standing", "service", "total"],
+           "decision per viol.", "measured J/decision", "standing",
+           "service", "total"],
           rows,
-          "Decision carbon is charged per solve and per LLM call from the "
-          "measured energy of each. Standing is the controller's own power "
+          "`measured J/decision` is energy sampled around each decision from "
+          "the controller's own counters; compare it against the 1524 J "
+          "constant the decision column is charged at, which came from a "
+          "10,060-token prompt. Decision carbon is charged per solve and per "
+          "LLM call from the constant. Standing is the controller's own power "
           "across the run, identical in both arms. Service carbon is the "
           "run's own, at each worker's zone intensity. Read the saving "
           "against the decision term, which is the only one the gate acts "
