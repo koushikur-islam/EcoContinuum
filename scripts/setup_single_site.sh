@@ -87,14 +87,22 @@ PY
 )"
 timeout 30 kubectl --request-timeout=25s -n "$NS" scale deploy "$FIRST" --replicas=1 >/dev/null 2>&1
 if timeout 180 kubectl -n "$NS" rollout status deploy "$FIRST" --timeout=170s 2>&1 | sed 's/^/        /'; then
-    NODE_IP="$(timeout 15 kubectl get node -o jsonpath='{.items[0].status.addresses[?(@.type=="InternalAddress")].address}' 2>/dev/null)"
-    NODE_IP="${NODE_IP:-$(timeout 15 kubectl get node -o jsonpath='{.items[0].status.addresses[0].address}' 2>/dev/null)}"
+    NODE_IP="$(timeout 15 kubectl get node -o jsonpath='{.items[0].status.addresses[?(@.type=="InternalIP")].address}' 2>/dev/null)"
+    if [ -z "$NODE_IP" ]; then
+        bad "could not read any node InternalIP; cannot reach the NodePort"
+        FAILED=1
+    fi
     read -r code secs < <(timeout 60 curl -s -o /dev/null \
         -w '%{http_code} %{time_total}' -X POST \
         -H 'Content-Type: application/json' -d '{"service_id":"video-pipeline"}' \
         "http://${NODE_IP}:30200/process" 2>/dev/null)
-    if [ "$code" != "200" ]; then
-        bad "POST /process returned '${code:-no response}' after ${secs:-?}s"
+    if [ "$code" = "000" ]; then
+        bad "no connection to http://${NODE_IP:-<empty>}:30200/process"
+        note "check: kubectl -n $NS get endpoints $SERVICE"
+        note "an empty ENDPOINTS column means no ready pod carries the label"
+        FAILED=1
+    elif [ "$code" != "200" ]; then
+        bad "POST http://${NODE_IP}:30200/process returned '${code:-no response}' after ${secs:-?}s"
         FAILED=1
     elif awk "BEGIN{exit !($secs > 5)}"; then
         # A single request to an idle pod must be far under the intent. If it
