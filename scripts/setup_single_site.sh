@@ -30,6 +30,18 @@ sudo cp /etc/rancher/k3s/k3s.yaml "$HOME/.kube/config"
 sudo chown "$(id -u):$(id -g)" "$HOME/.kube/config"
 chmod 600 "$HOME/.kube/config"
 export KUBECONFIG="$HOME/.kube/config"
+# k3s names its context "default"; the generated topology refers to it as
+# eco-tacc, and the Kubernetes client raises rather than guessing. Renaming
+# the context keeps the single-site and two-site setups using one naming
+# scheme. rename-context also moves current-context with it.
+CTX="${CTX:-eco-tacc}"
+if ! kubectl config get-contexts -o name 2>/dev/null | grep -qx "$CTX"; then
+    kubectl config rename-context default "$CTX" >/dev/null 2>&1 \
+        && ok "renamed context default -> $CTX" \
+        || bad "could not rename the kubeconfig context to $CTX"
+else
+    ok "context $CTX present"
+fi
 # k3s ships kubectl as a wrapper that reads the root-owned k3s.yaml unless
 # KUBECONFIG names another file, so it is exported here and by every script
 # that follows.

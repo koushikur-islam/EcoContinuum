@@ -122,6 +122,32 @@ class KubernetesBackend:
         self.poll_seconds = poll_seconds
         self._apis: dict[str, object] = {}
         self.history: list[ActuationResult] = []
+        self._check_contexts()
+
+    def _check_contexts(self) -> None:
+        """Verify every context exists before a recovery depends on it.
+
+        Otherwise the first violation fails inside the client with a message
+        that does not say which contexts are available.
+        """
+        try:
+            from kubernetes import config
+        except ImportError:
+            return
+        try:
+            contexts, _ = config.list_kube_config_contexts(
+                config_file=self.kubeconfig)
+        except Exception:  # noqa: BLE001 - checked again on first use
+            return
+        names = {c["name"] for c in contexts or []}
+        missing = {c for c in self.contexts.values() if c not in names}
+        if missing:
+            raise ValueError(
+                f"kubeconfig has no context named {sorted(missing)}; "
+                f"available: {sorted(names)}. Either rename the context "
+                f"(kubectl config rename-context <old> <new>) or set the "
+                f"right name in the topology file's \"contexts\" map."
+            )
 
     # -- clients ---------------------------------------------------------
     def _api(self, site: str):
