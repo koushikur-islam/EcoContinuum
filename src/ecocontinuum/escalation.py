@@ -60,6 +60,9 @@ class Decision:
     #: second as though it were the first, so a profile-only run was billed
     #: for calls it never made.
     llm_attempted: bool = False
+    #: The call hit the output-token budget. Counted apart from a malformed
+    #: answer, because the remedy is a bigger budget, not a better model.
+    llm_truncated: bool = False
 
     @property
     def called_llm(self) -> bool:
@@ -124,6 +127,17 @@ def select_ca_types(
         )
     try:
         response = llm_mod.validate(raw, metrics)
+    except llm_mod.TruncatedLLMResponse as exc:
+        return Decision(
+            path=Path.REJECTED,
+            ca_types=(),
+            match=match,
+            root_cause="",
+            llm_response=None,
+            rejection_reason=str(exc),
+            llm_attempted=True,
+            llm_truncated=True,
+        )
     except llm_mod.InvalidLLMResponse as exc:
         # The call still happened, so its cost is still charged. The recovery
         # ends unresolved rather than retrying inside the same recovery.

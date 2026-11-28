@@ -301,6 +301,7 @@ class Controller:
             decision_seconds=decision_seconds,
             recovery_seconds=recovery_seconds,
             llm_called=decision.called_llm,
+            llm_truncated=decision.llm_truncated,
             llm_prompt_tokens=response.prompt_tokens if response else 0,
             llm_output_tokens=response.output_tokens if response else 0,
             solver_status=solver_status,

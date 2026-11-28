@@ -43,6 +43,18 @@ class InvalidLLMResponse(Exception):
     """The response is missing a required field or names an unsupported CA."""
 
 
+class TruncatedLLMResponse(InvalidLLMResponse):
+    """Generation hit the output-token budget, so the JSON never closed.
+
+    A distinct failure from a well-formed answer that says the wrong thing,
+    and it has a different remedy. Conflating the two made a budget that was
+    too small look like a model that cannot follow a schema: every escalation
+    in one evaluation was rejected, the always-LLM baseline recovered nothing,
+    and the gated arm appeared to lose nothing by withholding a model that was
+    in fact never given room to answer.
+    """
+
+
 class LLMClient(Protocol):
     """Minimal surface the controller needs. Implemented by Ollama and by stubs."""
 
@@ -74,10 +86,14 @@ def build_prompt(
             "hosting_workers": worker_metrics,
             "supported_ca_types": sorted(_SUPPORTED),
             "response_schema": {
-                "root_cause": "string",
-                "evidence": "string",
+                "root_cause": "string, at most 12 words",
+                "evidence": "string, at most 20 words",
                 "ca_types": f"list drawn from {sorted(_SUPPORTED)}",
             },
+            "response_rules": [
+                "Return one JSON object and nothing else.",
+                "Do not restate the input or explain your reasoning.",
+            ],
         },
         indent=2,
         sort_keys=True,
@@ -93,6 +109,13 @@ def validate(raw: str, metrics: dict | None = None) -> LLMResponse:
     the model actually produced.
     """
     metrics = metrics or {}
+    # Checked before parsing: a truncated answer fails to parse for a reason
+    # that has nothing to do with the model's choices.
+    if metrics.get("done_reason") == "length":
+        raise TruncatedLLMResponse(
+            f"generation stopped at the {metrics.get('num_predict', '?')}-token "
+            f"budget after {metrics.get('eval_count', '?')} tokens"
+        )
     try:
         payload = json.loads(raw)
     except json.JSONDecodeError as exc:
@@ -168,7 +191,7 @@ class OllamaClient:
         model: str = "qwen2.5:3b",
         endpoint: str = "http://127.0.0.1:11434/api/generate",
         keep_alive: str = "30m",
-        num_predict: int = 256,
+        num_predict: int = 512,
         seed: int = 42,
         timeout_seconds: int = 600,
     ) -> None:
@@ -213,6 +236,11 @@ class OllamaClient:
             "prompt_eval_duration_seconds": result.get("prompt_eval_duration", 0) / 1e9,
             "eval_duration_seconds": result.get("eval_duration", 0) / 1e9,
             "model": self.model,
+            # Ollama reports "stop" when the model finished and "length" when
+            # it ran out of budget. Without this a truncated answer is
+            # indistinguishable from a malformed one.
+            "done_reason": result.get("done_reason", ""),
+            "num_predict": self.num_predict,
         }
         return result.get("response", ""), metrics
 

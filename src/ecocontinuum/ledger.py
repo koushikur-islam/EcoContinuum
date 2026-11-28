@@ -62,6 +62,7 @@ class RecoveryRecord:
     #: Recorded per decision because "a simple rule would have picked the
     #: same thing" is a claim about how often the two agree, which is only
     #: answerable by asking the rule every time.
+    llm_truncated: bool = False
     shadow_agrees: bool | None = None
     shadow_carbon_grams: float = 0.0
     #: Carbon of the plan actually chosen, for the ratio against the shadow.

@@ -109,3 +109,40 @@ def test_an_unreachable_model_ends_one_recovery_not_the_run():
     assert decision.path is escalation.Path.REJECTED
     assert decision.called_llm is True
     assert "ConnectionRefusedError" in decision.rejection_reason
+
+
+def test_a_truncated_response_is_named_as_truncated():
+    """A budget that is too small must not read as a model that cannot answer.
+
+    One evaluation rejected every escalation and recorded the always-LLM
+    baseline as recovering nothing, because generation stopped at a 256-token
+    budget and the JSON never closed. The cause and the remedy are different
+    from a well-formed answer that says the wrong thing, so the failure is
+    reported separately.
+    """
+    import pytest
+
+    from ecocontinuum.llm import (
+        InvalidLLMResponse, TruncatedLLMResponse, validate,
+    )
+
+    truncated = '{"root_cause": "replica shortfall", "evidence": "rate exceeds'
+    with pytest.raises(TruncatedLLMResponse) as exc:
+        validate(truncated, {"done_reason": "length", "eval_count": 256,
+                             "num_predict": 256})
+    assert "budget" in str(exc.value)
+    # Still an InvalidLLMResponse, so existing handling keeps working.
+    assert isinstance(exc.value, InvalidLLMResponse)
+
+
+def test_a_complete_answer_is_accepted_when_generation_stopped_normally():
+    import json
+
+    from ecocontinuum.llm import validate
+
+    good = json.dumps({"root_cause": "replica shortfall",
+                       "evidence": "rate exceeds profiled capacity",
+                       "ca_types": ["scale_out"]})
+    response = validate(good, {"done_reason": "stop", "eval_count": 40,
+                               "num_predict": 512})
+    assert response.ca_types

@@ -76,6 +76,7 @@ def load_run(run_dir: pathlib.Path, include_scripted: bool = False) -> dict | No
 
     escalated = [r for r in decisions if r.get("llm_called")]
     rejected = [r for r in decisions if r.get("path") == "rejected"]
+    truncated = [r for r in rejected if r.get("llm_truncated")]
     recovered = [r for r in decisions if r.get("outcome") == "recovered"]
 
     return {
@@ -92,6 +93,7 @@ def load_run(run_dir: pathlib.Path, include_scripted: bool = False) -> dict | No
         "violations": len(decisions),
         "escalations": len(escalated),
         "rejected": len(rejected),
+        "truncated": len(truncated),
         "outcomes": outcomes,
         "recovered": len(recovered),
         # -- measured ---------------------------------------------------
@@ -242,19 +244,24 @@ def report(runs: list[dict]) -> str:
             pct("unresolved"),
             spread([(r["rejected"] / r["escalations"] * 100) if r["escalations"] else 0.0
                     for r in g], "{:.0f}%"),
+            spread([(r["truncated"] / r["escalations"] * 100) if r["escalations"] else 0.0
+                    for r in g], "{:.0f}%"),
             spread([q for r in g if (q := quantile(r["recovery_seconds"], 0.5)) is not None], "{:.0f}"),
             spread([r["time_above_intent_fraction"] * 100 for r in g
                     if r["time_above_intent_fraction"] is not None], "{:.1f}%"),
         ])
     table("Decision quality",
           ["trace", "fault", "arm", "recovered", "no action", "no plan",
-           "unresolved", "LLM rejected", "recovery p50 (s)", "time above intent"],
+           "unresolved", "LLM rejected", "of which truncated",
+           "recovery p50 (s)", "time above intent"],
           rows,
           "`no action` is the solver answering that the current deployment "
           "already satisfies every constraint it knows about, so the cause is "
           "outside what a corrective action reaches. `no plan` is a proof "
           "that none exists within the operator limits. `LLM rejected` is the "
-          "share of escalations whose answer failed validation. Recovery time "
+          "share of escalations whose answer failed validation, and "
+          "`of which truncated` the share that failed only because "
+          "generation hit the output-token budget. Recovery time "
           "and time above intent are modeled.")
 
     # -- carbon ----------------------------------------------------------
