@@ -21,6 +21,7 @@ step=0
 say() { step=$((step+1)); printf '\n\033[1m[%d] %s\033[0m\n' "$step" "$*"; }
 ok()  { printf '   \033[32mok\033[0m   %s\n' "$*"; }
 bad() { printf '   \033[31mFAIL\033[0m %s\n' "$*"; }
+note() { printf '        %s\n' "$*"; }
 FAILED=0
 
 say "kubeconfig (local cluster only)"
@@ -93,10 +94,29 @@ if timeout 180 kubectl -n "$NS" rollout status deploy "$FIRST" --timeout=170s 2>
         bad "could not read any node InternalIP; cannot reach the NodePort"
         FAILED=1
     fi
-    read -r code secs < <(timeout 60 curl -s -o /dev/null \
-        -w '%{http_code} %{time_total}' -X POST \
-        -H 'Content-Type: application/json' -d '{"service_id":"video-pipeline","clip_seconds":3,"analysis_frames":12,"preset":"veryfast"}' \
-        "http://${NODE_IP}:30200/process" 2>/dev/null)
+    for _ in $(seq 1 30); do
+        eps="$(timeout 10 kubectl --request-timeout=8s -n "$NS" get endpoints "$SERVICE" \
+               -o jsonpath='{.subsets[*].addresses[*].ip}' 2>/dev/null)"
+        [ -n "$eps" ] && break
+        sleep 1
+    done
+    if [ -z "${eps:-}" ]; then
+        bad "Service $SERVICE still has no endpoints after 30s"
+        note "check: kubectl -n $NS get pods -o wide"
+        FAILED=1
+    fi
+    note "endpoints: ${eps:-none}"
+
+    code=""; secs=""
+    for attempt in 1 2 3; do
+        read -r code secs < <(timeout 60 curl -s -o /dev/null \
+            -w '%{http_code} %{time_total}' -X POST \
+            -H 'Content-Type: application/json' \
+            -d '{"service_id":"video-pipeline","clip_seconds":3,"analysis_frames":12,"preset":"veryfast"}' \
+            "http://${NODE_IP}:30200/process" 2>/dev/null)
+        [ "$code" = "200" ] && break
+        [ "$attempt" -lt 3 ] && sleep 3
+    done
     if [ "$code" = "000" ]; then
         bad "no connection to http://${NODE_IP:-<empty>}:30200/process"
         note "check: kubectl -n $NS get endpoints $SERVICE"
