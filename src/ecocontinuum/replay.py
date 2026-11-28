@@ -634,6 +634,19 @@ class ReplayEnvironment:
             if c.finished > since
         )
 
+    def service_joules_by_worker(self, since: float = 0.0) -> dict[str, float]:
+        """Measured-per-request energy since `since`, split by worker.
+
+        Needed because the workers sit in different grid zones, so run-level
+        service carbon cannot be recovered from a single total.
+        """
+        out: dict[str, float] = {}
+        for c in self._completions:
+            if c.finished > since:
+                out[c.worker] = (out.get(c.worker, 0.0)
+                                 + self.workers[c.worker].energy_joules_per_request)
+        return out
+
     @property
     def dropped(self) -> int:
         """Arrivals with no ready replica to take them."""

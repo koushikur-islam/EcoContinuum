@@ -333,6 +333,18 @@ def main() -> int:
         "dropped_no_endpoint": environment.dropped,
         "completion_ratio": environment.completion_ratio,
         "measured_service_joules": environment.service_joules(),
+        # Per worker, and converted at each worker's own zone intensity. The
+        # ledger's service_carbon_grams is the solver's projection over its
+        # 300 s horizon for the plan it chose, which is a different quantity
+        # from the service carbon the run produced: summing the projection
+        # over recoveries understated this run by a factor of 25.
+        "measured_service_joules_by_worker":
+            environment.service_joules_by_worker(),
+        "measured_service_carbon_grams": sum(
+            joules / 3.6e6 * intensities[
+                profiles.worker(worker).zone]
+            for worker, joules in environment.service_joules_by_worker().items()
+        ),
         "pods_started": environment.started_pods,
         "final_replicas": {f"{w}/{c}": n
                            for (w, c), n in environment.current_replicas().items()},

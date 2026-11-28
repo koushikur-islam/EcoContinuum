@@ -126,9 +126,32 @@ def load_run(run_dir: pathlib.Path, include_scripted: bool = False) -> dict | No
         "carbon": {
             "decision": sum(float(r.get("decision_carbon_grams", 0.0)) for r in decisions),
             "reconfig": sum(float(r.get("reconfig_carbon_grams", 0.0)) for r in decisions),
-            "service": sum(float(r.get("service_carbon_grams", 0.0)) for r in decisions),
+            # The run's own service carbon. Falls back to the whole-run joules
+            # at the controller's zone for runs recorded before the per-worker
+            # split existed, and last of all to the solver's projection, which
+            # is a 300 s horizon estimate per recovery and not a run total.
+            "service": (
+                float(replay["measured_service_carbon_grams"])
+                if replay.get("measured_service_carbon_grams") is not None
+                else (float(replay["measured_service_joules"]) / 3.6e6
+                      * float((config.get("carbon_intensity") or {}).get(
+                          config.get("controller_zone", "US-TEX-ERCO"), 378.94))
+                      if replay.get("measured_service_joules") is not None
+                      else sum(float(r.get("service_carbon_grams", 0.0))
+                               for r in decisions))
+            ),
             "standing": float(summary.get("standing_carbon_grams", 0.0)),
         },
+        "service_carbon_source": (
+            "measured per worker" if replay.get("measured_service_carbon_grams") is not None
+            else "measured total at controller zone" if replay.get("measured_service_joules") is not None
+            else "solver projection (not a run total)"
+        ),
+        "solver_projected_service_grams": sum(
+            float(r.get("service_carbon_grams", 0.0)) for r in decisions),
+        "violations_per_minute": (
+            len(decisions) / (float(summary.get("elapsed_seconds", 0.0)) / 60.0)
+            if summary.get("elapsed_seconds") else None),
     }
 
 
@@ -243,22 +266,27 @@ def report(runs: list[dict]) -> str:
             pass
         rows.append([
             trace, fault, gate,
+            spread([r["violations_per_minute"] for r in g
+                    if r["violations_per_minute"] is not None], "{:.3f}"),
             spread([r["carbon"]["decision"] for r in g], "{:.4f}"),
-            spread([r["carbon"]["reconfig"] for r in g], "{:.4f}"),
-            spread([r["carbon"]["service"] for r in g], "{:.2f}"),
-            spread([r["carbon"]["standing"] for r in g], "{:.2f}"),
-            spread([sum(r["carbon"].values()) for r in g], "{:.2f}"),
             spread([(r["carbon"]["decision"] / r["violations"]) if r["violations"] else 0.0
                     for r in g], "{:.4f}"),
+            spread([r["carbon"]["standing"] for r in g], "{:.2f}"),
+            spread([r["carbon"]["service"] for r in g], "{:.2f}"),
+            spread([sum(r["carbon"].values()) for r in g], "{:.2f}"),
         ])
     table("Carbon (gCO2e)",
-          ["trace", "fault", "arm", "decision", "reconfig", "service",
-           "standing", "total", "decision per violation"],
+          ["trace", "fault", "arm", "viol/min", "decision",
+           "decision per viol.", "standing", "service", "total"],
           rows,
           "Decision carbon is charged per solve and per LLM call from the "
-          "measured energy of each. Service and reconfiguration carbon follow "
-          "the environment model. Standing power is the controller's own, "
-          "charged across the whole run.")
+          "measured energy of each. Standing is the controller's own power "
+          "across the run, identical in both arms. Service carbon is the "
+          "run's own, at each worker's zone intensity. Read the saving "
+          "against the decision term, which is the only one the gate acts "
+          "on; the total's denominator is dominated by standing power at a "
+          "low violation rate, which is the subject of Finding 2 rather than "
+          "a property of the gate.")
 
     # -- service impact --------------------------------------------------
     rows = []
