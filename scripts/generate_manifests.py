@@ -48,20 +48,36 @@ SHARED_NODEPORT = 30200
 NAMESPACE = "ecocontinuum"
 BASE_NODEPORT = 30100
 
-# The pod's CPU and memory must add up to what the profile says a replica
-# requests, because that total is what the solver fits against worker capacity.
+# Taken from workloads/continuum-video/k8s/workload.yaml, which is the
+# configuration the characterization actually measured. Deriving these from
+# the profile's cpu_request_millicores instead was wrong: that field is an
+# assumed value, and using it capped the pod at 2 cores against the 14 the
+# measured deployment could burst to, so every transcode hit the client
+# timeout.
+#
+# requests drive scheduling and are what the solver fits against worker
+# capacity; limits allow the burst the pipeline needs to meet its intent.
 ROLE_SPLIT = {
-    "gateway":   {"port": 8080, "cpu": 0.125, "mem": 0.125},
-    "analysis":  {"port": 8081, "cpu": 0.375, "mem": 0.4375},
-    "transcode": {"port": 8082, "cpu": 0.500, "mem": 0.4375},
+    "gateway":   {"port": 8080, "request_cpu_m": 250,  "limit_cpu_m": 2000,
+                  "request_mem_mi": 256, "limit_mem_mi": 1024},
+    "analysis":  {"port": 8081, "request_cpu_m": 1000, "limit_cpu_m": 4000,
+                  "request_mem_mi": 512, "limit_mem_mi": 2048},
+    "transcode": {"port": 8082, "request_cpu_m": 2000, "limit_cpu_m": 8000,
+                  "request_mem_mi": 512, "limit_mem_mi": 2048},
 }
+#: What one replica requests in total. The profile store must agree with this
+#: or the solver will fit the wrong number of replicas onto a worker.
+POD_REQUEST_CPU_M = sum(r["request_cpu_m"] for r in ROLE_SPLIT.values())
+POD_REQUEST_MEM_MI = sum(r["request_mem_mi"] for r in ROLE_SPLIT.values())
 
 
-def deployment(name: str, worker: str, cpu_m: float, mem_mib: float) -> dict:
+def deployment(name: str, worker: str) -> dict:
     containers = []
     for role, share in ROLE_SPLIT.items():
         env = [{"name": "SERVICE_ROLE", "value": role},
                {"name": "PORT", "value": str(share["port"])}]
+        if role == "transcode":
+            env.append({"name": "FFMPEG_THREADS", "value": "2"})
         if role == "gateway":
             env += [
                 {"name": "ANALYSIS_URL",
@@ -81,14 +97,10 @@ def deployment(name: str, worker: str, cpu_m: float, mem_mib: float) -> dict:
                         "--bind", f"0.0.0.0:{share['port']}", "app.service:app"],
             "ports": [{"name": role[:15], "containerPort": share["port"]}],
             "resources": {
-                "requests": {
-                    "cpu": f"{int(cpu_m * share['cpu'])}m",
-                    "memory": f"{int(mem_mib * share['mem'])}Mi",
-                },
-                "limits": {
-                    "cpu": f"{int(cpu_m * share['cpu'])}m",
-                    "memory": f"{int(mem_mib * share['mem'])}Mi",
-                },
+                "requests": {"cpu": f"{share['request_cpu_m']}m",
+                             "memory": f"{share['request_mem_mi']}Mi"},
+                "limits": {"cpu": f"{share['limit_cpu_m']}m",
+                           "memory": f"{share['limit_mem_mi']}Mi"},
             },
         }
         if role == "gateway":
@@ -205,9 +217,7 @@ def main() -> int:
             continue
         name = f"{args.service}-{worker}".replace("_", "-")
         node_port = BASE_NODEPORT + index
-        docs = [deployment(name, worker, profile.cpu_request_millicores,
-                           profile.memory_request_mib),
-                service(name, node_port)]
+        docs = [deployment(name, worker), service(name, node_port)]
         by_site.setdefault(site, []).extend(docs)
         deployments.append({"worker": worker, "cpu_config": cpu_config,
                             "site": site, "name": name, "namespace": NAMESPACE})
@@ -250,6 +260,22 @@ def main() -> int:
             return str(path.relative_to(ROOT))
         except ValueError:
             return str(path)
+
+    mismatch = [
+        f"{w}/{c}: profile says {profiles.config(w, c).cpu_request_millicores:.0f}m"
+        f"/{profiles.config(w, c).memory_request_mib:.0f}Mi, manifests request "
+        f"{POD_REQUEST_CPU_M}m/{POD_REQUEST_MEM_MI}Mi"
+        for w, c in profiles.pairs()
+        if abs(profiles.config(w, c).cpu_request_millicores - POD_REQUEST_CPU_M) > 1
+    ]
+    if mismatch:
+        print("\nWARNING: the profile store disagrees with the manifests. The "
+              "solver fits replicas onto workers using the profile's figures, "
+              "so they must match what Kubernetes actually reserves:",
+              file=sys.stderr)
+        for line in mismatch:
+            print(f"  {line}", file=sys.stderr)
+        print("  Fix with: python3 scripts/build_seed_profiles.py\n", file=sys.stderr)
 
     for path in written:
         print(f"manifests  {shown(path)}")

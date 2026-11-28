@@ -70,13 +70,23 @@ timeout 30 kubectl --request-timeout=25s -n "$NS" scale deploy "$FIRST" --replic
 if timeout 180 kubectl -n "$NS" rollout status deploy "$FIRST" --timeout=170s 2>&1 | sed 's/^/        /'; then
     NODE_IP="$(timeout 15 kubectl get node -o jsonpath='{.items[0].status.addresses[?(@.type=="InternalAddress")].address}' 2>/dev/null)"
     NODE_IP="${NODE_IP:-$(timeout 15 kubectl get node -o jsonpath='{.items[0].status.addresses[0].address}' 2>/dev/null)}"
-    code="$(timeout 60 curl -s -o /dev/null -w '%{http_code}' -X POST \
+    read -r code secs < <(timeout 60 curl -s -o /dev/null \
+        -w '%{http_code} %{time_total}' -X POST \
         -H 'Content-Type: application/json' -d '{"service_id":"video-pipeline"}' \
-        "http://${NODE_IP}:30200/process" 2>/dev/null)"
-    if [ "$code" = "200" ]; then
-        ok "POST http://${NODE_IP}:30200/process -> 200"
+        "http://${NODE_IP}:30200/process" 2>/dev/null)
+    if [ "$code" != "200" ]; then
+        bad "POST /process returned '${code:-no response}' after ${secs:-?}s"
+        FAILED=1
+    elif awk "BEGIN{exit !($secs > 5)}"; then
+        # A single request to an idle pod must be far under the intent. If it
+        # is not, the pod is starved and the run will be all timeouts, which
+        # a bare status check would not have caught.
+        bad "POST /process took ${secs}s on an idle pod; the intent is 1s"
+        note "the pod is CPU starved: compare the Deployment's limits with"
+        note "workloads/continuum-video/k8s/workload.yaml"
+        FAILED=1
     else
-        bad "POST /process returned '${code:-no response}'"; FAILED=1
+        ok "POST http://${NODE_IP}:30200/process -> 200 in ${secs}s"
     fi
 else
     bad "the replica never became Ready"; FAILED=1
