@@ -146,11 +146,13 @@ else
         && chmod 600 ~/.kube/config && rm -f /tmp/eco-tacc.yaml'
 fi
 ok "installed ~/.kube/config on $CTRL"
-ssh "$CTRL" 'export KUBECONFIG=$HOME/.kube/config; kubectl config get-contexts' 2>/dev/null | sed 's/^/        /'
+ssh "$CTRL" 'export KUBECONFIG=$HOME/.kube/config; timeout 20 kubectl config get-contexts' 2>/dev/null | sed 's/^/        /'
 
 say "cluster reachability through kubectl"
 for ctx in eco-tacc eco-uc; do
-    out="$(ssh "$CTRL" "export KUBECONFIG=\$HOME/.kube/config; kubectl --context $ctx get nodes --no-headers" 2>/dev/null)"
+    out="$(ssh -o ConnectTimeout=8 "$CTRL" \
+        "export KUBECONFIG=\$HOME/.kube/config; timeout 25 kubectl --context $ctx \
+         --request-timeout=20s get nodes --no-headers" 2>/dev/null)"
     if [ -n "$out" ]; then
         ok "$ctx"; echo "$out" | sed 's/^/        /'
     else
@@ -161,17 +163,20 @@ done
 say "retire the unpinned deployments"
 # These predate node pinning and still hold a replica each. Left running they
 # compete for CPU with the pinned pods and distort every energy number.
-ssh "$CTRL" "export KUBECONFIG=\$HOME/.kube/config; kubectl --context eco-tacc -n ecocontinuum scale deploy \
+ssh "$CTRL" "export KUBECONFIG=\$HOME/.kube/config; timeout 30 kubectl --context eco-tacc \
+    --request-timeout=25s -n ecocontinuum scale deploy \
     video-gateway video-analysis video-transcode --replicas=0" 2>/dev/null \
     && ok "scaled to 0 (kept, not deleted)" || note "not present, nothing to do"
 
 say "apply the node-pinned manifests"
 ssh "$CTRL" "cd $REMOTE_DIR && export KUBECONFIG=\$HOME/.kube/config && \
-    kubectl --context eco-tacc apply -f deploy/k3s/generated/tacc-workload.json" 2>&1 \
+    timeout 60 kubectl --context eco-tacc --request-timeout=50s \
+    apply -f deploy/k3s/generated/tacc-workload.json" 2>&1 \
     | sed 's/^/        /'
 if [ "$FAILED" -eq 0 ]; then
     ssh "$CTRL" "cd $REMOTE_DIR && export KUBECONFIG=\$HOME/.kube/config && \
-        kubectl --context eco-uc apply -f deploy/k3s/generated/uc-workload.json" 2>&1 \
+        timeout 60 kubectl --context eco-uc --request-timeout=50s \
+        apply -f deploy/k3s/generated/uc-workload.json" 2>&1 \
         | sed 's/^/        /'
 fi
 
