@@ -138,14 +138,24 @@ PY
 scp -q "$TMP/tacc.out" "$CTRL:/tmp/eco-tacc.yaml"
 if [ -s "$TMP/uc.out" ]; then
     scp -q "$TMP/uc.out" "$CTRL:/tmp/eco-uc.yaml"
+    # --raw is required: without it `config view` redacts the client
+    # certificate to DATA+OMITTED, and kubectl then falls back to prompting
+    # for a username instead of failing.
     ssh "$CTRL" 'mkdir -p ~/.kube && KUBECONFIG=/tmp/eco-tacc.yaml:/tmp/eco-uc.yaml \
-        kubectl config view --flatten > ~/.kube/config && chmod 600 ~/.kube/config \
+        kubectl config view --flatten --raw > ~/.kube/config && chmod 600 ~/.kube/config \
         && rm -f /tmp/eco-tacc.yaml /tmp/eco-uc.yaml'
 else
     ssh "$CTRL" 'mkdir -p ~/.kube && cp /tmp/eco-tacc.yaml ~/.kube/config \
         && chmod 600 ~/.kube/config && rm -f /tmp/eco-tacc.yaml'
 fi
-ok "installed ~/.kube/config on $CTRL"
+# A redacted merge yields a config that prompts for a password at the first
+# call, which is slow and confusing to diagnose. Check here instead.
+if ssh "$CTRL" 'grep -q "DATA+OMITTED\|REDACTED" ~/.kube/config' 2>/dev/null; then
+    bad "~/.kube/config has redacted credentials and will not authenticate"
+    note "this build of kubectl needs --raw on 'config view'"
+    exit 1
+fi
+ok "installed ~/.kube/config on $CTRL (credentials intact)"
 ssh "$CTRL" 'export KUBECONFIG=$HOME/.kube/config; timeout 20 kubectl config get-contexts' 2>/dev/null | sed 's/^/        /'
 
 say "cluster reachability through kubectl"
