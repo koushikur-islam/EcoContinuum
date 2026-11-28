@@ -40,6 +40,25 @@ else
     bad "cannot reach the local cluster"; exit 1
 fi
 
+say "expose Prometheus on the node"
+# The controller runs as a host process, so a ClusterIP Service is
+# unreachable to it. Worker RAPL energy, and therefore service carbon, comes
+# from here.
+if timeout 20 kubectl --request-timeout=15s -n ecocontinuum-monitoring patch svc prometheus \
+    -p '{"spec":{"type":"NodePort","ports":[{"name":"http","port":9090,"targetPort":9090,"nodePort":30090}]}}' \
+    >/dev/null 2>&1; then
+    ok "prometheus on NodePort 30090"
+else
+    bad "could not expose prometheus; worker energy will be missing"
+fi
+PROM="http://10.52.0.180:30090"
+if timeout 15 curl -s -o /dev/null -w '%{http_code}' "$PROM/api/v1/query?query=up" 2>/dev/null \
+    | grep -q 200; then
+    ok "$PROM reachable"
+else
+    bad "$PROM not answering yet (it may need a few seconds)"
+fi
+
 say "retire the unpinned deployments"
 timeout 30 kubectl --request-timeout=25s -n "$NS" scale deploy \
     video-gateway video-analysis video-transcode --replicas=0 2>/dev/null \
@@ -105,7 +124,7 @@ Ready to measure. Two terminals on this node:
   B)  export KUBECONFIG=\$HOME/.kube/config
       $PY scripts/run_ecocontinuum.py --gate coverage \\
           --service $SERVICE --threshold 1.0 \\
-          --site tacc=http://10.52.0.180:9090 \\
+          --site tacc=http://10.52.0.180:30090 \\
           --profiles config/profiles/video-pipeline.seed.json \\
           --backends config/backends.local.json \\
           --duration 600 --label coverage-1
