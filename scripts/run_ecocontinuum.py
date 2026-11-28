@@ -81,6 +81,9 @@ def main() -> int:
     ap.add_argument("--tick", type=float, default=5.0)
     ap.add_argument("--window", type=int, default=30)
     ap.add_argument("--settle", type=float, default=20.0)
+    ap.add_argument("--retry-backoff", type=float, default=60.0,
+                    help="seconds to wait after an attempt that did not "
+                         "restore the intent before attempting again")
     ap.add_argument("--horizon", type=float, default=300.0)
     ap.add_argument("--solver-time-limit", type=float, default=0.5)
     ap.add_argument("--replacement-margin", type=float, default=0.05,
@@ -135,6 +138,9 @@ def main() -> int:
         "tick_seconds": args.tick,
         "window_seconds": args.window,
         "settle_seconds": args.settle,
+        "retry_backoff_seconds": args.retry_backoff,
+        "max_replicas_total": args.max_replicas,
+        "max_replicas_per_worker": args.max_replicas_per_worker,
         "horizon_seconds": args.horizon,
         "solver_time_limit_seconds": args.solver_time_limit,
         "replacement_margin_grams": args.replacement_margin,
@@ -256,6 +262,7 @@ def main() -> int:
                 threshold_seconds=args.threshold,
                 tick_seconds=args.tick,
                 window_seconds=args.window,
+                retry_backoff_seconds=args.retry_backoff,
             ),
             escalation_mode=escalation.Mode(args.gate),
             duration_seconds=args.duration,

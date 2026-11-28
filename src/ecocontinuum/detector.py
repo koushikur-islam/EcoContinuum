@@ -36,6 +36,9 @@ class Signal(str, enum.Enum):
     VIOLATION = "violation"
     #: A recovery is active; this observation is folded into it.
     COALESCED = "coalesced"
+    #: Still above the intent, but the previous attempt failed and its backoff
+    #: has not expired. No new recovery is started.
+    BACKOFF = "backoff"
     #: P95 has been below the intent for the hold period.
     RECOVERED = "recovered"
 
@@ -49,6 +52,12 @@ class DetectorConfig:
     minimum_completions: int = 20
     consecutive_windows: int = 2
     recovery_hold_seconds: float = 30.0
+    #: How long to wait after an attempt that did not restore the intent
+    #: before starting another one for the same service. Without it a cause
+    #: the controller cannot fix is re-diagnosed every tick: a live run spent
+    #: 10 LLM calls on 13 attempts at one violation episode, which is a
+    #: property of the retry loop rather than of the violation.
+    retry_backoff_seconds: float = 60.0
 
     def __post_init__(self) -> None:
         if self.threshold_seconds <= 0:
@@ -57,6 +66,8 @@ class DetectorConfig:
             raise ValueError("window_seconds cannot exceed maximum_window_seconds")
         if self.consecutive_windows < 1:
             raise ValueError("consecutive_windows must be at least 1")
+        if self.retry_backoff_seconds < 0:
+            raise ValueError("retry_backoff_seconds cannot be negative")
 
 
 @dataclasses.dataclass(frozen=True)
@@ -83,6 +94,7 @@ class ViolationDetector:
         self._consecutive_above = 0
         self._below_since: float | None = None
         self._recovery_active = False
+        self._backoff_until: float | None = None
 
     @property
     def recovery_active(self) -> bool:
@@ -117,6 +129,15 @@ class ViolationDetector:
 
         if above:
             self._below_since = None
+            if self._backoff_until is not None:
+                if now_seconds < self._backoff_until:
+                    # Hold the evidence rather than act on it. The counter is
+                    # not advanced, so two fresh windows are needed once the
+                    # backoff expires.
+                    self._consecutive_above = 0
+                    return Observation(Signal.BACKOFF, p95_seconds, completions,
+                                       window, 0, 0.0)
+                self._backoff_until = None
             self._consecutive_above += 1
             if self._recovery_active:
                 return Observation(Signal.COALESCED, p95_seconds, completions, window,
@@ -129,6 +150,9 @@ class ViolationDetector:
                                self._consecutive_above, 0.0)
 
         self._consecutive_above = 0
+        # The service came back within the intent on its own, so there is
+        # nothing left to back off from.
+        self._backoff_until = None
         if self._below_since is None:
             self._below_since = now_seconds
         elapsed = now_seconds - self._below_since
@@ -142,13 +166,16 @@ class ViolationDetector:
                                0, elapsed)
         return Observation(Signal.HEALTHY, p95_seconds, completions, window, 0, elapsed)
 
-    def abandon_recovery(self) -> None:
+    def abandon_recovery(self, now_seconds: float | None = None) -> None:
         """Clear the active recovery after one that did not restore the intent.
 
         Called when a recovery ends unresolved, so the next violation starts a
         fresh one instead of being coalesced into a recovery that already
-        finished.
+        finished. Pass the time the attempt ended to start the retry backoff;
+        without it the same unfixable cause is re-diagnosed on the next tick.
         """
         self._recovery_active = False
         self._consecutive_above = 0
         self._below_since = None
+        if now_seconds is not None and self.config.retry_backoff_seconds > 0:
+            self._backoff_until = now_seconds + self.config.retry_backoff_seconds

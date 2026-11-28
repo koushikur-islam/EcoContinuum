@@ -88,3 +88,64 @@ def test_abandoning_a_failed_recovery_frees_the_detector():
     d.abandon_recovery()
     d.observe(4.0, 100, 10.0)
     assert d.observe(4.0, 100, 15.0).signal is Signal.VIOLATION
+
+
+def test_a_failed_attempt_is_not_retried_until_its_backoff_expires():
+    """One violation episode must not become a stream of attempts.
+
+    A live run produced 13 recoveries and 10 LLM calls in 264 seconds for a
+    single episode, because abandon_recovery cleared the coalescing state and
+    the next two windows above the intent started another attempt.
+    """
+    from ecocontinuum.detector import DetectorConfig, Signal, ViolationDetector
+
+    detector = ViolationDetector(DetectorConfig(
+        threshold_seconds=2.0, tick_seconds=5.0, window_seconds=30,
+        minimum_completions=1, consecutive_windows=2,
+        retry_backoff_seconds=60.0,
+    ))
+
+    assert detector.observe(3.0, 100, 0.0).signal is Signal.SUSPECTED
+    assert detector.observe(3.0, 100, 5.0).signal is Signal.VIOLATION
+    detector.abandon_recovery(20.0)          # attempt ended, unresolved
+
+    # Still violating, but inside the backoff: no new attempt.
+    for now in (25.0, 35.0, 55.0, 79.0):
+        assert detector.observe(3.0, 100, now).signal is Signal.BACKOFF
+
+    # Once it expires, two fresh windows are required again.
+    assert detector.observe(3.0, 100, 85.0).signal is Signal.SUSPECTED
+    assert detector.observe(3.0, 100, 90.0).signal is Signal.VIOLATION
+
+
+def test_the_service_recovering_on_its_own_clears_the_backoff():
+    from ecocontinuum.detector import DetectorConfig, Signal, ViolationDetector
+
+    detector = ViolationDetector(DetectorConfig(
+        threshold_seconds=2.0, minimum_completions=1, consecutive_windows=2,
+        retry_backoff_seconds=60.0,
+    ))
+    detector.observe(3.0, 100, 0.0)
+    detector.observe(3.0, 100, 5.0)
+    detector.abandon_recovery(10.0)
+    assert detector.observe(3.0, 100, 15.0).signal is Signal.BACKOFF
+    # Back inside the intent while the backoff is still nominally running.
+    assert detector.observe(1.0, 100, 20.0).signal is Signal.HEALTHY
+    # A later violation is treated on its own evidence, not held off.
+    assert detector.observe(3.0, 100, 25.0).signal is Signal.SUSPECTED
+    assert detector.observe(3.0, 100, 30.0).signal is Signal.VIOLATION
+
+
+def test_a_backoff_observation_does_not_ask_for_a_recovery():
+    from ecocontinuum.detector import DetectorConfig, Signal, ViolationDetector
+
+    detector = ViolationDetector(DetectorConfig(
+        threshold_seconds=2.0, minimum_completions=1, consecutive_windows=2,
+        retry_backoff_seconds=30.0,
+    ))
+    detector.observe(3.0, 100, 0.0)
+    detector.observe(3.0, 100, 5.0)
+    detector.abandon_recovery(5.0)
+    observation = detector.observe(3.0, 100, 10.0)
+    assert observation.signal is Signal.BACKOFF
+    assert not observation.should_recover

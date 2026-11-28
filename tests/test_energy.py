@@ -61,3 +61,71 @@ def test_a_readable_counter_reports_its_value(tmp_path):
     domain = Domain(str(path), "package-0", 262144.0)
     assert domain.readable is True
     assert read_rapl_joules((domain,)) == {str(path): 2.5}
+
+
+import pathlib  # noqa: E402
+
+
+def _rapl_domain(directory, name, energy_uj, maximum_uj=262143328850):
+    directory.mkdir(parents=True, exist_ok=True)
+    (directory / "name").write_text(name + "\n")
+    (directory / "energy_uj").write_text(str(energy_uj) + "\n")
+    (directory / "max_energy_range_uj").write_text(str(maximum_uj) + "\n")
+    return directory
+
+
+def test_discovery_does_not_follow_the_symlinks_sysfs_points_back_at_itself(tmp_path):
+    """sysfs links `subsystem` back into the device tree.
+
+    Walking into it reaches the same counter under many paths. Aggregating
+    those by domain name multiplied a live node's power by about 230, which is
+    how a host drawing ~150 W was recorded at 34.9 kW.
+    """
+    from ecocontinuum.energy import discover_domains
+
+    powercap = tmp_path / "powercap"
+    package = _rapl_domain(powercap / "intel-rapl" / "intel-rapl:0", "package-0", 1_000_000)
+    _rapl_domain(package / "intel-rapl:0:0", "core", 400_000)
+    _rapl_domain(powercap / "intel-rapl" / "intel-rapl:1", "package-1", 900_000)
+    # The loop sysfs really exposes.
+    (package / "subsystem").symlink_to(powercap, target_is_directory=True)
+    (powercap / "intel-rapl" / "driver").symlink_to(powercap, target_is_directory=True)
+
+    domains = discover_domains(powercap)
+    names = sorted(d.name for d in domains)
+    assert names == ["core", "package-0", "package-1"]
+    assert len({d.key for d in domains}) == len(domains)
+
+
+def test_the_mmio_copy_of_a_package_is_not_counted_twice(tmp_path):
+    """intel-rapl-mmio reports the same silicon through another interface."""
+    from ecocontinuum.energy import discover_domains
+
+    powercap = tmp_path / "powercap"
+    _rapl_domain(powercap / "intel-rapl" / "intel-rapl:0", "package-0", 1_000_000)
+    _rapl_domain(powercap / "intel-rapl-mmio" / "intel-rapl-mmio:0", "package-0", 1_000_000)
+
+    domains = discover_domains(powercap)
+    assert [d.name for d in domains] == ["package-0"]
+    # The surviving domain is the msr one. Checked structurally: the temporary
+    # directory this test runs in has "mmio" in its own name, so searching the
+    # whole path for that substring proves nothing.
+    assert pathlib.Path(domains[0].path).parent.parent.name == "intel-rapl"
+
+
+def test_a_second_socket_keeps_its_own_key_for_a_repeated_domain_name(tmp_path):
+    """Both packages have a child called "core"; neither may absorb the other."""
+    from ecocontinuum.energy import discover_domains
+
+    powercap = tmp_path / "powercap"
+    p0 = _rapl_domain(powercap / "intel-rapl" / "intel-rapl:0", "package-0", 1_000_000)
+    p1 = _rapl_domain(powercap / "intel-rapl" / "intel-rapl:1", "package-1", 900_000)
+    _rapl_domain(p0 / "intel-rapl:0:0", "core", 400_000)
+    _rapl_domain(p1 / "intel-rapl:1:0", "core", 350_000)
+
+    domains = discover_domains(powercap)
+    assert len(domains) == 4
+    keys = {d.key for d in domains}
+    assert len(keys) == 4
+    # Contained domains stay recognizable by prefix, so they stay out of totals.
+    assert sum(1 for d in domains if d.is_contained) == 2

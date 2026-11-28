@@ -220,7 +220,11 @@ class ControlLoop:
             f"ca={','.join(record['ca_types']) or '-'}"
         )
         if record["outcome"] != "recovered":
-            self.detector.abandon_recovery()
+            # The attempt ran past the tick that started it, verification
+            # included, so the backoff is measured from when it ended.
+            self.detector.abandon_recovery(
+                run_seconds + (self._clock() - decided_at)
+            )
 
     def _verify(self) -> bool:
         """Wait out the settling interval, then check the intent directly."""

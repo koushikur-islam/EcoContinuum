@@ -24,6 +24,7 @@ from __future__ import annotations
 
 import dataclasses
 import datetime as dt
+import os
 import pathlib
 import subprocess
 import threading
@@ -54,9 +55,19 @@ class Domain:
     name: str
     maximum_joules: float
 
+    #: Unique aggregation key. The domain name alone is not unique: a
+    #: two-socket host has a "core" child under each package, and energy
+    #: aggregated by name would add the two together under one key. The label
+    #: keeps the name as its prefix so the contained-domain test still works.
+    label: str = ""
+
     @property
     def is_contained(self) -> bool:
         return self.name.startswith(CONTAINED_DOMAINS)
+
+    @property
+    def key(self) -> str:
+        return self.label or self.name
 
     @property
     def readable(self) -> bool:
@@ -115,23 +126,73 @@ class EnergyWindow:
 
 
 def discover_domains(root: pathlib.Path = POWER_CAP) -> tuple[Domain, ...]:
-    """RAPL domains exposed by this host. Empty when powercap is unavailable."""
-    found = []
-    for energy_path in sorted(root.glob("**/energy_uj")):
-        name_path = energy_path.parent / "name"
-        range_path = energy_path.parent / "max_energy_range_uj"
+    """RAPL domains exposed by this host. Empty when powercap is unavailable.
+
+    Two kinds of duplicate have to be removed here, because both of them
+    inflate energy once the samples are aggregated.
+
+    sysfs publishes `subsystem`, `driver` and `power` as symlinks pointing
+    back into the device tree. Walking into them reaches the same `energy_uj`
+    under hundreds of distinct paths, and summing per domain name then
+    multiplies the host's real power by the number of paths. A live run
+    reported 34.9 kW for a node drawing about 150 W.
+
+    The `intel-rapl-mmio` subsystem exposes the same packages as `intel-rapl`
+    through a different register interface. Counting both double-counts the
+    silicon, so the mmio copy of a name already seen is dropped.
+    """
+    candidates: list[tuple[bool, str, Domain]] = []
+    for dirpath, dirnames, filenames in os.walk(root, followlinks=False):
+        dirnames[:] = [
+            d for d in dirnames if not os.path.islink(os.path.join(dirpath, d))
+        ]
+        if "energy_uj" not in filenames:
+            continue
+        here = pathlib.Path(dirpath)
+        name_path, range_path = here / "name", here / "max_energy_range_uj"
         if not name_path.exists() or not range_path.exists():
             continue
+        # The subsystem is the component directly under the powercap root,
+        # "intel-rapl" or "intel-rapl-mmio". Taken from the path structure
+        # rather than by searching the whole path for "mmio", which would also
+        # match an unrelated parent directory.
         try:
-            found.append(
+            subsystem = here.relative_to(root).parts[0]
+        except (ValueError, IndexError):
+            continue
+        try:
+            candidates.append((
+                subsystem.endswith("-mmio"),
+                str(here / "energy_uj"),
                 Domain(
-                    path=str(energy_path),
+                    path=str(here / "energy_uj"),
                     name=name_path.read_text().strip(),
                     maximum_joules=float(range_path.read_text().strip()) / 1e6,
-                )
-            )
+                    label="",
+                ),
+            ))
         except (OSError, ValueError):
             continue
+
+    # Prefer the msr interface over mmio, then order by path for determinism.
+    candidates.sort(key=lambda entry: (entry[0], entry[1]))
+    found: list[Domain] = []
+    seen_real: set[str] = set()
+    seen_name: set[str] = set()
+    for is_mmio, _path, domain in candidates:
+        real = os.path.realpath(domain.path)
+        if real in seen_real:
+            continue
+        if is_mmio and domain.name in seen_name:
+            continue
+        seen_real.add(real)
+        seen_name.add(domain.name)
+        # A repeated name is a real second domain (socket 1's "core"), so it
+        # is kept, with the sysfs leaf appended to make the key unique.
+        label = domain.name
+        if any(d.name == domain.name for d in found):
+            label = f"{domain.name}@{pathlib.Path(domain.path).parent.name}"
+        found.append(dataclasses.replace(domain, label=label))
     return tuple(found)
 
 
@@ -275,7 +336,7 @@ class EnergySampler:
                 ended_utc=samples[-1]["utc"] if samples else utc_now(),
                 elapsed_seconds=0.0, rapl_joules={}, gpu_joules={},
                 contained_domains=tuple(
-                    d.name for d in self.domains if d.is_contained),
+                    d.key for d in self.domains if d.is_contained),
             )
         for previous, current in zip(samples, samples[1:]):
             elapsed = current["monotonic"] - previous["monotonic"]
@@ -284,7 +345,7 @@ class EnergySampler:
                 domain = by_path.get(path)
                 if was_j is None or domain is None:
                     continue
-                rapl[domain.name] = rapl.get(domain.name, 0.0) + counter_delta(
+                rapl[domain.key] = rapl.get(domain.key, 0.0) + counter_delta(
                     was_j, now_j, domain.maximum_joules
                 )
             for uuid, watts in current["gpu_watts"].items():
@@ -296,5 +357,5 @@ class EnergySampler:
             elapsed_seconds=samples[-1]["monotonic"] - samples[0]["monotonic"],
             rapl_joules=rapl,
             gpu_joules=gpu,
-            contained_domains=tuple(d.name for d in self.domains if d.is_contained),
+            contained_domains=tuple(d.key for d in self.domains if d.is_contained),
         )
