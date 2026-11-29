@@ -181,12 +181,25 @@ def main() -> int:
     trace = json.loads(args.trace.read_text())
     arrivals = [float(a) for a in trace["arrivals"]]
     duration = float(trace["duration_seconds"])
+    fault = trace.get("fault")
     if args.duration is not None and args.duration < duration:
         # Both methods see the same prefix of the same arrivals, so the
         # comparison is unaffected; only the window is shorter.
+        scale = float(args.duration) / duration
         duration = float(args.duration)
         arrivals = [a for a in arrivals if a <= duration]
-    fault = trace.get("fault")
+        if fault:
+            # The fault is placed at a fraction of the trace, so capping the
+            # window without moving it puts the fault outside the run: at a
+            # 1200 s window a fault scheduled for 11880 s never fires, and the
+            # faulted runs silently repeat the load-only run. Rescaled so it
+            # still lands at the same fraction of the window it is given.
+            fault = dict(fault)
+            span = fault["to_seconds"] - fault["from_seconds"]
+            fault["from_seconds"] = round(fault["from_seconds"] * scale, 3)
+            fault["to_seconds"] = round(
+                fault["from_seconds"] + max(60.0, span * scale), 3)
+            fault["rescaled_for_window"] = True
 
     profiles = ProfileStore.load(args.profiles)
     intensities = dict(
