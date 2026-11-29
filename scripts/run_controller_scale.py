@@ -8,9 +8,16 @@ escalation policies:
   gated       the deterministic RCA profiles handle covered violations and
               only uncovered ones reach the LLM
 
-The LLM path makes real Ollama calls and is measured. The solver path is a
-stub with a fixed service time until CP-SAT lands; its cost is recorded as a
-bound, not a measurement, and the output says so.
+Both paths are the production ones: the gate is `escalation.select_ca_types`
+with a real Ollama client and the bounded prompt, and the solve is real
+CP-SAT against the measured profile store. Nothing here is mocked unless
+--mock-llm is passed, which exists to validate the harness and is labelled
+in the output.
+
+The controller is served by one thread, because a shared controller decides
+one violation at a time. That makes queueing delay the thing this measures:
+how long a violation waits behind other violations' decisions, which is what
+bounds a controller's violation rate.
 
 Every violation is written to the record file, including queued, late, and
 unresolved ones. Nothing is dropped.
@@ -38,7 +45,15 @@ from datetime import datetime, timezone
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / "src"))
 
-from ecocontinuum.rca import Replica, ViolationState, Worker, match_profile  # noqa: E402
+from ecocontinuum import escalation  # noqa: E402
+from ecocontinuum.profiles import ProfileStore  # noqa: E402
+from ecocontinuum.rca import (  # noqa: E402
+    CAType, Replica, ViolationState, Worker, match_profile,
+)
+from ecocontinuum.solver import (  # noqa: E402
+    NoFeasiblePlan, OperatorLimits, SolverInput, WorkerCapacity, solve,
+)
+from scale_decision_time import CFG, grown_store  # noqa: E402
 
 # Reuse the measured instrumentation from the LLM characterization.
 sys.path.insert(0, str(HERE))
@@ -60,18 +75,28 @@ CAUSES = {
     "Unknown_Reason": False,
 }
 
-WORKERS = ["eco-worker-tacc", "eco-worker-uc-2"]
-CAPACITY = {("eco-worker-tacc", "c1000"): 4.0, ("eco-worker-uc-2", "c1000"): 2.5}
+#: Container requests of the measured deployment, as in the solver profiles.
+CPU_REQUEST_MILLICORES = 3250.0
+MEMORY_REQUEST_MIB = 1280.0
 
 
 def utc_now() -> str:
     return datetime.now(timezone.utc).isoformat()
 
 
-def make_violation(index: int, cause: str, rng: random.Random) -> ViolationState:
-    """Synthesize telemetry consistent with a ground-truth cause."""
-    worker = rng.choice(WORKERS)
-    capacity = CAPACITY[(worker, "c1000")]
+def make_violation(index: int, cause: str, rng: random.Random,
+                   store: ProfileStore, threshold: float) -> ViolationState:
+    """Synthesize telemetry consistent with a ground-truth cause.
+
+    The state is synthetic because the experiment needs the covered share to
+    be a controlled variable, but every number it carries comes from the
+    measured profile store: the worker names, their profiled serving
+    capacity, and the container requests.
+    """
+    names = list(store.worker_names())
+    serving = store.serving_capacity_map(threshold)
+    worker = rng.choice(names)
+    capacity = serving[(worker, CFG)]
     available = True
     ready = True
     cpu_ratio = rng.uniform(0.25, 0.6)
@@ -91,17 +116,40 @@ def make_violation(index: int, cause: str, rng: random.Random) -> ViolationState
 
     return ViolationState(
         service_id=f"svc-{index % 8}",
-        threshold_seconds=1.0,
-        observed_p95_seconds=rng.uniform(1.5, 4.0),
+        threshold_seconds=threshold,
+        observed_p95_seconds=rng.uniform(1.5, 4.0) * threshold,
         request_rate=rate,
-        replicas=[Replica(worker=worker, cpu_config="c1000",
+        replicas=[Replica(worker=worker, cpu_config=CFG,
                           cpu_utilization_ratio=cpu_ratio, ready=ready)],
         workers=[Worker(name=w, available=(available if w == worker else True),
                         free_cpu_millicores=20000.0, free_memory_mib=150000.0)
-                 for w in WORKERS],
-        serving_capacity=CAPACITY,
-        cpu_request_millicores={"c1000": 1000.0},
-        memory_request_mib={"c1000": 512.0},
+                 for w in names],
+        serving_capacity=serving,
+        cpu_request_millicores={CFG: CPU_REQUEST_MILLICORES},
+        memory_request_mib={CFG: MEMORY_REQUEST_MIB},
+    )
+
+
+def solver_input(state: ViolationState, ca_types: tuple[CAType, ...],
+                 store: ProfileStore, time_limit: float) -> SolverInput:
+    """The solve the controller would run for this violation."""
+    names = list(store.worker_names())
+    return SolverInput(
+        service_id=state.service_id,
+        threshold_seconds=state.threshold_seconds,
+        request_rate=state.request_rate or 0.0,
+        current_replicas={(r.worker, r.cpu_config): 1 for r in state.replicas},
+        capacity={n: WorkerCapacity(10750.0, 28720.0, True) for n in names},
+        carbon_intensity={
+            n: (378.94 if store.worker(n).zone == "US-TEX-ERCO" else 314.73)
+            for n in names},
+        permitted_ca_types=ca_types,
+        limits=OperatorLimits(max_replicas_total=max(4, len(names)),
+                              max_replicas_per_worker=1,
+                              allowed_cpu_configs=(CFG,)),
+        horizon_seconds=300.0,
+        replacement_margin_grams=0.05,
+        time_limit_seconds=time_limit,
     )
 
 
@@ -135,12 +183,20 @@ def main() -> int:
     p.add_argument("--rate", type=float, required=True, help="violations per minute")
     p.add_argument("--duration", type=float, default=300.0, help="seconds")
     p.add_argument("--pattern", choices=("poisson", "bursty"), default="poisson")
-    p.add_argument("--coverable-fraction", type=float, default=0.6,
-                   help="fraction of violations drawn from profile-covered causes")
+    p.add_argument("--coverable-fraction", type=float, default=0.273,
+                   help="fraction of violations drawn from profile-covered "
+                        "causes; the default is the matched share measured in "
+                        "the replay evaluation, not an assumption")
+    p.add_argument("--workers", type=int, default=4,
+                   help="continuum size; profiles beyond the measured four "
+                        "are replicated, which is sound for timing a solve")
+    p.add_argument("--profiles", type=pathlib.Path,
+                   default=HERE.parent / "config/profiles/video-pipeline.seed.json")
+    p.add_argument("--threshold", type=float, default=2.0,
+                   help="P95 response-time intent, seconds")
+    p.add_argument("--solver-time-limit", type=float, default=0.5)
     p.add_argument("--seed", type=int, default=41)
     p.add_argument("--context-entries", type=int, default=100)
-    p.add_argument("--solver-seconds", type=float, default=0.5)
-    p.add_argument("--solver-joules-bound", type=float, default=10.0)
     p.add_argument("--model", default="qwen2.5:3b")
     p.add_argument("--endpoint", default="http://127.0.0.1:11434/api/generate")
     p.add_argument("--output-tokens", type=int, default=256)
@@ -149,6 +205,12 @@ def main() -> int:
     p.add_argument("--mock-llm-seconds", type=float, default=8.99)
     p.add_argument("--out", type=pathlib.Path, required=True)
     args = p.parse_args()
+
+    store = grown_store(ProfileStore.load(args.profiles), args.workers)
+    mode = (escalation.Mode.COVERAGE if args.policy == "gated"
+            else escalation.Mode.ALWAYS)
+    client = None if args.mock_llm else llm_mod.OllamaClient(
+        model=args.model, endpoint=args.endpoint)
 
     rng = random.Random(args.seed)
     offsets = arrivals(args.rate, args.duration, args.pattern, rng)
@@ -177,26 +239,42 @@ def main() -> int:
             except queue.Empty:
                 continue
             started = time.monotonic()
-            state = make_violation(index, cause, random.Random(args.seed + index))
+            state = make_violation(index, cause, random.Random(args.seed + index),
+                                   store, args.threshold)
             match = match_profile(state)
 
-            if args.policy == "gated" and match.covered:
-                path = "solver"
-                time.sleep(args.solver_seconds)
-                llm = None
+            if args.mock_llm and not (mode is escalation.Mode.COVERAGE
+                                      and match.covered):
+                time.sleep(args.mock_llm_seconds)
+                decision = escalation.Decision(
+                    path=escalation.Path.LLM,
+                    ca_types=(CAType.SCALE_OUT,), match=match,
+                    root_cause="mocked", llm_attempted=True)
             else:
-                path = "llm"
-                if args.mock_llm:
-                    time.sleep(args.mock_llm_seconds)
-                    llm = {"mock": True, "client_latency_seconds": args.mock_llm_seconds}
-                else:
-                    try:
-                        llm = ollama_generate(args.endpoint, args.model,
-                                              build_prompt(args.context_entries, index),
-                                              "10m", args.output_tokens)
-                    except Exception as exc:  # noqa: BLE001 - record, never drop
-                        llm = {"error": str(exc)}
+                decision = escalation.select_ca_types(state, client, mode=mode)
+            gate_finished = time.monotonic()
+
+            status, solve_seconds = None, 0.0
+            if decision.ca_types:
+                solve_started = time.monotonic()
+                try:
+                    status = solve(
+                        solver_input(state, decision.ca_types, store,
+                                     args.solver_time_limit), store).status
+                except NoFeasiblePlan as exc:
+                    status = "INFEASIBLE" if exc.proven else "UNKNOWN"
+                solve_seconds = time.monotonic() - solve_started
             finished = time.monotonic()
+            response = decision.llm_response
+            llm = None if not decision.llm_attempted else {
+                "prompt_tokens": response.prompt_tokens if response else None,
+                "output_tokens": response.output_tokens if response else None,
+                "rejected": response is None,
+                "truncated": decision.llm_truncated,
+                "rejection_reason": decision.rejection_reason,
+            }
+            path = ("profile" if decision.path is escalation.Path.PROFILE
+                    else "llm")
             records.append({
                 "index": index,
                 "ground_truth_cause": cause,
@@ -206,8 +284,12 @@ def main() -> int:
                 "finished_monotonic": finished,
                 "queue_wait_seconds": started - arrived,
                 "decision_seconds": finished - started,
+                "gate_seconds": gate_finished - started,
+                "solve_seconds": solve_seconds,
+                "solver_status": status,
                 "total_seconds": finished - arrived,
                 "path": path,
+                "escalated": decision.llm_attempted,
                 "matched_profile": match.profile.value if match.profile else None,
                 "match_correct": (match.covered == CAUSES[cause]),
                 "evidence": match.evidence,
@@ -225,7 +307,10 @@ def main() -> int:
             time.sleep(sleep_for)
         work.put((index, time.monotonic(), cause))
     done.set()
-    thread.join(timeout=max(120.0, args.duration))
+    # At a rate above what the controller can serve, the queue drains after
+    # the last arrival. Waiting for it is the point: a truncated run would
+    # drop exactly the violations that waited longest.
+    thread.join(timeout=args.duration + 900.0)
 
     energy = monitor.summarize() if monitor else None
     if monitor:
@@ -241,9 +326,11 @@ def main() -> int:
         "coverable_fraction": args.coverable_fraction,
         "seed": args.seed,
         "context_entries": args.context_entries,
-        "solver_seconds": args.solver_seconds,
-        "solver_joules_bound": args.solver_joules_bound,
-        "solver_is_stub": True,
+        "workers": args.workers,
+        "threshold_seconds": args.threshold,
+        "solver_time_limit_seconds": args.solver_time_limit,
+        "profiles": str(args.profiles),
+        "solver_is_stub": False,
         "mock_llm": args.mock_llm,
         "violations_generated": len(plan),
         "violations_completed": len(records),
@@ -254,7 +341,7 @@ def main() -> int:
     out.write_text(json.dumps(result, indent=2, sort_keys=True, default=str) + "\n")
 
     waits = [r["queue_wait_seconds"] for r in records]
-    llm_calls = sum(1 for r in records if r["path"] == "llm")
+    llm_calls = sum(1 for r in records if r["escalated"])
     wrong = sum(1 for r in records if not r["match_correct"])
     print(f"policy={args.policy} rate={args.rate}/min generated={len(plan)} completed={len(records)}")
     if waits:

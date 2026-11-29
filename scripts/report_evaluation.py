@@ -294,22 +294,20 @@ def report(runs: list[dict]) -> str:
             spread([r["carbon"]["decision"] for r in g], "{:.4f}"),
             spread([(r["carbon"]["decision"] / r["violations"]) if r["violations"] else 0.0
                     for r in g], "{:.4f}"),
-            spread([statistics.fmean(r["measured_decision_joules"])
-                    for r in g if r["measured_decision_joules"]], "{:.0f}"),
             spread([r["carbon"]["standing"] for r in g], "{:.2f}"),
             spread([r["carbon"]["service"] for r in g], "{:.2f}"),
             spread([sum(r["carbon"].values()) for r in g], "{:.2f}"),
         ])
     table("Carbon (gCO2e)",
           ["trace", "fault", "arm", "viol/min", "decision",
-           "decision per viol.", "measured J/decision", "standing",
+           "decision per viol.", "standing",
            "service", "total"],
           rows,
-          "`measured J/decision` is energy sampled around each decision from "
-          "the controller's own counters; compare it against the 1524 J "
-          "constant the decision column is charged at, which came from a "
-          "10,060-token prompt. Decision carbon is charged per solve and per "
-          "LLM call from the constant. Standing is the controller's own power "
+          "Decision carbon is charged per solve and per LLM call from the "
+          "1524 J constant, which came from a 10,060-token prompt and so "
+          "overstates the bounded 325-token call; see analysis-log for why "
+          "the per-decision energy window is not reported yet. Standing is "
+          "the controller's own power "
           "across the run, identical in both arms. Service carbon is the "
           "run's own, at each worker's zone intensity. Read the saving "
           "against the decision term, which is the only one the gate acts "

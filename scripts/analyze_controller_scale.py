@@ -33,7 +33,12 @@ def summarize(run: dict) -> dict:
     recs = run["records"]
     waits = [r["queue_wait_seconds"] for r in recs]
     totals = [r["total_seconds"] for r in recs]
-    llm = sum(1 for r in recs if r["path"] == "llm")
+    llm = sum(1 for r in recs if r.get("escalated", r["path"] == "llm"))
+    decisions = [r["decision_seconds"] for r in recs]
+    gates = [r["gate_seconds"] for r in recs if "gate_seconds" in r]
+    solves = [r["solve_seconds"] for r in recs if r.get("solve_seconds")]
+    statuses = sorted({r["solver_status"] for r in recs
+                       if r.get("solver_status")})
     errors = [r for r in recs if not r["match_correct"]]
     energy = run.get("energy")
     measured_j = None
@@ -50,6 +55,16 @@ def summarize(run: dict) -> dict:
         "unprocessed": run["violations_generated"] - run["violations_completed"],
         "llm_calls": llm,
         "llm_fraction": llm / len(recs) if recs else float("nan"),
+        "decision_mean": statistics.fmean(decisions) if decisions else float("nan"),
+        "gate_p50": statistics.median(gates) if gates else float("nan"),
+        "solve_p50": statistics.median(solves) if solves else float("nan"),
+        "solver_statuses": statuses,
+        # One controller decides one violation at a time, so the sustainable
+        # arrival rate is the reciprocal of the mean decision time. This is a
+        # service-time bound, not a run at that rate.
+        "sustainable_rate_per_minute": (60.0 / statistics.fmean(decisions)
+                                        if decisions else float("nan")),
+        "workers": run.get("workers"),
         "wait_mean": statistics.fmean(waits) if waits else float("nan"),
         "wait_p95": quantile(waits, 0.95),
         "wait_max": max(waits) if waits else float("nan"),
@@ -95,12 +110,24 @@ def main() -> int:
         emit("\nThe solver path is a stub with a fixed service time. Its cost is a")
         emit("bound, not a measurement, until CP-SAT lands.")
     emit("\n## Per run\n")
-    emit("| Rate /min | Policy | Generated | Completed | LLM calls | Wait mean s | Wait p95 s | Errors |")
-    emit("| ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: |")
+    emit("The decision is the production one: the gate is a profile match or a")
+    emit("real model call, the solve is real CP-SAT. The sustainable rate is")
+    emit("60 / mean decision time, which is what one serial controller can")
+    emit("absorb before violations queue behind each other.")
+    emit("")
+    emit("| Rate /min | Policy | Workers | Gen | Done | Escalated | Gate p50 s "
+         "| Solve p50 s | Decision mean s | Sustainable /min | Wait mean s "
+         "| Wait p95 s | Errors |")
+    emit("| ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: "
+         "| ---: | ---: | ---: |")
     for r in rows:
-        emit(f"| {r['rate']:g} | {r['policy']} | {r['generated']} | {r['completed']} "
-             f"| {r['llm_calls']} | {r['wait_mean']:.2f} | {r['wait_p95']:.2f} "
-             f"| {r['classification_errors']} |")
+        emit(f"| {r['rate']:g} | {r['policy']} | {r['workers']} | {r['generated']} "
+             f"| {r['completed']} | {r['llm_calls']} | {r['gate_p50']:.4f} "
+             f"| {r['solve_p50']:.4f} | {r['decision_mean']:.3f} "
+             f"| {r['sustainable_rate_per_minute']:.1f} | {r['wait_mean']:.2f} "
+             f"| {r['wait_p95']:.2f} | {r['classification_errors']} |")
+    statuses = sorted({st for r in rows for st in r["solver_statuses"]})
+    emit(f"\nSolver statuses across all runs: {', '.join(statuses) or 'none'}")
 
     emit("\n## Gated versus always-llm\n")
     emit("| Rate /min | Wait mean always | Wait mean gated | Reduction | LLM calls avoided |")

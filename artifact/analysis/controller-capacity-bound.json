@@ -1,0 +1,143 @@
+{
+  "rows": [
+    {
+      "always_mean_decision_seconds": 0.6646000000000001,
+      "always_sustainable_per_minute": 90.27986758952753,
+      "carbon_crossover_per_minute": 8.44629974276401,
+      "covered_share": 0.273,
+      "gated_mean_decision_seconds": 0.4844473,
+      "gated_sustainable_per_minute": 123.85248096129341,
+      "headroom_factor": 1.3718726474479268,
+      "solve_p50_seconds": 0.0046,
+      "workers": 4
+    },
+    {
+      "always_mean_decision_seconds": 0.6646000000000001,
+      "always_sustainable_per_minute": 90.27986758952753,
+      "carbon_crossover_per_minute": 12.28091982597887,
+      "covered_share": 0.5,
+      "gated_mean_decision_seconds": 0.33465000000000006,
+      "gated_sustainable_per_minute": 179.2917974002689,
+      "headroom_factor": 1.9859554758703122,
+      "solve_p50_seconds": 0.0046,
+      "workers": 4
+    },
+    {
+      "always_mean_decision_seconds": 0.6646000000000001,
+      "always_sustainable_per_minute": 90.27986758952753,
+      "carbon_crossover_per_minute": 24.56183965195774,
+      "covered_share": 0.75,
+      "gated_mean_decision_seconds": 0.16967500000000002,
+      "gated_sustainable_per_minute": 353.617209370856,
+      "headroom_factor": 3.9168999557978488,
+      "solve_p50_seconds": 0.0046,
+      "workers": 4
+    },
+    {
+      "always_mean_decision_seconds": 0.6646000000000001,
+      "always_sustainable_per_minute": 90.27986758952753,
+      "carbon_crossover_per_minute": 61.40459912989436,
+      "covered_share": 0.9,
+      "gated_mean_decision_seconds": 0.07068999999999999,
+      "gated_sustainable_per_minute": 848.7763474324516,
+      "headroom_factor": 9.401612675060123,
+      "solve_p50_seconds": 0.0046,
+      "workers": 4
+    },
+    {
+      "always_mean_decision_seconds": 0.6940000000000001,
+      "always_sustainable_per_minute": 86.45533141210373,
+      "carbon_crossover_per_minute": 8.44629974276401,
+      "covered_share": 0.273,
+      "gated_mean_decision_seconds": 0.5138473,
+      "gated_sustainable_per_minute": 116.76620661429962,
+      "headroom_factor": 1.3505957898387324,
+      "solve_p50_seconds": 0.034,
+      "workers": 64
+    },
+    {
+      "always_mean_decision_seconds": 0.6940000000000001,
+      "always_sustainable_per_minute": 86.45533141210373,
+      "carbon_crossover_per_minute": 12.28091982597887,
+      "covered_share": 0.5,
+      "gated_mean_decision_seconds": 0.36405000000000004,
+      "gated_sustainable_per_minute": 164.81252575195714,
+      "headroom_factor": 1.9063315478643046,
+      "solve_p50_seconds": 0.034,
+      "workers": 64
+    },
+    {
+      "always_mean_decision_seconds": 0.6940000000000001,
+      "always_sustainable_per_minute": 86.45533141210373,
+      "carbon_crossover_per_minute": 24.56183965195774,
+      "covered_share": 0.75,
+      "gated_mean_decision_seconds": 0.19907500000000003,
+      "gated_sustainable_per_minute": 301.3939470048976,
+      "headroom_factor": 3.4861233203566493,
+      "solve_p50_seconds": 0.034,
+      "workers": 64
+    },
+    {
+      "always_mean_decision_seconds": 0.6940000000000001,
+      "always_sustainable_per_minute": 86.45533141210373,
+      "carbon_crossover_per_minute": 61.40459912989436,
+      "covered_share": 0.9,
+      "gated_mean_decision_seconds": 0.10009,
+      "gated_sustainable_per_minute": 599.4604855629933,
+      "headroom_factor": 6.933759616345291,
+      "solve_p50_seconds": 0.034,
+      "workers": 64
+    },
+    {
+      "always_mean_decision_seconds": 0.9558,
+      "always_sustainable_per_minute": 62.77463904582549,
+      "carbon_crossover_per_minute": 8.44629974276401,
+      "covered_share": 0.273,
+      "gated_mean_decision_seconds": 0.7756473,
+      "gated_sustainable_per_minute": 77.35474615846661,
+      "headroom_factor": 1.2322611063043731,
+      "solve_p50_seconds": 0.2958,
+      "workers": 512
+    },
+    {
+      "always_mean_decision_seconds": 0.9558,
+      "always_sustainable_per_minute": 62.77463904582549,
+      "carbon_crossover_per_minute": 12.28091982597887,
+      "covered_share": 0.5,
+      "gated_mean_decision_seconds": 0.62585,
+      "gated_sustainable_per_minute": 95.86961732044419,
+      "headroom_factor": 1.527203003914676,
+      "solve_p50_seconds": 0.2958,
+      "workers": 512
+    },
+    {
+      "always_mean_decision_seconds": 0.9558,
+      "always_sustainable_per_minute": 62.77463904582549,
+      "carbon_crossover_per_minute": 24.56183965195774,
+      "covered_share": 0.75,
+      "gated_mean_decision_seconds": 0.460875,
+      "gated_sustainable_per_minute": 130.1871440195281,
+      "headroom_factor": 2.0738812042310824,
+      "solve_p50_seconds": 0.2958,
+      "workers": 512
+    },
+    {
+      "always_mean_decision_seconds": 0.9558,
+      "always_sustainable_per_minute": 62.77463904582549,
+      "carbon_crossover_per_minute": 61.40459912989436,
+      "covered_share": 0.9,
+      "gated_mean_decision_seconds": 0.36188999999999993,
+      "gated_sustainable_per_minute": 165.79623642543316,
+      "headroom_factor": 2.64113404625715,
+      "solve_p50_seconds": 0.2958,
+      "workers": 512
+    }
+  ],
+  "t_llm_seconds": 0.66,
+  "t_profile_seconds": 0.0001,
+  "t_solve_seconds_by_workers": {
+    "4": 0.0046,
+    "64": 0.034,
+    "512": 0.2958
+  }
+}
